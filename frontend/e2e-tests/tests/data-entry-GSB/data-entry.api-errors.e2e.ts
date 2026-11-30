@@ -7,10 +7,6 @@ import {
 import { ErrorModalPgObj } from "e2e-tests/page-objects/ErrorModalPgObj";
 import { test } from "../../fixtures";
 
-test.use({
-  storageState: "e2e-tests/state/typist1-GSB.json",
-});
-
 test.describe("data entry - api error responses", () => {
   test("UI Warning: Trying to load a data entry that was already claimed", async ({
     typistTwoGSB,
@@ -31,9 +27,10 @@ test.describe("data entry - api error responses", () => {
   });
 
   test("UI Warning: Trying to load the same finalised data entry again", async ({
-    page,
+    typistOneGSB,
     dataEntryGSBFirstEntryDone,
   }) => {
+    const { page } = typistOneGSB;
     await page.goto(
       `/elections/${dataEntryGSBFirstEntryDone.election_id}/data-entry/${dataEntryGSBFirstEntryDone.id}/1`,
     );
@@ -46,9 +43,10 @@ test.describe("data entry - api error responses", () => {
   });
 
   test("UI Warning: Trying to load a data entry for a polling station with status definitive", async ({
-    page,
+    typistOneGSB,
     dataEntryGSBDefinitive,
   }) => {
+    const { page } = typistOneGSB;
     await page.goto(`/elections/${dataEntryGSBDefinitive.election_id}/data-entry/${dataEntryGSBDefinitive.id}/1`);
 
     const dataEntryHomePage = new DataEntryHomePage(page);
@@ -59,9 +57,10 @@ test.describe("data entry - api error responses", () => {
   });
 
   test("UI Warning: Trying to load a second data entry when the first is in progress", async ({
-    page,
+    typistOneGSB,
     dataEntryGSBFirstEntryClaimed,
   }) => {
+    const { page } = typistOneGSB;
     await page.goto(
       `/elections/${dataEntryGSBFirstEntryClaimed.election_id}/data-entry/${dataEntryGSBFirstEntryClaimed.id}/2`,
     );
@@ -74,9 +73,10 @@ test.describe("data entry - api error responses", () => {
   });
 
   test("UI Warning: Second data entry user must be different from first entry", async ({
-    page,
+    typistOneGSB,
     dataEntryGSBFirstEntryDone,
   }) => {
+    const { page } = typistOneGSB;
     await page.goto(`/elections/${dataEntryGSBFirstEntryDone.election_id}/data-entry`);
     const dataEntryHomePage = new DataEntryHomePage(page);
 
@@ -87,7 +87,8 @@ test.describe("data entry - api error responses", () => {
     );
   });
 
-  test("4xx non-fatal response results in error shown", async ({ page, dataEntryGSB }) => {
+  test("4xx non-fatal response results in error shown", async ({ typistOneGSB, dataEntryGSB }) => {
+    const { page } = typistOneGSB;
     await page.goto(`/elections/${dataEntryGSB.election_id}/data-entry/${dataEntryGSB.id}/1`);
 
     const extraInvestigationPage = new ExtraInvestigationPage(page);
@@ -115,7 +116,8 @@ test.describe("data entry - api error responses", () => {
     await expect(extraInvestigationPage.fieldset).toBeVisible();
   });
 
-  test("5xx fatal response results in error shown", async ({ page, dataEntryGSB }) => {
+  test("5xx fatal response results in error shown", async ({ typistOneGSB, dataEntryGSB }) => {
+    const { page } = typistOneGSB;
     await page.goto(`/elections/${dataEntryGSB.election_id}/data-entry/${dataEntryGSB.id}/1`);
 
     await page.route(`*/**/api/data_entries/*/1`, async (route) => {

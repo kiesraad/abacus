@@ -3,12 +3,12 @@ import { expect } from "@playwright/test";
 import { PollingStationListPgObj } from "e2e-tests/page-objects/polling_station/PollingStationListPgObj";
 import { test } from "../../fixtures";
 
-test.use({
-  storageState: "e2e-tests/state/coordinator1-GSB.json",
-});
-
 test.describe("Polling station export", () => {
-  test("As coordinator export polling station list as a zipped EML file", async ({ page, electionGSB }) => {
+  test("As coordinator export polling station list as a zipped EML file", async ({
+    coordinatorOneGSB,
+    electionGSB,
+  }) => {
+    const { page } = coordinatorOneGSB;
     await page.goto(`/elections/${electionGSB.election.id}/polling-stations`);
 
     const listPage = new PollingStationListPgObj(page);

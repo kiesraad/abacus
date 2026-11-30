@@ -202,15 +202,12 @@ const votesEmpty: VotesCounts = {
   total_votes_cast_count: 0,
 };
 
-test.use({
-  storageState: "e2e-tests/state/typist1-GSB.json",
-});
-
 test.describe("Data entry model test - errors", () => {
   createTestModel(machine)
     .getSimplePaths()
     .forEach((path) => {
-      test(path.description, async ({ page, dataEntryGSB, electionGSB }) => {
+      test(path.description, async ({ typistOneGSB, dataEntryGSB, electionGSB }) => {
+        const { page } = typistOneGSB;
         const dataEntryHomePage = new DataEntryHomePage(page);
         const extraInvestigationPage = new ExtraInvestigationPage(page);
         const countingDifferencesPage = new CountingDifferencesPollingStationPage(page);

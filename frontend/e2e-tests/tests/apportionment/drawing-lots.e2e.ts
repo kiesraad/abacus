@@ -13,7 +13,7 @@ test.describe("CSB election apportionment", () => {
     coordinatorOneCSB,
     completedElectionCSBWithDrawingLotsForListAndCandidate,
   }) => {
-    const page = coordinatorOneCSB.page;
+    const { page } = coordinatorOneCSB;
     await page.goto(`/elections/${completedElectionCSBWithDrawingLotsForListAndCandidate.id}/status`);
 
     const electionStatusPage = new ElectionStatus(page);
@@ -135,7 +135,7 @@ test.describe("CSB election apportionment", () => {
     coordinatorOneCSB,
     completedElectionCSBWithDrawingLotsForP9,
   }) => {
-    const page = coordinatorOneCSB.page;
+    const { page } = coordinatorOneCSB;
     await page.goto(`/elections/${completedElectionCSBWithDrawingLotsForP9.id}/status`);
 
     const electionStatusPage = new ElectionStatus(page);

@@ -368,6 +368,26 @@ pub struct GSBElectionCreationValidateRequest {
 
 #[derive(Debug, Deserialize, Serialize, Clone, ToSchema)]
 #[serde(deny_unknown_fields)]
+pub struct HSBElectionCreationValidateRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(value_type = Option<Vec<String>>, nullable = false)]
+    election_hash: Option<[String; crate::eml::hash::CHUNK_COUNT]>,
+    election_data: String,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(value_type = Option<Vec<String>>, nullable = false)]
+    candidate_hash: Option<[String; crate::eml::hash::CHUNK_COUNT]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    candidate_data: Option<String>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    selected_region: Option<RegionKey>,
+}
+
+#[derive(Debug, Deserialize, Serialize, Clone, ToSchema)]
+#[serde(deny_unknown_fields)]
 pub struct CSBElectionCreationValidateRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[schema(value_type = Option<Vec<String>>, nullable = false)]
@@ -386,6 +406,7 @@ pub struct CSBElectionCreationValidateRequest {
 #[serde(tag = "committee_category")]
 pub enum ElectionDefinitionValidateResponse {
     GSB(GSBElectionDefinitionValidateResponse),
+    HSB(HSBElectionDefinitionValidateResponse),
     CSB(CSBElectionDefinitionValidateResponse),
 }
 
@@ -402,6 +423,13 @@ pub struct GSBElectionDefinitionValidateResponse {
     pub polling_station_definition_matches_election: Option<bool>,
     number_of_voters: u32,
     gsb_list: Vec<RegionDetails>,
+}
+
+#[derive(Debug, Deserialize, Serialize, Clone, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub struct HSBElectionDefinitionValidateResponse {
+    hash: RedactedEmlHash,
+    election: NewElection,
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone, ToSchema)]
@@ -497,6 +525,72 @@ fn validate_gsb_election(
                 .filter(|r| r.key.number != Some(NBSB_REGION_NUMBER))
                 .collect(),
         },
+    )))
+}
+
+fn validate_hsb_election(
+    edu: &HSBElectionCreationValidateRequest,
+) -> Result<Json<ElectionDefinitionValidateResponse>, APIError> {
+    check_hash(edu.election_data.as_bytes(), edu.election_hash.as_ref())?;
+    if let Some(ref data) = edu.candidate_data {
+        check_hash(data.as_bytes(), edu.candidate_hash.as_ref())?;
+    }
+
+    let mut hash = RedactedEmlHash::from(edu.election_data.as_bytes());
+    let (election, _) = parse_election_candidates_eml(
+        &edu.election_data,
+        Some((CommitteeCategory::HSB, None)),
+        false,
+        edu.candidate_data.as_deref(),
+    )?;
+    match election.category {
+        ElectionCategory::HouseOfRepresentatives => {}
+        ElectionCategory::Municipal
+        | ElectionCategory::WaterAuthority
+        | ElectionCategory::Provincial => {
+            return Err(EMLImportError::CommitteeCategoryForElectionCategoryNotSupported.into());
+        }
+    }
+
+    if let Some(ref data) = edu.candidate_data {
+        hash = RedactedEmlHash::from(data.as_bytes());
+    }
+
+    Ok(Json(ElectionDefinitionValidateResponse::HSB(
+        HSBElectionDefinitionValidateResponse { hash, election },
+    )))
+}
+
+fn validate_hsb_election(
+    edu: &HSBElectionCreationValidateRequest,
+) -> Result<Json<ElectionDefinitionValidateResponse>, APIError> {
+    check_hash(edu.election_data.as_bytes(), edu.election_hash.as_ref())?;
+    if let Some(ref data) = edu.candidate_data {
+        check_hash(data.as_bytes(), edu.candidate_hash.as_ref())?;
+    }
+
+    let mut hash = RedactedEmlHash::from(edu.election_data.as_bytes());
+    let (election, _) = parse_election_candidates_eml(
+        &edu.election_data,
+        Some((CommitteeCategory::HSB, edu.selected_region)),
+        false,
+        edu.candidate_data.as_deref(),
+    )?;
+    match election.category {
+        ElectionCategory::HouseOfRepresentatives => {}
+        ElectionCategory::Municipal
+        | ElectionCategory::WaterAuthority
+        | ElectionCategory::Provincial => {
+            return Err(EMLImportError::CommitteeCategoryForElectionCategoryNotSupported.into());
+        }
+    }
+
+    if let Some(ref data) = edu.candidate_data {
+        hash = RedactedEmlHash::from(data.as_bytes());
+    }
+
+    Ok(Json(ElectionDefinitionValidateResponse::HSB(
+        HSBElectionDefinitionValidateResponse { hash, election },
     )))
 }
 
@@ -835,9 +929,12 @@ async fn create_election_with_committee_session(
 
     create_sub_committees(tx, committee_session.id, sub_committees).await?;
 
-    // CSB elections have sub committees created at import time, so they can
+    // CSB and HSB elections have sub committees created at import time, so they can
     // go straight to InPreparation.
-    if election.committee_category == CommitteeCategory::CSB {
+    if matches!(
+        election.committee_category,
+        CommitteeCategory::CSB | CommitteeCategory::HSB
+    ) {
         let committee_session = committee_session_repo::change_status(
             tx,
             committee_session.id,

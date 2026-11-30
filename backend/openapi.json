@@ -8713,6 +8713,27 @@
           {
             "allOf": [
               {
+                "$ref": "#/components/schemas/HSBElectionCreationValidateRequest"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "committee_category"
+                ],
+                "properties": {
+                  "committee_category": {
+                    "type": "string",
+                    "enum": [
+                      "HSB"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
                 "$ref": "#/components/schemas/CSBElectionCreationValidateRequest"
               },
               {
@@ -8750,6 +8771,27 @@
                     "type": "string",
                     "enum": [
                       "GSB"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HSBElectionDefinitionValidateResponse"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "committee_category"
+                ],
+                "properties": {
+                  "committee_category": {
+                    "type": "string",
+                    "enum": [
+                      "HSB"
                     ]
                   }
                 }
@@ -9581,6 +9623,52 @@
           },
           "selected_region": {
             "$ref": "#/components/schemas/RegionKey"
+          }
+        },
+        "additionalProperties": false
+      },
+      "HSBElectionCreationValidateRequest": {
+        "type": "object",
+        "required": [
+          "election_data"
+        ],
+        "properties": {
+          "candidate_data": {
+            "type": "string"
+          },
+          "candidate_hash": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "election_data": {
+            "type": "string"
+          },
+          "election_hash": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "selected_region": {
+            "$ref": "#/components/schemas/RegionKey"
+          }
+        },
+        "additionalProperties": false
+      },
+      "HSBElectionDefinitionValidateResponse": {
+        "type": "object",
+        "required": [
+          "hash",
+          "election"
+        ],
+        "properties": {
+          "election": {
+            "$ref": "#/components/schemas/NewElection"
+          },
+          "hash": {
+            "$ref": "#/components/schemas/RedactedEmlHash"
           }
         },
         "additionalProperties": false

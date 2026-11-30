@@ -140,8 +140,7 @@ async fn test_election_validate(pool: SqlitePool) {
                 if let (CommitteeCategory::HSB, Some(hsb)) =
                     (committee_category, &variant.hsb_district)
                 {
-                    body["selected_region"] =
-                        serde_json::json!({ "category": "ElectoralDistrict", "number": hsb.number });
+                    body["selected_region"] = serde_json::json!({ "category": "ElectoralDistrict", "number": hsb.number });
                 }
 
                 let response = post_election_import_validate(&addr, &admin_cookie, body).await;

@@ -1,8 +1,9 @@
 #![cfg(test)]
 
-use abacus::eml::EmlHash;
+use abacus::{domain::election::CommitteeCategory, eml::EmlHash};
 use axum::http::StatusCode;
 use sqlx::SqlitePool;
+use strum::VariantArray;
 use test_log::test;
 
 use crate::{
@@ -16,8 +17,7 @@ use crate::{
 struct ElectionVariant {
     name: &'static str,
     category: &'static str,
-    // TODO #4232: remove when CSB is supported for PS/TK
-    csb_supported: bool,
+    committee_categories_supported: &'static [CommitteeCategory],
     csb_sub_committees: usize,
     gsb_district: DistrictGSB,
     election_data: &'static str,
@@ -34,7 +34,7 @@ const ELECTIONS: &[ElectionVariant] = &[
     ElectionVariant {
         name: "GR",
         category: "Municipal",
-        csb_supported: true,
+        committee_categories_supported: &[CommitteeCategory::GSB, CommitteeCategory::CSB],
         csb_sub_committees: 1,
         gsb_district: DistrictGSB {
             number: 0,
@@ -47,7 +47,7 @@ const ELECTIONS: &[ElectionVariant] = &[
     ElectionVariant {
         name: "WS",
         category: "WaterAuthority",
-        csb_supported: true,
+        committee_categories_supported: &[CommitteeCategory::GSB, CommitteeCategory::CSB],
         csb_sub_committees: 4,
         gsb_district: DistrictGSB {
             number: 123,
@@ -60,7 +60,8 @@ const ELECTIONS: &[ElectionVariant] = &[
     ElectionVariant {
         name: "PS1",
         category: "Provincial",
-        csb_supported: false,
+        // TODO #4232: Add CSB when supported for PS
+        committee_categories_supported: &[CommitteeCategory::GSB],
         csb_sub_committees: 0,
         gsb_district: DistrictGSB {
             number: 123,
@@ -73,7 +74,8 @@ const ELECTIONS: &[ElectionVariant] = &[
     ElectionVariant {
         name: "PS2",
         category: "Provincial",
-        csb_supported: false,
+        // TODO #4232: Add CSB when supported for PS
+        committee_categories_supported: &[CommitteeCategory::GSB],
         csb_sub_committees: 0,
         gsb_district: DistrictGSB {
             number: 125,
@@ -86,7 +88,8 @@ const ELECTIONS: &[ElectionVariant] = &[
     ElectionVariant {
         name: "TK",
         category: "HouseOfRepresentatives",
-        csb_supported: false,
+        // TODO #4232: Add CSB when supported for TK
+        committee_categories_supported: &[CommitteeCategory::GSB, CommitteeCategory::HSB],
         csb_sub_committees: 0,
         gsb_district: DistrictGSB {
             number: 125,
@@ -105,8 +108,8 @@ async fn test_election_validate(pool: SqlitePool) {
     let addr = serve_api(pool).await;
     let admin_cookie = login(&addr, Admin).await;
 
-    for committee_category in ["GSB", "HSB", "CSB"] {
-        let is_gsb = committee_category == "GSB";
+    for committee_category in CommitteeCategory::VARIANTS {
+        let is_gsb = *committee_category == CommitteeCategory::GSB;
         for variant in ELECTIONS {
             // Validate the election definition, without and with candidates
             for with_candidates in [false, true] {
@@ -125,8 +128,10 @@ async fn test_election_validate(pool: SqlitePool) {
                 }
                 let response = post_election_import_validate(&addr, &admin_cookie, body).await;
 
-                // TODO #4232: remove when CSB is supported for PS/TK
-                if !is_gsb && !variant.csb_supported {
+                if !variant
+                    .committee_categories_supported
+                    .contains(committee_category)
+                {
                     assert_eq!(response.status(), StatusCode::BAD_REQUEST, "{case}");
                     let body: serde_json::Value = response.json().await.unwrap();
                     assert_eq!(body["reference"], "EmlImportError", "{case}");
@@ -135,7 +140,11 @@ async fn test_election_validate(pool: SqlitePool) {
 
                 assert_eq!(response.status(), StatusCode::OK, "{case}");
                 let body: serde_json::Value = response.json().await.unwrap();
-                assert_eq!(body["committee_category"], committee_category, "{case}");
+                assert_eq!(
+                    body["committee_category"],
+                    committee_category.to_string().to_uppercase(),
+                    "{case}"
+                );
                 assert_eq!(body["election"]["category"], variant.category, "{case}");
 
                 // Only GSB responses have these fields
@@ -159,8 +168,8 @@ async fn test_election_import(pool: SqlitePool) {
     let addr = serve_api(pool).await;
     let admin_cookie = login(&addr, Admin).await;
 
-    for committee_category in ["GSB", "HSB", "CSB"] {
-        let is_gsb = committee_category == "GSB";
+    for committee_category in CommitteeCategory::VARIANTS {
+        let is_gsb = *committee_category == CommitteeCategory::GSB;
         for variant in ELECTIONS {
             let case = format!("{} {} import", committee_category, variant.name);
             let mut body = serde_json::json!({
@@ -177,24 +186,34 @@ async fn test_election_import(pool: SqlitePool) {
             }
             let response = post_election_import(&addr, &admin_cookie, body).await;
 
-            // TODO #4232: remove when CSB is supported for PS/TK
-            if !is_gsb && !variant.csb_supported {
+            if !variant
+                .committee_categories_supported
+                .contains(committee_category)
+            {
                 assert_eq!(response.status(), StatusCode::BAD_REQUEST, "{case}");
                 let body: serde_json::Value = response.json().await.unwrap();
-                assert_eq!(body["reference"], "EmlImportError", "{case}");
+                assert_eq!(body["reference"], "UnknownCommittee", "{case}");
                 continue;
             }
 
             assert_eq!(response.status(), StatusCode::CREATED, "{case}");
             let body: serde_json::Value = response.json().await.unwrap();
-            assert_eq!(body["committee_category"], committee_category, "{case}");
+            assert_eq!(
+                body["committee_category"],
+                committee_category.to_string().to_uppercase(),
+                "{case}"
+            );
 
             let election_id = u32::try_from(body["id"].as_u64().unwrap()).unwrap();
             let election_details = get_election_details(&addr, &admin_cookie, election_id).await;
             let election = &election_details["election"];
             let status = &election_details["current_committee_session"]["status"];
-            assert_eq!(election["committee_category"], committee_category, "{case}");
-            assert_eq!(election["category"], variant.category, "{case}");
+            assert_eq!(
+                election["committee_category"],
+                committee_category.to_string().to_uppercase(),
+                "{case}"
+            );
+            assert_eq!(election["category"], variant.category.to_string(), "{case}");
 
             if is_gsb {
                 assert_eq!(election["counting_method"], "CSO", "{case}");

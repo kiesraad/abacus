@@ -2165,7 +2165,7 @@
     },
     "/api/elections/{election_id}/apportionment/state": {
       "get": {
-        "summary": "Get the current apportionment state (coordinator_csb)",
+        "summary": "Get the current apportionment state (administrator, coordinator_csb)",
         "operationId": "get_apportionment_state",
         "parameters": [
           {
@@ -2243,6 +2243,7 @@
         "security": [
           {
             "cookie_auth": [
+              "administrator",
               "coordinator_csb"
             ]
           }

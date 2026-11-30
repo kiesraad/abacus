@@ -4,12 +4,12 @@ import { ResolveDifferencesPgObj } from "e2e-tests/page-objects/election/Resolve
 import { ResolveErrorsPgObj } from "e2e-tests/page-objects/election/ResolveErrorsPgObj";
 import { test } from "../../fixtures";
 
-test.use({
-  storageState: "e2e-tests/state/coordinator1-GSB.json",
-});
-
 test.describe("resolve differences", () => {
-  test("do not proceed until both questions are answered", async ({ page, dataEntryGSBEntriesDifferent }) => {
+  test("do not proceed until both questions are answered", async ({
+    coordinatorOneGSB,
+    dataEntryGSBEntriesDifferent,
+  }) => {
+    const { page } = coordinatorOneGSB;
     await page.goto(`/elections/${dataEntryGSBEntriesDifferent.election_id}/status`);
 
     const electionStatusPage = new ElectionStatus(page);
@@ -34,7 +34,8 @@ test.describe("resolve differences", () => {
     await expect(resolveDifferencesPage.title).toBeVisible();
   });
 
-  test("keep first entry", async ({ page, dataEntryGSBEntriesDifferent }) => {
+  test("keep first entry", async ({ coordinatorOneGSB, dataEntryGSBEntriesDifferent }) => {
+    const { page } = coordinatorOneGSB;
     await page.goto(`/elections/${dataEntryGSBEntriesDifferent.election_id}/status`);
 
     const electionStatusPage = new ElectionStatus(page);
@@ -57,9 +58,10 @@ test.describe("resolve differences", () => {
   });
 
   test("keep first entry and let the original typist correct the second", async ({
-    page,
+    coordinatorOneGSB,
     dataEntryGSBEntriesDifferent,
   }) => {
+    const { page } = coordinatorOneGSB;
     await page.goto(`/elections/${dataEntryGSBEntriesDifferent.election_id}/status`);
 
     const electionStatusPage = new ElectionStatus(page);
@@ -81,7 +83,8 @@ test.describe("resolve differences", () => {
     );
   });
 
-  test("keep second entry", async ({ page, dataEntryGSBEntriesDifferent }) => {
+  test("keep second entry", async ({ coordinatorOneGSB, dataEntryGSBEntriesDifferent }) => {
+    const { page } = coordinatorOneGSB;
     await page.goto(`/elections/${dataEntryGSBEntriesDifferent.election_id}/status`);
 
     const electionStatusPage = new ElectionStatus(page);
@@ -103,7 +106,8 @@ test.describe("resolve differences", () => {
     );
   });
 
-  test("discard both", async ({ page, dataEntryGSBEntriesDifferent }) => {
+  test("discard both", async ({ coordinatorOneGSB, dataEntryGSBEntriesDifferent }) => {
+    const { page } = coordinatorOneGSB;
     await page.goto(`/elections/${dataEntryGSBEntriesDifferent.election_id}/status`);
 
     const electionStatusPage = new ElectionStatus(page);
@@ -125,9 +129,10 @@ test.describe("resolve differences", () => {
 
 test.describe("resolve differences then errors", () => {
   test("keep second entry with errors then resolve errors", async ({
-    page,
+    coordinatorOneGSB,
     dataEntryGSBEntriesDifferentWithErrors,
   }) => {
+    const { page } = coordinatorOneGSB;
     await page.goto(`/elections/${dataEntryGSBEntriesDifferentWithErrors.election_id}/status`);
 
     const electionStatusPage = new ElectionStatus(page);

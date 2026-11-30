@@ -21,12 +21,9 @@ import {
 import type { VotersCounts, VotesCounts } from "@/types/generated/openapi";
 import { test } from "../../fixtures";
 
-test.use({
-  storageState: "e2e-tests/state/typist1-GSB.json",
-});
-
 test.describe("full DSO data entry flow", () => {
-  test("two documents, checks and corrections, no differences", async ({ page, dataEntryGSBDSO }) => {
+  test("two documents, checks and corrections, no differences", async ({ typistOneGSB, dataEntryGSBDSO }) => {
+    const { page } = typistOneGSB;
     await page.goto(`/elections/${dataEntryGSBDSO.election_id}/data-entry`);
 
     const dataEntryHomePage = new DataEntryHomePage(page);
@@ -128,7 +125,8 @@ test.describe("full DSO data entry flow", () => {
     );
   });
 
-  test("one document, no differences", async ({ page, dataEntryGSBDSO }) => {
+  test("one document, no differences", async ({ typistOneGSB, dataEntryGSBDSO }) => {
+    const { page } = typistOneGSB;
     await page.goto(`/elections/${dataEntryGSBDSO.election_id}/data-entry`);
 
     const dataEntryHomePage = new DataEntryHomePage(page);

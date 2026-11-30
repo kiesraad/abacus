@@ -4,15 +4,12 @@ import { PollingStationListEmptyPgObj } from "e2e-tests/page-objects/polling_sta
 import { PollingStationListPgObj } from "e2e-tests/page-objects/polling_station/PollingStationListPgObj";
 import { test } from "../../fixtures";
 
-test.use({
-  storageState: "e2e-tests/state/coordinator1-GSB.json",
-});
-
 test.describe("Polling station CRUD", () => {
   test("it redirects correctly after successful create of first polling station of an election", async ({
-    page,
+    coordinatorOneGSB,
     emptyElectionGSB,
   }) => {
+    const { page } = coordinatorOneGSB;
     await page.goto(`/elections/${emptyElectionGSB.id}/polling-stations`);
 
     const pollingStationListEmptyPage = new PollingStationListEmptyPgObj(page);
@@ -31,7 +28,11 @@ test.describe("Polling station CRUD", () => {
     expect(await pollingStationListPage.alert.textContent()).toContain("Stembureau 42 (test42) toegevoegd");
   });
 
-  test("it redirects correctly after successful create of another polling station", async ({ page, electionGSB }) => {
+  test("it redirects correctly after successful create of another polling station", async ({
+    coordinatorOneGSB,
+    electionGSB,
+  }) => {
+    const { page } = coordinatorOneGSB;
     await page.goto(`/elections/${electionGSB.election.id}/polling-stations`);
 
     const pollingStationListPage = new PollingStationListPgObj(page);

@@ -26,12 +26,9 @@ import {
 import type { VotersCounts, VotesCounts } from "@/types/generated/openapi";
 import { test } from "../../fixtures";
 
-test.use({
-  storageState: "e2e-tests/state/typist1-GSB.json",
-});
-
 test.describe("full data entry flow", () => {
-  test("no recount, no differences", async ({ page, dataEntryGSB }) => {
+  test("no recount, no differences", async ({ typistOneGSB, dataEntryGSB }) => {
+    const { page } = typistOneGSB;
     await page.goto(`/elections/${dataEntryGSB.election_id}/data-entry`);
 
     const dataEntryHomePage = new DataEntryHomePage(page);
@@ -133,7 +130,8 @@ test.describe("full data entry flow", () => {
     );
   });
 
-  test("no differences", async ({ page, dataEntryGSB }) => {
+  test("no differences", async ({ typistOneGSB, dataEntryGSB }) => {
+    const { page } = typistOneGSB;
     await page.goto(`/elections/${dataEntryGSB.election_id}/data-entry`);
 
     const dataEntryHomePage = new DataEntryHomePage(page);
@@ -196,7 +194,8 @@ test.describe("full data entry flow", () => {
     await expect(dataEntryHomePage.alertDataEntrySaved).toBeVisible();
   });
 
-  test("difference of more ballots counted", async ({ page, dataEntryGSB }) => {
+  test("difference of more ballots counted", async ({ typistOneGSB, dataEntryGSB }) => {
+    const { page } = typistOneGSB;
     await page.goto(`/elections/${dataEntryGSB.election_id}/data-entry`);
 
     const dataEntryHomePage = new DataEntryHomePage(page);
@@ -272,7 +271,8 @@ test.describe("full data entry flow", () => {
     await expect(dataEntryHomePage.alertDataEntrySaved).toBeVisible();
   });
 
-  test("difference of fewer ballots counted", async ({ page, dataEntryGSB }) => {
+  test("difference of fewer ballots counted", async ({ typistOneGSB, dataEntryGSB }) => {
+    const { page } = typistOneGSB;
     await page.goto(`/elections/${dataEntryGSB.election_id}/data-entry`);
 
     const dataEntryHomePage = new DataEntryHomePage(page);
@@ -348,7 +348,8 @@ test.describe("full data entry flow", () => {
     await expect(dataEntryHomePage.alertDataEntrySaved).toBeVisible();
   });
 
-  test("submit with accepted warning on voters and votes page", async ({ page, dataEntryGSB }) => {
+  test("submit with accepted warning on voters and votes page", async ({ typistOneGSB, dataEntryGSB }) => {
+    const { page } = typistOneGSB;
     await page.goto(`/elections/${dataEntryGSB.election_id}/data-entry/${dataEntryGSB.id}/1`);
 
     const extraInvestigationPage = new ExtraInvestigationPage(page);
@@ -440,7 +441,11 @@ test.describe("full data entry flow", () => {
     await expect(dataEntryHomePage.alertDataEntrySaved).toBeVisible();
   });
 
-  test("submit with accepted errors on voters and votes and candidate votes pages", async ({ page, dataEntryGSB }) => {
+  test("submit with accepted errors on voters and votes and candidate votes pages", async ({
+    typistOneGSB,
+    dataEntryGSB,
+  }) => {
+    const { page } = typistOneGSB;
     await page.goto(`/elections/${dataEntryGSB.election_id}/data-entry/${dataEntryGSB.id}/1`);
 
     const extraInvestigationPage = new ExtraInvestigationPage(page);
@@ -714,7 +719,8 @@ test.describe("second data entry", () => {
 });
 
 test.describe("errors and warnings", () => {
-  test("correct error on voters and votes page", async ({ page, dataEntryGSB }) => {
+  test("correct error on voters and votes page", async ({ typistOneGSB, dataEntryGSB }) => {
+    const { page } = typistOneGSB;
     await page.goto(`/elections/${dataEntryGSB.election_id}/data-entry/${dataEntryGSB.id}/1`);
 
     // fill first section without errors or warnings
@@ -764,7 +770,8 @@ test.describe("errors and warnings", () => {
     await expect(differencesPage.progressList.votersAndVotesIcon).toHaveAccessibleName("opgeslagen");
   });
 
-  test("correct warning on voters and votes page", async ({ page, dataEntryGSB }) => {
+  test("correct warning on voters and votes page", async ({ typistOneGSB, dataEntryGSB }) => {
+    const { page } = typistOneGSB;
     await page.goto(`/elections/${dataEntryGSB.election_id}/data-entry/${dataEntryGSB.id}/1`);
 
     // fill extra investigation section without errors or warnings
@@ -819,9 +826,10 @@ test.describe("errors and warnings", () => {
   });
 
   test("remove option to accept warning on voters and votes page after input change", async ({
-    page,
+    typistOneGSB,
     dataEntryGSB,
   }) => {
+    const { page } = typistOneGSB;
     await page.goto(`/elections/${dataEntryGSB.election_id}/data-entry/${dataEntryGSB.id}/1`);
 
     // fill extra investigation section without errors or warnings
@@ -866,9 +874,10 @@ test.describe("errors and warnings", () => {
   });
 
   test("scroll to top when warning/errors, unless accept checkbox or trailing error is visible", async ({
-    page,
+    typistOneGSB,
     dataEntryGSB,
   }) => {
+    const { page } = typistOneGSB;
     await page.goto(`/elections/${dataEntryGSB.election_id}/data-entry/${dataEntryGSB.id}/1`);
 
     // Fill sections without errors or warnings
@@ -946,7 +955,8 @@ test.describe("errors and warnings", () => {
     expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   });
 
-  test("user can accept errors", async ({ page, dataEntryGSB }) => {
+  test("user can accept errors", async ({ typistOneGSB, dataEntryGSB }) => {
+    const { page } = typistOneGSB;
     await page.goto(`/elections/${dataEntryGSB.election_id}/data-entry/${dataEntryGSB.id}/1`);
 
     // fill extra investigation section without errors or warnings
@@ -986,7 +996,8 @@ test.describe("errors and warnings", () => {
 });
 
 test.describe("navigation", () => {
-  test("navigate away from Differences page without saving", async ({ page, dataEntryGSB }) => {
+  test("navigate away from Differences page without saving", async ({ typistOneGSB, dataEntryGSB }) => {
+    const { page } = typistOneGSB;
     await page.goto(`/elections/${dataEntryGSB.election_id}/data-entry/${dataEntryGSB.id}/1`);
 
     // fill extra investigation section without errors or warnings
@@ -1032,7 +1043,8 @@ test.describe("navigation", () => {
     await expect(votersAndVotesPage.pollCardCount).toHaveValue("95");
   });
 
-  test("navigate away from Differences page with saving", async ({ page, dataEntryGSB }) => {
+  test("navigate away from Differences page with saving", async ({ typistOneGSB, dataEntryGSB }) => {
+    const { page } = typistOneGSB;
     await page.goto(`/elections/${dataEntryGSB.election_id}/data-entry/${dataEntryGSB.id}/1`);
 
     // fill extra investigation section without errors or warnings
@@ -1079,7 +1091,11 @@ test.describe("navigation", () => {
   });
 
   test.describe("progress list icons", () => {
-    test("check icons for accept, active, empty, error, warning, unsaved statuses", async ({ page, dataEntryGSB }) => {
+    test("check icons for accept, active, empty, error, warning, unsaved statuses", async ({
+      typistOneGSB,
+      dataEntryGSB,
+    }) => {
+      const { page } = typistOneGSB;
       await page.goto(`/elections/${dataEntryGSB.election_id}/data-entry/${dataEntryGSB.id}/1`);
 
       const extraInvestigationPage = new ExtraInvestigationPage(page);

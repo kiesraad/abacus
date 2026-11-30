@@ -6,12 +6,9 @@ import { FinishDataEntry } from "e2e-tests/page-objects/election/FinishDataEntry
 import { unzipSync } from "fflate";
 import { test } from "../fixtures";
 
-test.use({
-  storageState: "e2e-tests/state/coordinator1-GSB.json",
-});
-
 test.describe("GSB election results zip", () => {
-  test("it downloads the GSB election results zip", async ({ page, completedElectionGSB }) => {
+  test("it downloads the GSB election results zip", async ({ coordinatorOneGSB, completedElectionGSB }) => {
+    const { page } = coordinatorOneGSB;
     const election = completedElectionGSB.election;
     const currentCommiteeSession = completedElectionGSB.current_committee_session;
 

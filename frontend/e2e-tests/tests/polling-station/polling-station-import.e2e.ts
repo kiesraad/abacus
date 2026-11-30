@@ -5,12 +5,9 @@ import { PollingStationListPgObj } from "e2e-tests/page-objects/polling_station/
 import { eml110a, eml110b } from "e2e-tests/test-data/eml-files";
 import { test } from "../../fixtures";
 
-test.use({
-  storageState: "e2e-tests/state/coordinator1-GSB.json",
-});
-
 test.describe("Polling station import", () => {
-  test("As coordinator import polling stations from a file", async ({ page, emptyElectionGSB }) => {
+  test("As coordinator import polling stations from a file", async ({ coordinatorOneGSB, emptyElectionGSB }) => {
+    const { page } = coordinatorOneGSB;
     await page.goto(`/elections/${emptyElectionGSB.id}/polling-stations`);
 
     // Click file import button

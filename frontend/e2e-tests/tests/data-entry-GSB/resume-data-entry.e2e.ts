@@ -19,10 +19,6 @@ import { validationResultMockData } from "@/testing/api-mocks/ValidationResultMo
 import type { ClaimDataEntryResponse, VotersCounts, VotesCounts } from "@/types/generated/openapi";
 import { test } from "../../fixtures";
 
-test.use({
-  storageState: "e2e-tests/state/typist1-GSB.json",
-});
-
 test.describe("resume data entry flow", () => {
   const fillFirstTwoPagesAndAbort = async (page: Page, dataEntry: DataEntryFixture) => {
     await page.goto(`/elections/${dataEntry.election_id}/data-entry/${dataEntry.id}/1`);
@@ -57,7 +53,8 @@ test.describe("resume data entry flow", () => {
     return new AbortInputModal(page);
   };
 
-  test("Closing abort modal with X only closes the modal", async ({ page, dataEntryGSB }) => {
+  test("Closing abort modal with X only closes the modal", async ({ typistOneGSB, dataEntryGSB }) => {
+    const { page } = typistOneGSB;
     await page.goto(`/elections/${dataEntryGSB.election_id}/data-entry/${dataEntryGSB.id}/1`);
     const extraInvestigationPage = new ExtraInvestigationPage(page);
     await extraInvestigationPage.abortInput.click();
@@ -79,7 +76,8 @@ test.describe("resume data entry flow", () => {
   });
 
   test.describe("resume after saving", () => {
-    test("resuming data entry shows previous data", async ({ page, dataEntryGSB }) => {
+    test("resuming data entry shows previous data", async ({ typistOneGSB, dataEntryGSB }) => {
+      const { page } = typistOneGSB;
       const abortInputModal = await fillFirstTwoPagesAndAbort(page, dataEntryGSB);
       await expect(abortInputModal.heading).toBeFocused();
       await abortInputModal.saveInput.click();
@@ -109,7 +107,8 @@ test.describe("resume data entry flow", () => {
 
     // Reproduce issue where navigating between sections is blocked by modal, even though there are no changes.
     // https://github.com/kiesraad/abacus/pull/417#pullrequestreview-2347886699
-    test("navigation works after resuming data entry", async ({ page, dataEntryGSB }) => {
+    test("navigation works after resuming data entry", async ({ typistOneGSB, dataEntryGSB }) => {
+      const { page } = typistOneGSB;
       const abortInputModal = await fillFirstTwoPagesAndAbort(page, dataEntryGSB);
       await abortInputModal.saveInput.click();
 
@@ -134,7 +133,8 @@ test.describe("resume data entry flow", () => {
       await expect(candidatesListPage_1.fieldset).toBeVisible();
     });
 
-    test("save input from voters and votes page with error", async ({ page, request, dataEntryGSB }) => {
+    test("save input from voters and votes page with error", async ({ typistOneGSB, dataEntryGSB }) => {
+      const { page, request } = typistOneGSB;
       await page.goto(`/elections/${dataEntryGSB.election_id}/data-entry/${dataEntryGSB.id}/1`);
 
       const extraInvestigationPage = new ExtraInvestigationPage(page);
@@ -184,7 +184,8 @@ test.describe("resume data entry flow", () => {
       await expect(votersAndVotesPage.fieldset).toBeVisible();
     });
 
-    test("save input from voters and votes page with warning", async ({ page, request, dataEntryGSB }) => {
+    test("save input from voters and votes page with warning", async ({ typistOneGSB, dataEntryGSB }) => {
+      const { page, request } = typistOneGSB;
       await page.goto(`/elections/${dataEntryGSB.election_id}/data-entry/${dataEntryGSB.id}/1`);
 
       const extraInvestigationPage = new ExtraInvestigationPage(page);
@@ -274,7 +275,8 @@ test.describe("resume data entry flow", () => {
       await expect(votersAndVotesPage.fieldset).toBeVisible();
     });
 
-    test("resuming with unsubmitted input (cached data) shows that data", async ({ page, dataEntryGSB }) => {
+    test("resuming with unsubmitted input (cached data) shows that data", async ({ typistOneGSB, dataEntryGSB }) => {
+      const { page } = typistOneGSB;
       await page.goto(`/elections/${dataEntryGSB.election_id}/data-entry/${dataEntryGSB.id}/1`);
 
       const extraInvestigationPage = new ExtraInvestigationPage(page);
@@ -305,7 +307,8 @@ test.describe("resume data entry flow", () => {
       await expect(votersAndVotesPage.totalAdmittedVotersCount).toHaveValue("42");
     });
 
-    test("save unsubmitted input when changing voters data works", async ({ page, dataEntryGSB }) => {
+    test("save unsubmitted input when changing voters data works", async ({ typistOneGSB, dataEntryGSB }) => {
+      const { page } = typistOneGSB;
       await page.goto(`/elections/${dataEntryGSB.election_id}/data-entry/${dataEntryGSB.id}/1`);
 
       const extraInvestigationPage = new ExtraInvestigationPage(page);
@@ -405,7 +408,8 @@ test.describe("resume data entry flow", () => {
   });
 
   test.describe("resume after deleting", () => {
-    test("deleting data entry doesn't show previous data", async ({ page, dataEntryGSB }) => {
+    test("deleting data entry doesn't show previous data", async ({ typistOneGSB, dataEntryGSB }) => {
+      const { page } = typistOneGSB;
       const abortInputModal = await fillFirstTwoPagesAndAbort(page, dataEntryGSB);
       await expect(abortInputModal.heading).toBeFocused();
       await abortInputModal.discardInput.click();

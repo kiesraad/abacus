@@ -16,12 +16,9 @@ import { dataEntryRequestWithGaps, noErrorsWarningsResponse } from "e2e-tests/te
 import type { VotersCounts, VotesCounts } from "@/types/generated/openapi";
 import { test } from "../../fixtures";
 
-test.use({
-  storageState: "e2e-tests/state/typist1-GSB.json",
-});
-
 test.describe("full data entry flow with gaps in party/candidate numbers", () => {
-  test("no recount, no differences", async ({ page, dataEntryGSBWithGapsInEML230b }) => {
+  test("no recount, no differences", async ({ typistOneGSB, dataEntryGSBWithGapsInEML230b }) => {
+    const { page } = typistOneGSB;
     await page.goto(`/elections/${dataEntryGSBWithGapsInEML230b.election_id}/data-entry`);
 
     const dataEntryHomePage = new DataEntryHomePage(page);

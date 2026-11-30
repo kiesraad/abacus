@@ -69,7 +69,7 @@ test.describe("navigation and redirects", () => {
   test("completed and logged in user gets redirected from login page to elections page", async ({
     coordinatorOneGSB,
   }) => {
-    const page = coordinatorOneGSB.page;
+    const { page } = coordinatorOneGSB;
 
     await page.goto("/elections");
     const electionsPage = new ElectionsOverviewPgObj(page);
@@ -82,7 +82,7 @@ test.describe("navigation and redirects", () => {
   test("completed and logged in user gets redirected from account setup page to no access page", async ({
     coordinatorOneGSB,
   }) => {
-    const page = coordinatorOneGSB.page;
+    const { page } = coordinatorOneGSB;
 
     await page.goto("/elections");
     const electionsPage = new ElectionsOverviewPgObj(page);

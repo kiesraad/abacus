@@ -9,12 +9,9 @@ import { UserListPgObj } from "e2e-tests/page-objects/users/UserListPgObj";
 import { UserUpdatePgObj } from "e2e-tests/page-objects/users/UserUpdatePgObj";
 import { test } from "../fixtures";
 
-test.use({
-  storageState: "e2e-tests/state/admin1.json",
-});
-
 test.describe("Users", () => {
-  test("create a user with role administrator", async ({ page }) => {
+  test("create a user with role administrator", async ({ adminOne }) => {
+    const { page } = adminOne;
     const username = createRandomUsername("Beheerder");
     await page.goto(`/users`);
 
@@ -40,7 +37,8 @@ test.describe("Users", () => {
     await expect(userListPgObj.table).toContainText(username);
   });
 
-  test("create an anonymous user with role typist", async ({ page }) => {
+  test("create an anonymous user with role typist", async ({ adminOne }) => {
+    const { page } = adminOne;
     const username = createRandomUsername("Invoerder");
     await page.goto(`/users`);
 
@@ -74,7 +72,8 @@ test.describe("Users", () => {
     await expect(userListPgObj.table).toContainText(username);
   });
 
-  test("update user", async ({ newTypistGSB, page }) => {
+  test("update user", async ({ newTypistGSB, adminOne }) => {
+    const { page } = adminOne;
     await page.goto(`/users`);
 
     const userListPgObj = new UserListPgObj(page);
@@ -93,7 +92,8 @@ test.describe("Users", () => {
     await expect(userListPgObj.row(newTypistGSB.username)).toContainText("Gebruiker met Wijzigingen");
   });
 
-  test("delete user", async ({ newTypistGSB, page }) => {
+  test("delete user", async ({ newTypistGSB, adminOne }) => {
+    const { page } = adminOne;
     await page.goto(`/users`);
 
     const userListPgObj = new UserListPgObj(page);

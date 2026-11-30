@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-
+import { fn, mocked } from "storybook/test";
+import { useApportionmentStateRequest } from "@/hooks/apportionment/useApportionmentStateRequest";
 import { getCommitteeSessionMockData } from "@/testing/api-mocks/CommitteeSessionMockData";
 import { TestUserProvider } from "@/testing/TestUserProvider";
 import type { CommitteeSessionStatus, Role } from "@/types/generated/openapi";
@@ -112,6 +113,7 @@ export const CSBCommitteeSessionCard: StoryObj<CSBProps> = {
   },
   args: {
     userRole: "coordinator_csb",
+    apportionmentFinalised: true,
   },
   render: ({ number, userRole, status, startDateTime, isCurrentSession, apportionmentFinalised }) => {
     const committeeSession = getCommitteeSessionMockData({
@@ -121,16 +123,28 @@ export const CSBCommitteeSessionCard: StoryObj<CSBProps> = {
       location: "Juinen",
     });
     if (apportionmentFinalised) {
-      // overrideOnce("get", "/api/elections/2/apportionment/state", 200, {
-      //   type: "Finalised",
-      //   deceased_candidates: [],
-      //   lists_drawn: [],
-      //   candidates_drawn: [],
-      // } satisfies ApportionmentState);
+      mocked(useApportionmentStateRequest).mockReturnValue({
+        requestState: {
+          status: "success",
+          data: {
+            type: "Finalised",
+            deceased_candidates: [],
+            lists_drawn: [],
+            candidates_drawn: [],
+          },
+        },
+        refetch: fn(),
+      });
     } else {
-      // overrideOnce("get", "/api/elections/2/apportionment/state", 200, {
-      //   type: "Uninitialised",
-      // } satisfies ApportionmentState);
+      mocked(useApportionmentStateRequest).mockReturnValue({
+        requestState: {
+          status: "success",
+          data: {
+            type: "Uninitialised",
+          },
+        },
+        refetch: fn(),
+      });
     }
     return (
       <TestUserProvider userRole={userRole}>

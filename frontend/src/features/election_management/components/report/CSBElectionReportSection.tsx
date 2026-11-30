@@ -25,7 +25,6 @@ export function CSBElectionReportSection({ election, committeeSession, sessionLa
     return <Loader />;
   }
 
-  // TODO: To be refactored in issue #3352 to prevent partial loading of ElectionReportPage before redirecting
   if (requestState.data.type !== "Finalised") {
     return <Navigate to={`/elections/${election.id}/apportionment`} />;
   }

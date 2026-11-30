@@ -1212,10 +1212,12 @@ export type ElectionCreationRequest =
 
 export type ElectionCreationValidateRequest =
   | (GSBElectionCreationValidateRequest & { committee_category: "GSB" })
+  | (HSBElectionCreationValidateRequest & { committee_category: "HSB" })
   | (CSBElectionCreationValidateRequest & { committee_category: "CSB" });
 
 export type ElectionDefinitionValidateResponse =
   | (GSBElectionDefinitionValidateResponse & { committee_category: "GSB" })
+  | (HSBElectionDefinitionValidateResponse & { committee_category: "HSB" })
   | (CSBElectionDefinitionValidateResponse & { committee_category: "CSB" });
 
 /**
@@ -1590,6 +1592,19 @@ export interface HSBElectionCreationRequest {
   election_data: string;
   election_hash: string[];
   selected_region?: RegionKey;
+}
+
+export interface HSBElectionCreationValidateRequest {
+  candidate_data?: string;
+  candidate_hash?: string[];
+  election_data: string;
+  election_hash?: string[];
+  selected_region?: RegionKey;
+}
+
+export interface HSBElectionDefinitionValidateResponse {
+  election: NewElection;
+  hash: RedactedEmlHash;
 }
 
 export interface HighestAverageAssignedSeat {

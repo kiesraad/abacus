@@ -328,6 +328,7 @@ pub async fn election_number_of_voters_change(
 #[serde(tag = "committee_category")]
 pub enum ElectionCreationValidateRequest {
     GSB(GSBElectionCreationValidateRequest),
+    HSB(HSBElectionCreationValidateRequest),
     CSB(CSBElectionCreationValidateRequest),
 }
 
@@ -459,6 +460,7 @@ pub async fn election_import_validate(
 ) -> Result<Json<ElectionDefinitionValidateResponse>, APIError> {
     match request {
         ElectionCreationValidateRequest::GSB(edu) => validate_gsb_election(&edu),
+        ElectionCreationValidateRequest::HSB(edu) => validate_hsb_election(&edu),
         ElectionCreationValidateRequest::CSB(edu) => validate_csb_election(&edu),
     }
 }
@@ -540,39 +542,6 @@ fn validate_hsb_election(
     let mut hash = RedactedEmlHash::from(edu.election_data.as_bytes());
     let (election, _) = parse_election_candidates_eml(
         &edu.election_data,
-        Some((CommitteeCategory::HSB, None)),
-        false,
-        edu.candidate_data.as_deref(),
-    )?;
-    match election.category {
-        ElectionCategory::HouseOfRepresentatives => {}
-        ElectionCategory::Municipal
-        | ElectionCategory::WaterAuthority
-        | ElectionCategory::Provincial => {
-            return Err(EMLImportError::CommitteeCategoryForElectionCategoryNotSupported.into());
-        }
-    }
-
-    if let Some(ref data) = edu.candidate_data {
-        hash = RedactedEmlHash::from(data.as_bytes());
-    }
-
-    Ok(Json(ElectionDefinitionValidateResponse::HSB(
-        HSBElectionDefinitionValidateResponse { hash, election },
-    )))
-}
-
-fn validate_hsb_election(
-    edu: &HSBElectionCreationValidateRequest,
-) -> Result<Json<ElectionDefinitionValidateResponse>, APIError> {
-    check_hash(edu.election_data.as_bytes(), edu.election_hash.as_ref())?;
-    if let Some(ref data) = edu.candidate_data {
-        check_hash(data.as_bytes(), edu.candidate_hash.as_ref())?;
-    }
-
-    let mut hash = RedactedEmlHash::from(edu.election_data.as_bytes());
-    let (election, _) = parse_election_candidates_eml(
-        &edu.election_data,
         Some((CommitteeCategory::HSB, edu.selected_region)),
         false,
         edu.candidate_data.as_deref(),
@@ -604,7 +573,7 @@ fn validate_csb_election(
     }
 
     let mut hash = RedactedEmlHash::from(edu.election_data.as_bytes());
-    let (mut election, _) = parse_election_candidates_eml(
+    let (election, _) = parse_election_candidates_eml(
         &edu.election_data,
         Some((CommitteeCategory::CSB, None)),
         false,
@@ -617,7 +586,6 @@ fn validate_csb_election(
             return Err(EMLImportError::CommitteeCategoryForElectionCategoryNotSupported.into());
         }
     }
-    election.committee_category = CommitteeCategory::CSB;
 
     if let Some(ref data) = edu.candidate_data {
         hash = RedactedEmlHash::from(data.as_bytes());

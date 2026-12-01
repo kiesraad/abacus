@@ -413,9 +413,9 @@ export const eml510b: Eml510b = {
 };
 
 export const eml510b_AB: Eml510b = {
-  emlPath: "../backend/src/eml/tests/eml510b_s-gravenveen.eml.xml",
-  signaturePath: "../backend/src/eml/tests/eml510b_s-gravenveen.eml.xml.signature",
-  certificatePath: "../backend/src/eml/tests/eml510b_s-gravenveen.crt",
+  emlPath: "e2e-tests/test-data/eml-files/eml510b_s-gravenveen.eml.xml",
+  signaturePath: "e2e-tests/test-data/eml-files/eml510b_s-gravenveen.eml.xml.signature",
+  certificatePath: "e2e-tests/test-data/certificates/0126_s-Gravenveen.crt",
   zipFileName: "telling.eml.xml.zip",
   electionDate: "woensdag 15 maart 2023",
   fullHash: [

@@ -26,7 +26,6 @@ export type ImportState =
       subCommittee: SubCommitteeFirstSession;
       hash: RedactedEmlHash;
       electionName: string;
-      electionDate: string;
       error?: string;
     }
   | {
@@ -167,7 +166,6 @@ export function useDataEntryImport(): UseDataEntryImport {
         subCommittee: response.data.sub_committee,
         hash: response.data.hash,
         electionName: response.data.election_name,
-        electionDate: response.data.election_date,
       });
     } else {
       setState({ status: "idle", error: importError(response, election.name) });
@@ -204,7 +202,8 @@ export function useDataEntryImport(): UseDataEntryImport {
     const response = await postImport(importRequestBody(state.file, state.hash));
     if (isSuccess(response)) {
       pushMessage({
-        title: t("data_entry_import.success", { fileAuthorityName: state.subCommittee.authority_name }),
+        title: t("data_entry_import.success_alert.title", { fileAuthorityName: state.subCommittee.authority_name }),
+        text: t("data_entry_import.success_alert.description"),
       });
       void navigate(`/elections/${election.id}/status`);
     } else {

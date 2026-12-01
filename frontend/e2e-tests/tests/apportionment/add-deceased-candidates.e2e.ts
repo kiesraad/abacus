@@ -12,7 +12,7 @@ import { test } from "../../fixtures";
 
 test.describe("CSB election apportionment", () => {
   test("is calculated after adding deceased candidates", async ({ coordinatorOneCSB, completedElectionCSB }) => {
-    const page = coordinatorOneCSB.page;
+    const { page } = coordinatorOneCSB;
     await page.goto(`/elections/${completedElectionCSB.id}/status`);
 
     const electionStatusPage = new ElectionStatus(page);

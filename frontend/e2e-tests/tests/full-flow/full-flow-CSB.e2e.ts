@@ -1,6 +1,11 @@
 import { stat } from "node:fs/promises";
 import { expect, request } from "@playwright/test";
-import { apiLogout, createUser, firstLogin, getTestPassword } from "e2e-tests/helpers-utils/e2e-test-api-helpers";
+import {
+  apiLogout,
+  createUser,
+  firstLogin,
+  getTestPassword,
+} from "e2e-tests/helpers-utils/api-helpers/user-api-helpers";
 import {
   fillDataEntryPagesAndSave,
   logout,
@@ -152,7 +157,9 @@ for (const variant of variants) {
 
       const checkAndSavePage = new CheckAndSavePgObj(page);
       await expect(checkAndSavePage.header).toBeVisible();
-      await expect(checkAndSavePage.committeeCategory).toHaveText("type stembureau: Centraal stembureau");
+      await expect(checkAndSavePage.electionName).toHaveText(`Verkiezing: ${variant.electionName}`);
+      await expect(checkAndSavePage.committeeCategory).toHaveText("Type stembureau: Centraal stembureau");
+      await expect(checkAndSavePage.electionLocation).toHaveText(`Gebiedsaanduiding: ${variant.regionName}`);
       const election = await checkAndSavePage.saveElection();
 
       electionId = election.id;

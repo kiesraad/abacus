@@ -68,9 +68,6 @@ export async function fillDataEntryPages(page: Page, results: Results) {
       await gsbDifferencesPage.fillInPageAndClickNext(results.differences_counts);
       break;
     }
-    default:
-      // Exhaustive check
-      results satisfies never;
   }
 
   await fillCandidatesListPages(page, results);
@@ -130,7 +127,7 @@ export async function uploadCandidatesAndInputHash(page: Page, eml: Eml230b) {
   await expect(uploadCandidateDefinitionPage.main).toContainText(eml.filename);
   await expect(uploadCandidateDefinitionPage.main).toContainText(eml.electionIdentifier);
   if (eml.electionDistrict) {
-    await expect(uploadCandidateDefinitionPage.main).toContainText(eml.electionDistrict);
+    await expect(uploadCandidateDefinitionPage.main).toContainText(`Kieskring ${eml.electionDistrict}`);
   }
 
   const checkCandidateDefinitionPage = new CheckCandidateDefinitionPgObj(page);

@@ -1,7 +1,12 @@
 /* eslint-disable playwright/no-conditional-in-test, playwright/no-conditional-expect */
 import { stat } from "node:fs/promises";
 import { expect, request } from "@playwright/test";
-import { apiLogout, createUser, firstLogin, getTestPassword } from "e2e-tests/helpers-utils/e2e-test-api-helpers";
+import {
+  apiLogout,
+  createUser,
+  firstLogin,
+  getTestPassword,
+} from "e2e-tests/helpers-utils/api-helpers/user-api-helpers";
 import {
   createInvestigation,
   fillCandidatesListPages,
@@ -50,11 +55,13 @@ import {
   eml110a_AB,
   eml110a_PS1,
   eml110a_PS2,
+  eml110a_TK,
   eml110b_single,
   eml230b,
   eml230b_AB,
   eml230b_PS1,
   eml230b_PS2,
+  eml230b_TK,
 } from "e2e-tests/test-data/eml-files";
 import {
   checksAndCorrectionsDataEntryDSO,
@@ -150,6 +157,30 @@ const variants: TestVariant[] = [
     electionName: "Provinciale Staten Zuid-Brabant 2023",
     filename: "ps2023_zuidbrabant_gemeente_middelgein",
     corrigendumFilename: /Model_Na14-1_versie_2_PS2023_Stembureau_\d+.pdf/,
+    dataEntry: noChecksAndCorrectionsWithVoterCardCountDataEntryDSO,
+  },
+  {
+    name: "TK-CSO",
+    electionDefinition: eml110a_TK,
+    candidateDefinition: eml230b_TK,
+    countingMethod: "CSO",
+    regionNumber: "0126",
+    regionName: "'s-Gravenveen",
+    electionName: "Tweede Kamer 2025",
+    filename: "tk2025_gemeente_s-gravenveen",
+    corrigendumFilename: /Model_Na14-2_TK2025_Stembureau_\d+_Bijlage_1.pdf/,
+    dataEntry: noRecountNoDifferencesWithVoterCardCountDataEntry,
+  },
+  {
+    name: "TK-DSO",
+    electionDefinition: eml110a_TK,
+    candidateDefinition: eml230b_TK,
+    countingMethod: "DSO",
+    regionNumber: "0125",
+    regionName: "Middelgein",
+    electionName: "Tweede Kamer 2025",
+    filename: "tk2025_gemeente_middelgein",
+    corrigendumFilename: /Model_Na14-1_versie_2_TK2025_Stembureau_\d+.pdf/,
     dataEntry: noChecksAndCorrectionsWithVoterCardCountDataEntryDSO,
   },
 ];
@@ -273,7 +304,14 @@ for (const variant of variants) {
 
       const checkAndSavePage = new CheckAndSavePgObj(page);
       await expect(checkAndSavePage.header).toBeVisible();
-      await expect(checkAndSavePage.committeeCategory).toHaveText("type stembureau: Gemeentelijk stembureau");
+      await expect(checkAndSavePage.electionName).toHaveText(`Verkiezing: ${variant.electionName}`);
+      await expect(checkAndSavePage.committeeCategory).toHaveText("Type stembureau: Gemeentelijk stembureau");
+      await expect(checkAndSavePage.electionLocation).toHaveText(`Gebiedsaanduiding: ${variant.regionName}`);
+      if (variant.candidateDefinition.electionDistrict) {
+        await expect(checkAndSavePage.electionDistrict).toHaveText(
+          `Kieskring: ${variant.candidateDefinition.electionDistrict}`,
+        );
+      }
       await expect(checkAndSavePage.numberOfVoters).toHaveText("61.269 kiesgerechtigden");
       const election = await checkAndSavePage.saveElection();
 

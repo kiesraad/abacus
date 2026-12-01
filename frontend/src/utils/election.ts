@@ -1,4 +1,5 @@
-import type { CommitteeDistrict, ElectionCategory } from "@/types/generated/openapi";
+import { t } from "@/i18n/translate";
+import type { CommitteeCategory, CommitteeDistrict, ElectionCategory } from "@/types/generated/openapi";
 
 export function isLocalElection(electionCategory: ElectionCategory): boolean {
   switch (electionCategory) {
@@ -27,5 +28,50 @@ export function getDistrictNumber(district: Extract<CommitteeDistrict, { distric
     }
   } else {
     return district.key.number;
+  }
+}
+
+export function getDistrictLabel(
+  district: Extract<CommitteeDistrict, { district: "Specific" }>,
+  withDistrictPrefix: boolean = false,
+) {
+  let prefix = "";
+  if (withDistrictPrefix) {
+    prefix += `${t("election.district")} `;
+  }
+  const districtNumber = getDistrictNumber(district);
+  if (districtNumber !== "") {
+    prefix += `${districtNumber} - `;
+  }
+  return `${prefix}${district.name}`;
+}
+
+export function formatAreaDesignation(
+  authority_id: string,
+  authority_name: string,
+  category?: CommitteeCategory,
+): string {
+  switch (category) {
+    case "GSB":
+    case "CSB":
+      return `${category} ${authority_id} - ${authority_name}`;
+    case "HSB":
+      return `${category} ${t("election.district")} ${authority_id} - ${authority_name}`;
+    default:
+      return `${authority_id} - ${authority_name}`;
+  }
+}
+
+export function formatElectionTypeLabel(
+  authority_id: string,
+  authority_name: string,
+  category: CommitteeCategory,
+): string {
+  switch (category) {
+    case "GSB":
+      return `${category} ${authority_id} ${authority_name}`;
+    case "CSB":
+    case "HSB":
+      return `${category} ${authority_name}`;
   }
 }

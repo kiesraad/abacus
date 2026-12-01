@@ -127,6 +127,7 @@ async function inputElectionHash(election: Election = electionMockData) {
 async function setCommitteeCategory(election: Election = electionMockData) {
   const committeeCategoryLabels: Record<CommitteeCategory, string> = {
     GSB: "Gemeentelijk stembureau (GSB)",
+    HSB: "Hoofdstembureau (HSB)",
     CSB: "Centraal stembureau (CSB)",
   };
 
@@ -547,7 +548,7 @@ describe("Election create pages", () => {
         name: "GSB PS2 DSO",
         election: provincialElectionPS2MockData,
         electionIdentifier: "PS2027 Oost-Holland",
-        electionDistrict: "Kieskring II (Juinen)",
+        electionDistrict: "Kieskring II - Juinen",
         gsbSelected: gsbListMockData[0]!,
         countingMethod: "DSO",
         importHandler: GSBPSElectionImportRequestHandler,

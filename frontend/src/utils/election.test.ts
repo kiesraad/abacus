@@ -1,6 +1,12 @@
 import { describe, expect, test } from "vitest";
 import type { CommitteeDistrict, ElectionCategory } from "@/types/generated/openapi";
-import { getDistrictNumber, isLocalElection } from "./election";
+import {
+  formatAreaDesignation,
+  formatElectionTypeLabel,
+  getDistrictLabel,
+  getDistrictNumber,
+  isLocalElection,
+} from "./election";
 
 describe("Election util", () => {
   test.each([
@@ -58,5 +64,79 @@ describe("Election util", () => {
       frisian_export_allowed: false,
     } satisfies Extract<CommitteeDistrict, { district: "Specific" }>;
     expect(getDistrictNumber(input)).toBe(expected);
+  });
+
+  test.each([
+    {
+      number: 2,
+      roman_numerals: true,
+      withDistrictPrefix: true,
+      expected: "Kieskring II - Juinen",
+    },
+    {
+      number: 2,
+      roman_numerals: true,
+      withDistrictPrefix: false,
+      expected: "II - Juinen",
+    },
+    {
+      number: 2,
+      roman_numerals: false,
+      withDistrictPrefix: true,
+      expected: "Kieskring 2 - Juinen",
+    },
+    {
+      number: 2,
+      roman_numerals: false,
+      withDistrictPrefix: false,
+      expected: "2 - Juinen",
+    },
+    {
+      number: undefined,
+      roman_numerals: false,
+      withDistrictPrefix: true,
+      expected: "Kieskring Juinen",
+    },
+    {
+      number: undefined,
+      roman_numerals: false,
+      withDistrictPrefix: false,
+      expected: "Juinen",
+    },
+  ] satisfies Array<{
+    number: number | undefined;
+    roman_numerals: boolean;
+    withDistrictPrefix: boolean;
+    expected: string;
+  }>)(`Election getDistrictLabel for key.number: $number and roman_numerals $roman_numerals and withDistrictPrefix: $withDistrictPrefix as $expected`, ({
+    number,
+    roman_numerals,
+    withDistrictPrefix,
+    expected,
+  }) => {
+    const input = {
+      district: "Specific",
+      name: "Juinen",
+      key: {
+        category: "ElectoralDistrict",
+        number,
+      },
+      roman_numerals,
+      frisian_export_allowed: false,
+    } satisfies Extract<CommitteeDistrict, { district: "Specific" }>;
+    expect(getDistrictLabel(input, withDistrictPrefix)).toBe(expected);
+  });
+
+  test("Election formatAreaDesignation", () => {
+    expect(formatAreaDesignation("0035", "Juinen", "GSB")).toBe("GSB 0035 - Juinen");
+    expect(formatAreaDesignation("10", "Juinen", "HSB")).toBe("HSB Kieskring 10 - Juinen");
+    expect(formatAreaDesignation("0035", "Juinen", "CSB")).toBe("CSB 0035 - Juinen");
+    expect(formatAreaDesignation("0035", "Juinen")).toBe("0035 - Juinen");
+  });
+
+  test("Election formatElectionTypeLabel", () => {
+    expect(formatElectionTypeLabel("0035", "Heemdamseburg", "GSB")).toBe("GSB 0035 Heemdamseburg");
+    expect(formatElectionTypeLabel("HSB0", "Heemdamseburg", "HSB")).toBe("HSB Heemdamseburg");
+    expect(formatElectionTypeLabel("CSB", "Heemdamseburg", "CSB")).toBe("CSB Heemdamseburg");
   });
 });

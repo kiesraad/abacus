@@ -1,11 +1,12 @@
 import { expect } from "@playwright/test";
-import { getTestPassword } from "e2e-tests/helpers-utils/e2e-test-api-helpers";
+import { getTestPassword } from "e2e-tests/helpers-utils/api-helpers/user-api-helpers";
 import { AccountSetupPgObj } from "e2e-tests/page-objects/authentication/AccountSetupPgObj";
 import { LoginPgObj } from "e2e-tests/page-objects/authentication/LoginPgObj";
 import { NoAccessPgObj } from "e2e-tests/page-objects/authentication/NoAccessPgObj";
 import { ElectionsOverviewPgObj } from "e2e-tests/page-objects/election/ElectionsOverviewPgObj";
 import { UserInfoTopBar } from "e2e-tests/page-objects/nav_bar/UserInfoTopBarPgObj";
-import { FIXTURE_TYPIST_TEMP_PASSWORD, test } from "../fixtures";
+import { test } from "../fixtures";
+import { FIXTURE_TYPIST_TEMP_PASSWORD } from "../fixtures/user-fixtures";
 
 test.describe.configure({ mode: "default", timeout: 90_000 });
 
@@ -68,7 +69,7 @@ test.describe("navigation and redirects", () => {
   test("completed and logged in user gets redirected from login page to elections page", async ({
     coordinatorOneGSB,
   }) => {
-    const page = coordinatorOneGSB.page;
+    const { page } = coordinatorOneGSB;
 
     await page.goto("/elections");
     const electionsPage = new ElectionsOverviewPgObj(page);
@@ -81,7 +82,7 @@ test.describe("navigation and redirects", () => {
   test("completed and logged in user gets redirected from account setup page to no access page", async ({
     coordinatorOneGSB,
   }) => {
-    const page = coordinatorOneGSB.page;
+    const { page } = coordinatorOneGSB;
 
     await page.goto("/elections");
     const electionsPage = new ElectionsOverviewPgObj(page);

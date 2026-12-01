@@ -562,6 +562,8 @@ export const auditEventTypeValues = [
   "UserLoggedOut",
   "UserAccountUpdated",
   "UserSessionExtended",
+  "UserSessionExpired",
+  "UserSessionRemoved",
   "UserCreated",
   "UserUpdated",
   "UserDeleted",
@@ -877,7 +879,7 @@ export interface ClaimDataEntryResponse {
 /**
  * Committee category
  */
-export const committeeCategoryValues = ["GSB", "CSB"] as const;
+export const committeeCategoryValues = ["GSB", "HSB", "CSB"] as const;
 export type CommitteeCategory = (typeof committeeCategoryValues)[number];
 
 /**
@@ -1200,6 +1202,7 @@ export type ElectionCategory = (typeof electionCategoryValues)[number];
 
 export type ElectionCreationRequest =
   | (GSBElectionCreationRequest & { committee_category: "GSB" })
+  | (HSBElectionCreationRequest & { committee_category: "HSB" })
   | (CSBElectionCreationRequest & { committee_category: "CSB" });
 
 export type ElectionCreationValidateRequest =
@@ -1419,14 +1422,10 @@ export const errorReferenceValues = [
   "InvalidHash",
   "InvalidJson",
   "InvalidPassword",
-  "InvalidPoliticalGroup",
-  "InvalidDataEntrySource",
   "InvalidSession",
   "InvalidStateTransition",
   "InvalidUsername",
   "InvalidUsernameOrPassword",
-  "InvalidVoteCandidate",
-  "InvalidVoteGroup",
   "InvestigationHasDataEntryOrResult",
   "InvestigationRequiresCorrectedResults",
   "LoginRateLimited",
@@ -1436,7 +1435,6 @@ export const errorReferenceValues = [
   "PasswordRejectionSameAsUsername",
   "PasswordRejectionTooShort",
   "PdfGenerationError",
-  "PollingStationRepeated",
   "RequestPayloadTooLarge",
   "SignatureMissing",
   "SignatureUnknown",
@@ -1579,6 +1577,13 @@ export interface GenerateElectionArgs {
   voters: RandomRange;
   /** Include (part of) data entry for this election */
   with_data_entry: boolean;
+}
+
+export interface HSBElectionCreationRequest {
+  candidate_data: string;
+  candidate_hash: string[];
+  election_data: string;
+  election_hash: string[];
 }
 
 export interface HighestAverageAssignedSeat {
@@ -2021,7 +2026,15 @@ export type Results =
   | (NextSessionResults & { model: "CSONextSession" })
   | (GSBResults & { model: "GSB" });
 
-export const roleValues = ["administrator", "coordinator_gsb", "coordinator_csb", "typist_gsb", "typist_csb"] as const;
+export const roleValues = [
+  "administrator",
+  "coordinator_gsb",
+  "coordinator_hsb",
+  "coordinator_csb",
+  "typist_gsb",
+  "typist_hsb",
+  "typist_csb",
+] as const;
 export type Role = (typeof roleValues)[number];
 
 /**
@@ -2073,6 +2086,7 @@ export interface SubCommittee {
 export interface SubCommitteeFirstSession {
   authority_id: string;
   authority_name: string;
+  category: CommitteeCategory;
   committee_session_id: CommitteeSessionId;
   data_entry_id: DataEntryId;
   id: SubCommitteeId;

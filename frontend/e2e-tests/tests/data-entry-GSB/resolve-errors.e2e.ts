@@ -6,12 +6,9 @@ import { ElectionStatus } from "e2e-tests/page-objects/election/ElectionStatusPg
 import { ResolveErrorsPgObj } from "e2e-tests/page-objects/election/ResolveErrorsPgObj";
 import { test } from "../../fixtures";
 
-test.use({
-  storageState: "e2e-tests/state/coordinator1-GSB.json",
-});
-
 test.describe("resolve errors", () => {
-  test("do not proceed when no action is chosen", async ({ page, dataEntryGSBFirstEntryHasErrors }) => {
+  test("do not proceed when no action is chosen", async ({ coordinatorOneGSB, dataEntryGSBFirstEntryHasErrors }) => {
+    const { page } = coordinatorOneGSB;
     await page.goto(`/elections/${dataEntryGSBFirstEntryHasErrors.election_id}/status`);
 
     const electionStatusPage = new ElectionStatus(page);
@@ -22,7 +19,8 @@ test.describe("resolve errors", () => {
     await expect(resolveErrorsPage.validationError).toBeVisible();
   });
 
-  test("resume first entry", async ({ page, dataEntryGSBFirstEntryHasErrors }) => {
+  test("resume first entry", async ({ coordinatorOneGSB, dataEntryGSBFirstEntryHasErrors }) => {
+    const { page } = coordinatorOneGSB;
     await page.goto(`/elections/${dataEntryGSBFirstEntryHasErrors.election_id}/status`);
 
     const electionStatusPage = new ElectionStatus(page);
@@ -37,16 +35,17 @@ test.describe("resolve errors", () => {
   });
 
   test("typist can navigate all sections of a resumed first entry", async ({
-    page,
+    coordinatorOneGSB,
     typistOneGSB,
     dataEntryGSBFirstEntryHasErrors,
   }) => {
-    await page.goto(`/elections/${dataEntryGSBFirstEntryHasErrors.election_id}/status`);
+    const { page: coordinatorPage } = coordinatorOneGSB;
+    await coordinatorPage.goto(`/elections/${dataEntryGSBFirstEntryHasErrors.election_id}/status`);
 
-    const electionStatusPage = new ElectionStatus(page);
+    const electionStatusPage = new ElectionStatus(coordinatorPage);
     await electionStatusPage.errorsAndWarnings.getByRole("row", { name: dataEntryGSBFirstEntryHasErrors.name }).click();
 
-    const resolveErrorsPage = new ResolveErrorsPgObj(page);
+    const resolveErrorsPage = new ResolveErrorsPgObj(coordinatorPage);
     await resolveErrorsPage.resumeFirstEntry.click();
     await resolveErrorsPage.save.click();
     await expect(electionStatusPage.inProgress).toContainText(dataEntryGSBFirstEntryHasErrors.name);
@@ -74,7 +73,8 @@ test.describe("resolve errors", () => {
     await expect(votersAndVotesPage.acceptErrorsAndWarnings).not.toBeChecked();
   });
 
-  test("discard first entry", async ({ page, dataEntryGSBFirstEntryHasErrors }) => {
+  test("discard first entry", async ({ coordinatorOneGSB, dataEntryGSBFirstEntryHasErrors }) => {
+    const { page } = coordinatorOneGSB;
     await page.goto(`/elections/${dataEntryGSBFirstEntryHasErrors.election_id}/status`);
 
     const electionStatusPage = new ElectionStatus(page);

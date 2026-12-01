@@ -10,15 +10,12 @@ import {
 } from "e2e-tests/test-data/certificates";
 import { test } from "../../fixtures";
 
-test.use({
-  storageState: "e2e-tests/state/admin1.json",
-});
-
 test.describe("election certificate", () => {
-  test("download public key and mark it registered", async ({ page, emptyElectionGSB }) => {
+  test("download public key and mark it registered", async ({ adminOne, emptyElectionGSB }) => {
     // Generating the RSA key can take more than 10 seconds on a busy CI runner
     test.slow();
 
+    const { page } = adminOne;
     await page.goto(`/elections/${emptyElectionGSB.id}`);
 
     const electionHomePage = new ElectionHome(page);
@@ -57,7 +54,8 @@ test.describe("election certificate", () => {
 });
 
 test.describe("GSB certificates", () => {
-  test("upload public keys for a GSB and then delete them", async ({ page, emptyElectionCSBWS }) => {
+  test("upload public keys for a GSB and then delete them", async ({ adminOne, emptyElectionCSBWS }) => {
+    const { page } = adminOne;
     await page.goto(`/elections/${emptyElectionCSBWS.id}`);
 
     const electionHomePage = new ElectionHome(page);

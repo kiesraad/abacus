@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
@@ -5,7 +7,10 @@ use crate::{
     APIError,
     domain::{
         data_entry::{DataEntrySource, DataEntrySourceNumber},
-        election::{CommitteeCategory, ElectionWithPoliticalGroups, VoteCountingMethod},
+        election::{
+            CandidateNumber, CommitteeCategory, ElectionWithPoliticalGroups, PGNumber,
+            VoteCountingMethod,
+        },
         polling_station::PollingStationForSession,
         results::{
             CommonDifferencesCounts, Results,
@@ -17,10 +22,38 @@ use crate::{
             voters_counts::VotersCounts,
             votes_counts::VotesCounts,
         },
-        validate::Validate,
+        validate::{DataError, Validate, ValidationResults},
     },
-    error::ErrorReference,
 };
+
+/// Error while tabulating the results of all data entry sources into election totals.
+#[derive(Debug, PartialEq, Eq)]
+pub enum TabulationError {
+    /// The same data entry source occurs more than once
+    DataEntrySourceRepeated(DataEntrySourceNumber),
+    /// The results of a data entry source could not be validated against the election
+    InvalidData(DataEntrySourceNumber, DataError),
+    /// The results of a data entry source have validation errors
+    ValidationErrors(DataEntrySourceNumber, ValidationResults),
+    /// The results model of a data entry source does not match the election
+    ResultsModelMismatch(DataEntrySourceNumber),
+    /// The data entry source is expected to be a polling station
+    NotAPollingStation(DataEntrySourceNumber),
+    /// The political groups in the votes counts of the totals and the results differ
+    PoliticalGroupsMismatch {
+        missing_in_totals: Vec<PGNumber>,
+        missing_in_results: Vec<PGNumber>,
+    },
+    /// A political group in the results does not exist in the totals
+    PoliticalGroupNotFound(PGNumber),
+    /// Attempted to add the votes of one political group to those of another
+    DifferentPoliticalGroup { totals: PGNumber, results: PGNumber },
+    /// A candidate in the results does not exist in the political group of the totals
+    CandidateNotFound {
+        political_group: PGNumber,
+        candidate: CandidateNumber,
+    },
+}
 
 /// Contains the totals of the election results, added up from the votes of all polling stations.
 #[derive(Serialize, Deserialize, Debug, ToSchema, Clone, PartialEq)]
@@ -65,7 +98,7 @@ impl ElectionTotals {
         election: &ElectionWithPoliticalGroups,
         results: &[(DataEntrySource, Results)],
         totals: &mut ElectionTotals,
-    ) -> Result<ElectionTotals, APIError> {
+    ) -> Result<ElectionTotals, TabulationError> {
         // list of polling stations for which we processed results
         let mut touched_data_sources: Vec<DataEntrySourceNumber> = vec![];
 
@@ -73,22 +106,19 @@ impl ElectionTotals {
         for (data_source, result) in results {
             // Check that we didn't previously touch this polling station
             if touched_data_sources.contains(&data_source.number()) {
-                return Err(APIError::AddError(
-                    format!("Data entry source {} is repeated", data_source.number()),
-                    ErrorReference::PollingStationRepeated,
+                return Err(TabulationError::DataEntrySourceRepeated(
+                    data_source.number(),
                 ));
             }
 
             // validate result and make sure that there are no errors
-            let validation_results = result.validate(election, &"data".into())?;
+            let validation_results = result
+                .validate(election, &"data".into())
+                .map_err(|err| TabulationError::InvalidData(data_source.number(), err))?;
             if validation_results.has_errors() {
-                return Err(APIError::AddError(
-                    format!(
-                        "Data entry source {} has validation errors: {:?}",
-                        data_source.number(),
-                        validation_results
-                    ),
-                    ErrorReference::DataEntryValidationErrors,
+                return Err(TabulationError::ValidationErrors(
+                    data_source.number(),
+                    validation_results,
                 ));
             }
 
@@ -107,10 +137,7 @@ impl ElectionTotals {
                     .political_group_votes
                     .iter_mut()
                     .find(|pgv| pgv.number == pg.number)
-                    .ok_or(APIError::AddError(
-                        format!("Could not find political group '{}'", pg.number),
-                        ErrorReference::InvalidPoliticalGroup,
-                    ))?;
+                    .ok_or(TabulationError::PoliticalGroupNotFound(pg.number))?;
                 pg_total.add(pg)?;
             }
 
@@ -128,7 +155,7 @@ impl ElectionTotals {
     pub fn tabulate(
         election: &ElectionWithPoliticalGroups,
         results: &[(DataEntrySource, Results)],
-    ) -> Result<ElectionTotals, APIError> {
+    ) -> Result<ElectionTotals, TabulationError> {
         // running totals
         let mut totals = ElectionTotals::zero(election);
 
@@ -194,18 +221,91 @@ impl ElectionTotals {
 /// returning an error for other kinds of data entry sources.
 fn polling_station_source(
     data_source: &DataEntrySource,
-) -> Result<&PollingStationForSession, APIError> {
+) -> Result<&PollingStationForSession, TabulationError> {
     let DataEntrySource::PollingStation(polling_station_source) = data_source else {
-        return Err(APIError::AddError(
-            format!(
-                "Expected polling station data entry source, got {:?}",
-                data_source
-            ),
-            ErrorReference::InvalidDataEntrySource,
-        ));
+        return Err(TabulationError::NotAPollingStation(data_source.number()));
     };
 
     Ok(polling_station_source)
+}
+
+impl VotesCounts {
+    /// Add the votes counts of the results of a data entry source to these totals.
+    fn add(&mut self, other: &Self) -> Result<(), TabulationError> {
+        // Get sets of political group numbers from both collections
+        let self_numbers: HashSet<_> = self
+            .political_group_total_votes
+            .iter()
+            .map(|pg| pg.number)
+            .collect();
+        let other_numbers: HashSet<_> = other
+            .political_group_total_votes
+            .iter()
+            .map(|pg| pg.number)
+            .collect();
+
+        // Check that both have exactly the same political groups
+        if self_numbers != other_numbers {
+            let mut missing_in_totals: Vec<_> =
+                other_numbers.difference(&self_numbers).copied().collect();
+            let mut missing_in_results: Vec<_> =
+                self_numbers.difference(&other_numbers).copied().collect();
+            missing_in_totals.sort();
+            missing_in_results.sort();
+            return Err(TabulationError::PoliticalGroupsMismatch {
+                missing_in_totals,
+                missing_in_results,
+            });
+        }
+
+        // Add totals of political groups with the same number
+        for pg in &other.political_group_total_votes {
+            if let Some(existing) = self
+                .political_group_total_votes
+                .iter_mut()
+                .find(|e| e.number == pg.number)
+            {
+                existing.total += pg.total;
+            }
+        }
+
+        self.total_votes_candidates_count += other.total_votes_candidates_count;
+        self.blank_votes_count += other.blank_votes_count;
+        self.invalid_votes_count += other.invalid_votes_count;
+        self.total_votes_cast_count += other.total_votes_cast_count;
+
+        Ok(())
+    }
+}
+
+impl PoliticalGroupCandidateVotes {
+    /// Add the candidate votes of the results of a data entry source to these totals.
+    fn add(&mut self, other: &Self) -> Result<(), TabulationError> {
+        if self.number != other.number {
+            return Err(TabulationError::DifferentPoliticalGroup {
+                totals: self.number,
+                results: other.number,
+            });
+        }
+
+        self.total += other.total;
+
+        for cv in &other.candidate_votes {
+            let Some(found_can) = self
+                .candidate_votes
+                .iter_mut()
+                .find(|c| c.number == cv.number)
+            else {
+                return Err(TabulationError::CandidateNotFound {
+                    political_group: self.number,
+                    candidate: cv.number,
+                });
+            };
+            found_can.votes += cv.votes;
+        }
+
+        Ok(())
+    }
 }
 
 /// Committee specific totals, i.e. specific for GSB or CSB.
@@ -235,6 +335,7 @@ impl CommitteeSpecificTotals {
                 }
                 None => panic!("Invalid election"),
             },
+            CommitteeCategory::HSB => todo!("https://github.com/kiesraad/abacus/issues/4379"),
             CommitteeCategory::CSB => CommitteeSpecificTotals::CSB {
                 number_of_voters: 0,
             },
@@ -246,7 +347,7 @@ impl CommitteeSpecificTotals {
         &mut self,
         data_source: &DataEntrySource,
         result: &Results,
-    ) -> Result<(), APIError> {
+    ) -> Result<(), TabulationError> {
         match (self, result) {
             // for the first session results, we need to add investigation status information to the totals
             (
@@ -272,13 +373,7 @@ impl CommitteeSpecificTotals {
             }
             // any other combination means the result model does not match the election
             _ => {
-                return Err(APIError::AddError(
-                    format!(
-                        "Result model of data entry source {} does not match the election",
-                        data_source.number()
-                    ),
-                    ErrorReference::InvalidData,
-                ));
+                return Err(TabulationError::ResultsModelMismatch(data_source.number()));
             }
         }
 
@@ -446,6 +541,8 @@ impl DSOInvestigations {
 
 #[cfg(test)]
 mod tests {
+    use std::assert_matches;
+
     use test_log::test;
 
     use super::*;
@@ -665,6 +762,85 @@ mod tests {
     }
 
     #[test]
+    fn test_votes_addition() {
+        let mut curr_votes = VotesCounts {
+            political_group_total_votes: vec![
+                PoliticalGroupTotalVotes {
+                    number: PGNumber::from(1),
+                    total: 10,
+                },
+                PoliticalGroupTotalVotes {
+                    number: PGNumber::from(2),
+                    total: 20,
+                },
+            ],
+            total_votes_candidates_count: 2,
+            blank_votes_count: 3,
+            invalid_votes_count: 4,
+            total_votes_cast_count: 9,
+        };
+
+        curr_votes
+            .add(&VotesCounts {
+                political_group_total_votes: vec![
+                    PoliticalGroupTotalVotes {
+                        number: PGNumber::from(1),
+                        total: 11,
+                    },
+                    PoliticalGroupTotalVotes {
+                        number: PGNumber::from(2),
+                        total: 12,
+                    },
+                ],
+                total_votes_candidates_count: 1,
+                blank_votes_count: 2,
+                invalid_votes_count: 3,
+                total_votes_cast_count: 5,
+            })
+            .unwrap();
+
+        assert_eq!(curr_votes.political_group_total_votes.len(), 2);
+        assert_eq!(curr_votes.political_group_total_votes[0].total, 21);
+        assert_eq!(curr_votes.political_group_total_votes[1].total, 32);
+
+        assert_eq!(curr_votes.total_votes_candidates_count, 3);
+        assert_eq!(curr_votes.blank_votes_count, 5);
+        assert_eq!(curr_votes.invalid_votes_count, 7);
+        assert_eq!(curr_votes.total_votes_cast_count, 14);
+    }
+
+    #[test]
+    fn test_votes_addition_error() {
+        let mut curr_votes = VotesCounts {
+            political_group_total_votes: vec![PoliticalGroupTotalVotes {
+                number: PGNumber::from(1),
+                total: 10,
+            }],
+            total_votes_candidates_count: 2,
+            blank_votes_count: 3,
+            invalid_votes_count: 4,
+            total_votes_cast_count: 9,
+        };
+
+        let mut other = VotesCounts {
+            political_group_total_votes: vec![PoliticalGroupTotalVotes {
+                number: PGNumber::from(2),
+                total: 20,
+            }],
+            total_votes_candidates_count: 1,
+            blank_votes_count: 2,
+            invalid_votes_count: 3,
+            total_votes_cast_count: 5,
+        };
+
+        let result = curr_votes.add(&other);
+        assert_matches!(result, Err(TabulationError::PoliticalGroupsMismatch { .. }));
+
+        let result = other.add(&curr_votes);
+        assert_matches!(result, Err(TabulationError::PoliticalGroupsMismatch { .. }));
+    }
+
+    #[test]
     fn test_differences_counts_addition() {
         let mut diff = DifferencesTotals::zero();
         let diff2 = CommonDifferencesCounts {
@@ -846,7 +1022,7 @@ mod tests {
             ],
         );
 
-        assert!(totals.is_err());
+        assert_matches!(totals, Err(TabulationError::ValidationErrors(..)));
     }
 
     #[test]
@@ -862,7 +1038,7 @@ mod tests {
             ],
         );
 
-        assert!(totals.is_err());
+        assert_matches!(totals, Err(TabulationError::DataEntrySourceRepeated(_)));
     }
 
     #[test]
@@ -883,7 +1059,7 @@ mod tests {
             ],
         );
 
-        assert!(totals.is_err());
+        assert_matches!(totals, Err(TabulationError::InvalidData(..)));
     }
 
     #[test]
@@ -907,7 +1083,7 @@ mod tests {
             ],
         );
 
-        assert!(totals.is_err());
+        assert_matches!(totals, Err(TabulationError::InvalidData(..)));
     }
 
     #[test]
@@ -929,7 +1105,7 @@ mod tests {
             ],
         );
 
-        assert!(totals.is_err());
+        assert_matches!(totals, Err(TabulationError::InvalidData(..)));
     }
 
     #[test]
@@ -950,7 +1126,7 @@ mod tests {
             ],
         );
 
-        assert!(totals.is_err());
+        assert_matches!(totals, Err(TabulationError::InvalidData(..)));
     }
 
     #[test]
@@ -968,7 +1144,7 @@ mod tests {
             ],
         );
 
-        assert!(totals.is_err());
+        assert_matches!(totals, Err(TabulationError::InvalidData(..)));
     }
 
     #[test]
@@ -988,7 +1164,7 @@ mod tests {
             ],
         );
 
-        assert!(totals.is_err());
+        assert_matches!(totals, Err(TabulationError::InvalidData(..)));
     }
 
     #[test]
@@ -1009,7 +1185,7 @@ mod tests {
             ],
         );
 
-        assert!(totals.is_err());
+        assert_matches!(totals, Err(TabulationError::InvalidData(..)));
     }
 
     #[test]
@@ -1028,7 +1204,7 @@ mod tests {
             ],
         );
 
-        assert!(totals.is_err());
+        assert_matches!(totals, Err(TabulationError::InvalidData(..)));
     }
 
     #[test]
@@ -1048,7 +1224,7 @@ mod tests {
             ],
         );
 
-        assert!(totals.is_err());
+        assert_matches!(totals, Err(TabulationError::InvalidData(..)));
     }
 
     #[test]
@@ -1090,6 +1266,7 @@ mod tests {
                         id: SubCommitteeId::from(1),
                         number: 1,
                         name: "A".to_string(),
+                        category: GSB,
                         authority_id: format!("{:0>4}", 1),
                         authority_name: "A".to_string(),
                         data_entry_id: DataEntryId::from(0),
@@ -1102,6 +1279,7 @@ mod tests {
                         id: SubCommitteeId::from(2),
                         number: 2,
                         name: "B".to_string(),
+                        category: GSB,
                         authority_id: format!("{:0>4}", 2),
                         authority_name: "B".to_string(),
                         data_entry_id: DataEntryId::from(1),
@@ -1248,8 +1426,8 @@ mod tests {
         let dso_result = || {
             dso_results_fixture(
                 AboutReport {
-                    corrigendum_present: Some(CorrigendumPresent::TwoDocuments),
-                    checks_and_corrections_present: Some(ChecksAndCorrectionsPresent::PagePresent),
+                    corrigendum_present: Some(CorrigendumPresent::OneDocument),
+                    checks_and_corrections_present: Some(ChecksAndCorrectionsPresent::PageMissing),
                 },
                 ChecksAndCorrections::default(),
             )
@@ -1257,24 +1435,24 @@ mod tests {
 
         // a CSO result in a DSO election
         let totals = ElectionTotals::tabulate(&dso_election, &[(source(), results_fixture_a())]);
-        assert!(totals.is_err());
+        assert_matches!(totals, Err(TabulationError::ResultsModelMismatch(_)));
 
         // a DSO result in a CSO election
         let totals = ElectionTotals::tabulate(&cso_election, &[(source(), dso_result())]);
-        assert!(totals.is_err());
+        assert_matches!(totals, Err(TabulationError::ResultsModelMismatch(_)));
 
-        // a GSB result in a GSB election
+        // a GSB result in a CSO election
         let totals =
             ElectionTotals::tabulate(&cso_election, &[(source(), gsb_results_fixture_a())]);
-        assert!(totals.is_err());
+        assert_matches!(totals, Err(TabulationError::ResultsModelMismatch(_)));
 
         // a CSO result in a CSB election
         let totals = ElectionTotals::tabulate(&csb_election, &[(source(), results_fixture_a())]);
-        assert!(totals.is_err());
+        assert_matches!(totals, Err(TabulationError::ResultsModelMismatch(_)));
 
         // a DSO result in a CSB election
         let totals = ElectionTotals::tabulate(&csb_election, &[(source(), dso_result())]);
-        assert!(totals.is_err());
+        assert_matches!(totals, Err(TabulationError::ResultsModelMismatch(_)));
     }
 
     #[test]

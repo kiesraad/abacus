@@ -493,6 +493,8 @@ fn validate_gsb_election(
                 .get_committees(CommitteeCategory::GSB)
                 .iter()
                 .map(|c| c.responsible_region.clone())
+                // Filter out NBSB until supported
+                .filter(|r| r.key.number != Some(NBSB_REGION_NUMBER))
                 .collect(),
         },
     )))
@@ -513,6 +515,13 @@ fn validate_csb_election(
         false,
         edu.candidate_data.as_deref(),
     )?;
+    match election.category {
+        ElectionCategory::Municipal | ElectionCategory::WaterAuthority => {}
+        // PS & TK CSB support will be implemented later
+        ElectionCategory::Provincial | ElectionCategory::HouseOfRepresentatives => {
+            return Err(EMLImportError::CommitteeCategoryForElectionCategoryNotSupported.into());
+        }
+    }
     election.committee_category = CommitteeCategory::CSB;
 
     if let Some(ref data) = edu.candidate_data {
@@ -528,6 +537,7 @@ fn validate_csb_election(
 #[serde(tag = "committee_category")]
 pub enum ElectionCreationRequest {
     GSB(GSBElectionCreationRequest),
+    HSB(HSBElectionCreationRequest),
     CSB(CSBElectionCreationRequest),
 }
 
@@ -549,6 +559,15 @@ pub struct GSBElectionCreationRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[schema(nullable = false)]
     selected_region: Option<RegionKey>,
+}
+
+#[derive(Debug, Deserialize, Serialize, Clone, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub struct HSBElectionCreationRequest {
+    election_hash: [String; crate::eml::hash::CHUNK_COUNT],
+    election_data: String,
+    candidate_hash: [String; crate::eml::hash::CHUNK_COUNT],
+    candidate_data: String,
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone, ToSchema)]
@@ -603,6 +622,9 @@ pub async fn election_import(
 ) -> Result<(StatusCode, Json<ElectionWithPoliticalGroups>), APIError> {
     match request {
         ElectionCreationRequest::GSB(edu) => import_gsb_election(edu, &pool, &audit_service).await,
+        ElectionCreationRequest::HSB(_) => {
+            todo!("https://github.com/kiesraad/abacus/issues/3861")
+        }
         ElectionCreationRequest::CSB(edu) => import_csb_election(edu, &pool, &audit_service).await,
     }
 }
@@ -718,6 +740,9 @@ pub fn check_hash(
     Ok(computed)
 }
 
+/// Region number of the NBSB, which is not supported yet.
+const NBSB_REGION_NUMBER: u16 = 9010;
+
 /// Parse EML_NL 110 election definition and EML_NL 230 candidate list into a [`NewElection`]
 fn parse_election_candidates_eml(
     election_eml_data: &str,
@@ -725,6 +750,13 @@ fn parse_election_candidates_eml(
     fallback_to_csb: bool,
     candidate_eml_data: Option<&str>,
 ) -> Result<(NewElection, ElectionTreeDetails), APIError> {
+    // Do not allow NBSB until supported
+    if let Some((_, Some(key))) = selected_committee
+        && key.number == Some(NBSB_REGION_NUMBER)
+    {
+        return Err(APIError::EmlImportError(EMLImportError::UnknownCommittee));
+    }
+
     let (mut election, election_tree) =
         NewElection::from_eml_str(election_eml_data, selected_committee, fallback_to_csb)?;
     // Committees concerning all districts are not supported yet.
@@ -836,6 +868,8 @@ impl From<EMLError> for APIError {
 
 #[cfg(test)]
 mod tests {
+    use std::assert_matches;
+
     use axum::{
         Json,
         extract::{Path, State},
@@ -855,6 +889,7 @@ mod tests {
                 assert_committee_category_authorization_ok,
             },
         },
+        domain::election::RegionCategory,
         repository::user_repo::UserId,
     };
 
@@ -943,5 +978,37 @@ mod tests {
     async fn test_committee_category_authorization_ok(pool: SqlitePool) {
         let results = call_handlers(pool, Role::CoordinatorGSB).await;
         assert_committee_category_authorization_ok(results);
+    }
+
+    #[test]
+    fn test_validate_gsb_election_filters_and_denies_nbsb() {
+        let mut request = GSBElectionCreationValidateRequest {
+            election_hash: None,
+            election_data: include_str!("../eml/tests/eml110a_test_TK.eml.xml").to_string(),
+            candidate_hash: None,
+            candidate_data: None,
+            polling_station_data: None,
+            counting_method: None,
+            number_of_voters: None,
+            polling_station_file_name: None,
+            selected_region: None,
+        };
+
+        let Json(ElectionDefinitionValidateResponse::GSB(response)) =
+            validate_gsb_election(&request).unwrap()
+        else {
+            panic!("should be a GSB response");
+        };
+        let numbers: Vec<_> = response.gsb_list.iter().map(|r| r.key.number).collect();
+        assert_eq!(numbers, [Some(123), Some(124), Some(125), Some(126)]);
+
+        request.selected_region = Some(RegionKey {
+            category: RegionCategory::Municipality,
+            number: Some(NBSB_REGION_NUMBER),
+        });
+        assert_matches!(
+            validate_gsb_election(&request),
+            Err(APIError::EmlImportError(EMLImportError::UnknownCommittee))
+        );
     }
 }

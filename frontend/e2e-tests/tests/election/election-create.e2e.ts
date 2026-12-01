@@ -33,13 +33,10 @@ import {
 } from "e2e-tests/test-data/eml-files";
 import { test } from "../../fixtures";
 
-test.use({
-  storageState: "e2e-tests/state/admin1.json",
-});
-
 test.describe("Election creation", () => {
   test.describe("GSB CSO election creation", () => {
-    test("it uploads an election file, candidate list and polling stations", async ({ page }) => {
+    test("it uploads an election file, candidate list and polling stations", async ({ adminOne }) => {
+      const { page } = adminOne;
       await page.goto("/elections");
       const overviewPage = new ElectionsOverviewPgObj(page);
       await overviewPage.create.click();
@@ -76,9 +73,9 @@ test.describe("Election creation", () => {
       const checkAndSavePage = new CheckAndSavePgObj(page);
       await expect(checkAndSavePage.header).toBeVisible();
 
-      await expect(checkAndSavePage.electionName).toContainText("verkiezing: Gemeenteraad Test 2022");
-      await expect(checkAndSavePage.committeeCategory).toContainText("type stembureau: Gemeentelijk stembureau");
-      await expect(checkAndSavePage.electionLocation).toContainText("gebiedsaanduiding: Test");
+      await expect(checkAndSavePage.electionName).toContainText("Verkiezing: Gemeenteraad Test 2022");
+      await expect(checkAndSavePage.committeeCategory).toContainText("Type stembureau: Gemeentelijk stembureau");
+      await expect(checkAndSavePage.electionLocation).toContainText("Gebiedsaanduiding: Test");
       await expect(checkAndSavePage.numberOfListsAndCandidates).toContainText("3 lijsten en 18 kandidaten");
       await expect(checkAndSavePage.numberOfPollingStations).toContainText("420 stembureaus");
       await expect(checkAndSavePage.countingMethod).toContainText("Centrale stemopneming");
@@ -113,11 +110,12 @@ test.describe("Election creation", () => {
       const electionRow = overviewPage.findElectionRowById(election.id);
       await expect(electionRow).toBeVisible();
       await expect(electionRow).toContainText("Gemeenteraad Test 2022");
-      await expect(electionRow).toContainText("GSB - Test (0000)");
+      await expect(electionRow).toContainText("GSB 0000 Test");
       await expect(electionRow).toContainText("Klaar voor invoer");
     });
 
-    test("it uploads an election file, candidate list but adds polling stations afterwards", async ({ page }) => {
+    test("it uploads an election file, candidate list but adds polling stations afterwards", async ({ adminOne }) => {
+      const { page } = adminOne;
       await page.goto("/elections");
       const overviewPage = new ElectionsOverviewPgObj(page);
       await overviewPage.create.click();
@@ -158,9 +156,9 @@ test.describe("Election creation", () => {
       // Now we should be at the check and save page
       const checkAndSavePage = new CheckAndSavePgObj(page);
       await expect(checkAndSavePage.header).toBeVisible();
-      await expect(checkAndSavePage.electionName).toContainText("verkiezing: Gemeenteraad Test 2022");
-      await expect(checkAndSavePage.committeeCategory).toHaveText("type stembureau: Gemeentelijk stembureau");
-      await expect(checkAndSavePage.electionLocation).toContainText("gebiedsaanduiding: Test");
+      await expect(checkAndSavePage.electionName).toContainText("Verkiezing: Gemeenteraad Test 2022");
+      await expect(checkAndSavePage.committeeCategory).toHaveText("Type stembureau: Gemeentelijk stembureau");
+      await expect(checkAndSavePage.electionLocation).toContainText("Gebiedsaanduiding: Test");
       await expect(checkAndSavePage.numberOfListsAndCandidates).toContainText("3 lijsten en 18 kandidaten");
       await expect(checkAndSavePage.numberOfPollingStations).toBeHidden();
       await expect(checkAndSavePage.countingMethod).toContainText("Centrale stemopneming");
@@ -193,7 +191,8 @@ test.describe("Election creation", () => {
   });
 
   test.describe("GSB DSO election creation", () => {
-    test("it uploads an election file, candidate list and polling stations", async ({ page }) => {
+    test("it uploads an election file, candidate list and polling stations", async ({ adminOne }) => {
+      const { page } = adminOne;
       await page.goto("/elections");
       const overviewPage = new ElectionsOverviewPgObj(page);
       await overviewPage.create.click();
@@ -230,9 +229,9 @@ test.describe("Election creation", () => {
       const checkAndSavePage = new CheckAndSavePgObj(page);
       await expect(checkAndSavePage.header).toBeVisible();
 
-      await expect(checkAndSavePage.electionName).toContainText("verkiezing: Gemeenteraad Test 2022");
-      await expect(checkAndSavePage.committeeCategory).toContainText("type stembureau: Gemeentelijk stembureau");
-      await expect(checkAndSavePage.electionLocation).toContainText("gebiedsaanduiding: Test");
+      await expect(checkAndSavePage.electionName).toContainText("Verkiezing: Gemeenteraad Test 2022");
+      await expect(checkAndSavePage.committeeCategory).toContainText("Type stembureau: Gemeentelijk stembureau");
+      await expect(checkAndSavePage.electionLocation).toContainText("Gebiedsaanduiding: Test");
       await expect(checkAndSavePage.numberOfListsAndCandidates).toContainText("3 lijsten en 18 kandidaten");
       await expect(checkAndSavePage.numberOfPollingStations).toContainText("420 stembureaus");
       await expect(checkAndSavePage.countingMethod).toContainText("Decentrale stemopneming");
@@ -267,11 +266,12 @@ test.describe("Election creation", () => {
       const electionRow = overviewPage.findElectionRowById(election.id);
       await expect(electionRow).toBeVisible();
       await expect(electionRow).toContainText("Gemeenteraad Test 2022");
-      await expect(electionRow).toContainText("GSB - Test (0000)");
+      await expect(electionRow).toContainText("GSB 0000 Test");
       await expect(electionRow).toContainText("Klaar voor invoer");
     });
 
-    test("it uploads an election file, candidate list but adds polling stations afterwards", async ({ page }) => {
+    test("it uploads an election file, candidate list but adds polling stations afterwards", async ({ adminOne }) => {
+      const { page } = adminOne;
       await page.goto("/elections");
       const overviewPage = new ElectionsOverviewPgObj(page);
       await overviewPage.create.click();
@@ -312,9 +312,9 @@ test.describe("Election creation", () => {
       // Now we should be at the check and save page
       const checkAndSavePage = new CheckAndSavePgObj(page);
       await expect(checkAndSavePage.header).toBeVisible();
-      await expect(checkAndSavePage.electionName).toContainText("verkiezing: Gemeenteraad Test 2022");
-      await expect(checkAndSavePage.committeeCategory).toHaveText("type stembureau: Gemeentelijk stembureau");
-      await expect(checkAndSavePage.electionLocation).toContainText("gebiedsaanduiding: Test");
+      await expect(checkAndSavePage.electionName).toContainText("Verkiezing: Gemeenteraad Test 2022");
+      await expect(checkAndSavePage.committeeCategory).toHaveText("Type stembureau: Gemeentelijk stembureau");
+      await expect(checkAndSavePage.electionLocation).toContainText("Gebiedsaanduiding: Test");
       await expect(checkAndSavePage.numberOfListsAndCandidates).toContainText("3 lijsten en 18 kandidaten");
       await expect(checkAndSavePage.numberOfPollingStations).toBeHidden();
       await expect(checkAndSavePage.countingMethod).toContainText("Decentrale stemopneming");
@@ -361,7 +361,7 @@ test.describe("Election creation", () => {
       electionDefinition: eml110a,
       candidateDefinition: eml230b,
       regionName: "Test",
-      committeeLabel: "CSB - Test (0000)",
+      committeeLabel: "CSB Test",
       subCommittees: ["Test"],
     },
     {
@@ -369,14 +369,15 @@ test.describe("Election creation", () => {
       electionDefinition: eml110a_AB,
       candidateDefinition: eml230b_AB,
       regionName: "Rivier en Polder",
-      committeeLabel: "CSB - Rivier en Polder (10)",
+      committeeLabel: "CSB Rivier en Polder",
       subCommittees: ["'s-Gravenveen", "Heemdamseburg", "Juinen", "Middelgein"],
     },
   ];
 
   for (const variant of csbVariants) {
     test.describe(`${variant.name} CSB election creation`, () => {
-      test("it creates an election", async ({ page }) => {
+      test("it creates an election", async ({ adminOne }) => {
+        const { page } = adminOne;
         await page.goto("/elections");
         const overviewPage = new ElectionsOverviewPgObj(page);
         await overviewPage.create.click();
@@ -398,10 +399,10 @@ test.describe("Election creation", () => {
         const checkAndSavePage = new CheckAndSavePgObj(page);
         await expect(checkAndSavePage.header).toBeVisible();
         await expect(checkAndSavePage.electionName).toContainText(
-          `verkiezing: ${variant.electionDefinition.electionName}`,
+          `Verkiezing: ${variant.electionDefinition.electionName}`,
         );
-        await expect(checkAndSavePage.committeeCategory).toHaveText("type stembureau: Centraal stembureau");
-        await expect(checkAndSavePage.electionLocation).toContainText(`gebiedsaanduiding: ${variant.regionName}`);
+        await expect(checkAndSavePage.committeeCategory).toHaveText("Type stembureau: Centraal stembureau");
+        await expect(checkAndSavePage.electionLocation).toContainText(`Gebiedsaanduiding: ${variant.regionName}`);
         await expect(checkAndSavePage.numberOfListsAndCandidates).toContainText("3 lijsten en 18 kandidaten");
         await expect(checkAndSavePage.numberOfPollingStations).toBeHidden();
         await expect(checkAndSavePage.countingMethod).toBeHidden();
@@ -435,7 +436,8 @@ test.describe("Election creation", () => {
   }
 
   test.describe("election definition", () => {
-    test("it fails on incorrect hash for election definition", async ({ page }) => {
+    test("it fails on incorrect hash for election definition", async ({ adminOne }) => {
+      const { page } = adminOne;
       await page.goto("/elections");
       const overviewPage = new ElectionsOverviewPgObj(page);
       await overviewPage.create.click();
@@ -452,7 +454,8 @@ test.describe("Election creation", () => {
       await expect(checkDefinitionPage.error).toBeVisible();
     });
 
-    test("it succeeds on incorrect case of election definition hash", async ({ page }) => {
+    test("it succeeds on incorrect case of election definition hash", async ({ adminOne }) => {
+      const { page } = adminOne;
       await page.goto("/elections");
       const overviewPage = new ElectionsOverviewPgObj(page);
       await overviewPage.create.click();
@@ -471,7 +474,8 @@ test.describe("Election creation", () => {
       await expect(committeeCategoryPage.header).toBeVisible();
     });
 
-    test("it fails on valid, but incorrect file", async ({ page }) => {
+    test("it fails on valid, but incorrect file", async ({ adminOne }) => {
+      const { page } = adminOne;
       await page.goto("/elections");
       const overviewPage = new ElectionsOverviewPgObj(page);
       await overviewPage.create.click();
@@ -488,7 +492,8 @@ test.describe("Election creation", () => {
   });
 
   test.describe("candidate list", () => {
-    test("it fails on incorrect hash for candidate list", async ({ page }) => {
+    test("it fails on incorrect hash for candidate list", async ({ adminOne }) => {
+      const { page } = adminOne;
       await page.goto("/elections");
       const overviewPage = new ElectionsOverviewPgObj(page);
       await overviewPage.create.click();
@@ -513,7 +518,8 @@ test.describe("Election creation", () => {
       await expect(checkCandidateDefinitionPage.error).toBeVisible();
     });
 
-    test("it fails on valid, but incorrect file for candidate list", async ({ page }) => {
+    test("it fails on valid, but incorrect file for candidate list", async ({ adminOne }) => {
+      const { page } = adminOne;
       await page.goto("/elections");
       const overviewPage = new ElectionsOverviewPgObj(page);
       await overviewPage.create.click();
@@ -537,7 +543,8 @@ test.describe("Election creation", () => {
     });
   });
 
-  test("Clicking abort modal delete button should navigate back to overview page", async ({ page }) => {
+  test("Clicking abort modal delete button should navigate back to overview page", async ({ adminOne }) => {
+    const { page } = adminOne;
     await page.goto("/elections");
     const overviewPage = new ElectionsOverviewPgObj(page);
     await overviewPage.create.click();
@@ -563,7 +570,8 @@ test.describe("Election creation", () => {
   });
 
   test.describe("navigation", () => {
-    test("after election upload, moving back to election page resets election", async ({ page }) => {
+    test("after election upload, moving back to election page resets election", async ({ adminOne }) => {
+      const { page } = adminOne;
       await page.goto("/elections");
       const overviewPage = new ElectionsOverviewPgObj(page);
       await overviewPage.create.click();
@@ -585,7 +593,8 @@ test.describe("Election creation", () => {
       await expect(committeeCategoryPage.header).toBeVisible();
     });
 
-    test("after candidate upload, moving back to candidate page resets candidates", async ({ page }) => {
+    test("after candidate upload, moving back to candidate page resets candidates", async ({ adminOne }) => {
+      const { page } = adminOne;
       await page.goto("/elections");
       const overviewPage = new ElectionsOverviewPgObj(page);
       await overviewPage.create.click();
@@ -615,7 +624,10 @@ test.describe("Election creation", () => {
 
     // upload election and candidates, then go to start and upload new election,
     // use browser back button should redirect back to election
-    test("after resetting an election upload, the back button should redirect to the beginning", async ({ page }) => {
+    test("after resetting an election upload, the back button should redirect to the beginning", async ({
+      adminOne,
+    }) => {
+      const { page } = adminOne;
       await page.goto("/elections");
       const overviewPage = new ElectionsOverviewPgObj(page);
       await overviewPage.create.click();
@@ -647,8 +659,9 @@ test.describe("Election creation", () => {
     });
 
     test("after the successful creation of new election, the back button should redirect to the beginning", async ({
-      page,
+      adminOne,
     }) => {
+      const { page } = adminOne;
       await page.goto("/elections");
       const overviewPage = new ElectionsOverviewPgObj(page);
       await overviewPage.create.click();
@@ -696,7 +709,8 @@ test.describe("Election creation", () => {
   });
 
   test.describe("polling stations", () => {
-    test("it accepts a polling station file with maxvotes 0", async ({ page }) => {
+    test("it accepts a polling station file with maxvotes 0", async ({ adminOne }) => {
+      const { page } = adminOne;
       await page.goto("/elections");
       const overviewPage = new ElectionsOverviewPgObj(page);
       await overviewPage.create.click();
@@ -733,7 +747,8 @@ test.describe("Election creation", () => {
       await expect(electionHomePage.getAlertElectionCreated("GSB", "Gemeenteraad Test 2022")).toBeVisible();
     });
 
-    test("it fails on valid, but incorrect polling station file", async ({ page }) => {
+    test("it fails on valid, but incorrect polling station file", async ({ adminOne }) => {
+      const { page } = adminOne;
       await page.goto("/elections");
       const overviewPage = new ElectionsOverviewPgObj(page);
       await overviewPage.create.click();

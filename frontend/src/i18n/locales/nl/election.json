@@ -27,7 +27,7 @@
   },
   "committee_category": {
     "choose": "Kies het type stembureau",
-    "description": "Voor welk stembureau wil je deze verkiezing nu klaarzetten? Ga je Abacus voor GSB én CSB gebruiken? Zet dan eerst het GSB klaar, en doe daarna hetzelfde voor het CSB.",
+    "description": "Voor welk stembureau wil je deze verkiezing nu klaarzetten? (Je kan meerdere stembureaus op deze Abacus installatie klaarzetten. Doe dit één voor één).",
     "title": "Type stembureau"
   },
   "configuration_not_finished": "De configuratie van Abacus is nog niet afgerond.",
@@ -77,6 +77,10 @@
     },
     "show_all": "Toon alle {num} stembureaus",
     "skip_step": "Stap overslaan en stembureaus later toevoegen"
+  },
+  "select_hsb": {
+    "error": "Hoofdstembureau kan niet worden geselecteerd",
+    "title": "Selecteer het hoofdstembureau"
   },
   "select_gsb": {
     "error": "Gemeentelijk stembureau kan niet worden geselecteerd",

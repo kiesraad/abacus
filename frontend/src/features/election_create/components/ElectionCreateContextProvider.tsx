@@ -40,6 +40,11 @@ export type ElectionCreateAction =
       gsbSelected: RegionKey;
     }
   | {
+      type: "SET_HSB_SELECTED";
+      response: ElectionDefinitionValidateResponse;
+      hsbSelected: RegionKey;
+    }
+  | {
       type: "SELECT_POLLING_STATION_DEFINITION";
       response: ElectionDefinitionValidateResponse;
       pollingStationDefinitionData: string;
@@ -73,6 +78,8 @@ export interface ElectionCreateState {
   candidateDefinitionRedactedHash?: RedactedEmlHash;
   gsbList?: RegionDetails[];
   gsbSelected?: RegionKey;
+  hsbList?: RegionDetails[];
+  hsbSelected?: RegionKey;
   pollingStationDefinitionData?: string;
   pollingStationDefinitionFileName?: string;
   pollingStationDefinitionMatchesElection?: boolean;
@@ -128,6 +135,8 @@ function reducer(state: ElectionCreateState, action: ElectionCreateAction): Elec
         countingMethod: undefined,
         gsbList: action.response.committee_category === "GSB" ? action.response.gsb_list : undefined,
         gsbSelected: undefined,
+        hsbList: action.response.committee_category === "HSB" ? action.response.hsb_list : undefined,
+        hsbSelected: undefined,
       };
     case "SET_ELECTION_DEFINITION_HASH":
       return { ...state, electionDefinitionHash: action.electionDefinitionHash };
@@ -145,12 +154,14 @@ function reducer(state: ElectionCreateState, action: ElectionCreateAction): Elec
       return { ...state, candidateDefinitionHash: action.candidateDefinitionHash };
     case "SET_GSB_SELECTED":
       return { ...state, ...resetPollingStations, gsbSelected: action.gsbSelected, election: action.response.election };
+    case "SET_HSB_SELECTED":
+      return { ...state, ...resetPollingStations, hsbSelected: action.hsbSelected, election: action.response.election };
     case "SELECT_POLLING_STATION_DEFINITION":
       return selectPollingStationDefinition(state, action);
     case "SET_COUNTING_METHOD_TYPE":
       return { ...state, countingMethod: action.countingMethod };
     case "SET_COMMITTEE_CATEGORY":
-      return { ...state, committeeCategory: action.committeeCategory, gsbSelected: undefined };
+      return { ...state, committeeCategory: action.committeeCategory, gsbSelected: undefined, hsbSelected: undefined };
     case "SET_NUMBER_OF_VOTERS":
       return {
         ...state,

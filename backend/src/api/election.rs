@@ -41,7 +41,7 @@ use crate::{
         parse_polling_stations_eml_str, polling_stations_from_eml, polling_stations_from_eml_str,
     },
     infra::audit_log::{AsAuditEvent, AuditEventLevel, AuditEventType, AuditService},
-    repository::{committee_session_repo, election_repo, signing_keypair_repo, user_repo::User},
+    repository::{committee_session_repo, election_repo, signing_keypair_repo, user_repo::User}, 
     service::{create_sub_committee, list_polling_stations_for_session},
 };
 
@@ -484,6 +484,7 @@ fn validate_gsb_election(
         true,
         edu.candidate_data.as_deref(),
     )?;
+    println!("validate gsb election {:?}", election);
 
     if let Some(ref data) = edu.candidate_data {
         hash = RedactedEmlHash::from(data.as_bytes());
@@ -559,6 +560,7 @@ fn validate_hsb_election(
         false,
         edu.candidate_data.as_deref(),
     )?;
+    println!("validate hsb election {:?}", election);
 
     match election.category {
         ElectionCategory::HouseOfRepresentatives => {}
@@ -593,6 +595,7 @@ fn validate_csb_election(
         false,
         edu.candidate_data.as_deref(),
     )?;
+    println!("validate csb election {:?}", election);
     match election.category {
         ElectionCategory::Municipal | ElectionCategory::WaterAuthority => {}
         // PS & TK CSB support will be implemented later
@@ -770,6 +773,7 @@ async fn import_hsb_election(
     pool: &SqlitePool,
     audit_service: &AuditService,
 ) -> Result<(StatusCode, Json<ElectionWithPoliticalGroups>), APIError> {
+    println!("import_hsb_election");
     let election_data_hash = check_hash(edu.election_data.as_bytes(), Some(&edu.election_hash))?;
     let candidate_data_hash = check_hash(edu.candidate_data.as_bytes(), Some(&edu.candidate_hash))?;
 
@@ -1022,7 +1026,7 @@ mod tests {
                 assert_committee_category_authorization_ok,
             },
         },
-        domain::election::RegionCategory,
+        domain::election::RegionCategory, 
         repository::user_repo::UserId,
     };
 

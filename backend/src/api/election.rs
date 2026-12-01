@@ -431,6 +431,7 @@ pub struct GSBElectionDefinitionValidateResponse {
 pub struct HSBElectionDefinitionValidateResponse {
     hash: RedactedEmlHash,
     election: NewElection,
+    hsb_list: Vec<RegionDetails>,
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone, ToSchema)]
@@ -539,7 +540,7 @@ fn validate_hsb_election(
     }
 
     let mut hash = RedactedEmlHash::from(edu.election_data.as_bytes());
-    let (election, _) = parse_election_candidates_eml(
+    let (election, election_tree_details) = parse_election_candidates_eml(
         &edu.election_data,
         Some((CommitteeCategory::HSB, edu.selected_region)),
         false,
@@ -560,7 +561,15 @@ fn validate_hsb_election(
     }
 
     Ok(Json(ElectionDefinitionValidateResponse::HSB(
-        HSBElectionDefinitionValidateResponse { hash, election },
+        HSBElectionDefinitionValidateResponse {
+            hash,
+            election,
+            hsb_list: election_tree_details
+                .get_committees(CommitteeCategory::HSB)
+                .iter()
+                .map(|c| c.responsible_region.clone())
+                .collect(),
+        },
     )))
 }
 

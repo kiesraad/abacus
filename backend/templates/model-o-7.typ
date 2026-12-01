@@ -74,11 +74,11 @@ De volgende rollen zijn mogelijk: voorzitter, plaatsvervangend voorzitter of lid
 
 === Heeft het #location_type een fout gezien in de processen-verbaal van één of meer gemeentelijk stembureaus? Of vermoedt het hoofdstembureau dat er een fout is gemaakt?
 
-Bijvoorbeeld: de aantallen in het proces-verbaal van het gemeentelijk stembureau komen niet overeen met de aantallen zoals weergegeven in het digitale telbestand.
+Bijvoorbeeld: de aantallen in het proces-verbaal van het gemeentelijk stembureau komen niet overeen met de aantallen zoals weergegeven in het digitale tellingsbestand.
 
 #checkbox(checked: false)[Nee #sym.arrow.r *Ga verder naar #ref(<results>)*]
 
-#checkbox(checked: false)[Ja. Vermeld hieronder welke (vermoedens van) fouten het #location_type bij welke gemeentelijk stembureaus heeft gezien. Zitten er verschillen tussen de aantallen in het digitale telbestand en het proces-verbaal van het gemeentelijk stembureau? Gebruik dan bij het vaststellen van de resultaten door het #location_type de aantallen zoals vermeld in het papieren proces-verbaal.]
+#checkbox(checked: false)[Ja. Vermeld hieronder welke (vermoedens van) fouten het #location_type bij welke gemeentelijk stembureaus heeft gezien. Zitten er verschillen tussen de aantallen in het digitale tellingsbestand en het proces-verbaal van het gemeentelijk stembureau? Gebruik dan bij het vaststellen van de resultaten door het #location_type de aantallen zoals vermeld in het papieren proces-verbaal.]
 
 #empty_table(
   columns: (16em, 1fr),

@@ -3,7 +3,7 @@
 This document describes the states a committee session can have.
 The transition labels describe the action that is used for performing the transition.
 
-**CSB**  
+**CSB and HSB**  
 Follow the regular (uninterrupted) lines and use `subcommittee` (ignore `polling station` and `investigation`) for this flow.
 
 > **Note:** The subcommittee is automatically created when a CSB election is created.  

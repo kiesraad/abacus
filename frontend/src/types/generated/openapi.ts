@@ -1605,6 +1605,7 @@ export interface HSBElectionCreationValidateRequest {
 export interface HSBElectionDefinitionValidateResponse {
   election: NewElection;
   hash: RedactedEmlHash;
+  hsb_list: RegionDetails[];
 }
 
 export interface HighestAverageAssignedSeat {

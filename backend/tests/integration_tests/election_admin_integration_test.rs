@@ -153,8 +153,8 @@ async fn test_election_validate(pool: SqlitePool) {
                     continue;
                 }
 
-                //assert_eq!(response.status(), StatusCode::OK, "{case}");
-                let body: serde_json::Value = dbg!(response.json().await.unwrap());
+                assert_eq!(response.status(), StatusCode::OK, "{case}");
+                let body: serde_json::Value = response.json().await.unwrap();
                 assert_eq!(
                     body["committee_category"],
                     committee_category.to_string().to_uppercase(),
@@ -324,7 +324,7 @@ async fn test_election_validate_invalid_election_data(pool: SqlitePool) {
         ("missing election domain", include_str!("../../src/eml/tests/eml110a_invalid_election_missing_election_domain.eml.xml")),
         ("hash file instead of election definition", "5738 d520 a7f2 89b8 8875 ebfe cfc8 6012 d7b6 f65f 3271 d0e1 180b ccdd 8134 cd5d"),
     ];
-    for committee_category in ["GSB", "CSB"] {
+    for committee_category in CommitteeCategory::VARIANTS {
         for (name, election_data) in cases {
             let response = post_election_import_validate(
                 &addr,
@@ -359,19 +359,26 @@ async fn test_election_validate_invalid_candidate_data(pool: SqlitePool) {
         ("empty affiliates", include_str!("../../src/eml/tests/eml230b_invalid_empty_affiliates.eml.xml")),
         ("empty candidates", include_str!("../../src/eml/tests/eml230b_invalid_empty_candidates.eml.xml")),
     ];
-    for committee_category in ["GSB", "CSB"] {
+    for committee_category in CommitteeCategory::VARIANTS {
         for (name, candidate_data) in cases {
-            let response = post_election_import_validate(
-                &addr,
-                &admin_cookie,
-                serde_json::json!({
+            let election_variant = match committee_category {
+                CommitteeCategory::GSB | CommitteeCategory::CSB => &ELECTIONS[0],
+                CommitteeCategory::HSB => &ELECTIONS[4],
+            };
+
+            let mut body = serde_json::json!({
                     "committee_category": committee_category,
-                    "election_hash": EmlHash::from(ELECTION_GR.election_data.as_bytes()).chunks,
-                    "election_data": ELECTION_GR.election_data,
+                    "election_hash": EmlHash::from(election_variant.election_data.as_bytes()).chunks,
+                    "election_data": election_variant.election_data,
                     "candidate_data": candidate_data,
-                }),
-            )
-            .await;
+            });
+
+            if matches!(committee_category, CommitteeCategory::HSB) {
+                body["selected_region"] =
+                    serde_json::json!({ "category": "ElectoralDistrict", "number": 2 });
+            }
+
+            let response = post_election_import_validate(&addr, &admin_cookie, body).await;
             let case = format!("{committee_category}: {name}");
             assert_eq!(response.status(), StatusCode::BAD_REQUEST, "{case}");
             let body: serde_json::Value = response.json().await.unwrap();
@@ -385,7 +392,7 @@ async fn test_election_import_wrong_hash(pool: SqlitePool) {
     let addr = serve_api(pool).await;
     let admin_cookie = login(&addr, Admin).await;
 
-    for committee_category in ["GSB", "HSB", "CSB"] {
+    for committee_category in CommitteeCategory::VARIANTS {
         for endpoint in ["validate", "import"] {
             for (field, valid_hash) in [
                 (
@@ -410,7 +417,7 @@ async fn test_election_import_wrong_hash(pool: SqlitePool) {
                         "candidate_hash": EmlHash::from(ELECTION_GR.candidate_data.as_bytes()).chunks,
                         "candidate_data": ELECTION_GR.candidate_data,
                     });
-                    if committee_category == "GSB" {
+                    if *committee_category == CommitteeCategory::GSB {
                         body["number_of_voters"] = 1234.into();
                         body["counting_method"] = "CSO".into();
                     }

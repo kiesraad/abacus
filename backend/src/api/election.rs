@@ -545,6 +545,7 @@ fn validate_hsb_election(
         false,
         edu.candidate_data.as_deref(),
     )?;
+
     match election.category {
         ElectionCategory::HouseOfRepresentatives => {}
         ElectionCategory::Municipal

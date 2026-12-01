@@ -9661,7 +9661,8 @@
         "type": "object",
         "required": [
           "hash",
-          "election"
+          "election",
+          "hsb_list"
         ],
         "properties": {
           "election": {
@@ -9669,6 +9670,12 @@
           },
           "hash": {
             "$ref": "#/components/schemas/RedactedEmlHash"
+          },
+          "hsb_list": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RegionDetails"
+            }
           }
         },
         "additionalProperties": false

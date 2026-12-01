@@ -11,9 +11,11 @@ import {
   eml110a_AB,
   eml110a_less_than_19_seats,
   eml230b,
+  eml230b_AB,
   eml230b_AB_more_than_45_candidates,
   eml230b_more_than_45_candidates,
   eml510b,
+  eml510b_AB,
 } from "e2e-tests/test-data/eml-files";
 import {
   dataEntryRequestGSB,
@@ -40,6 +42,8 @@ type CSBFixtures = {
   electionCSBLargeCouncil: ElectionDetailsResponse;
   // CSB election with >= 19 seats and one subcommittee with its certificate added.
   electionCSBLargeCouncilWithSubCommitteeCertificate: { election: Election; subCommittee: SubCommittee };
+  // CSB election for Water Authority and two subcommittees with one certificate added.
+  electionCSBWSWithSubCommitteesCertificate: { election: Election; subCommittee: SubCommittee };
   // CSB election with < 19 seats and one subcommittee
   electionCSBSmallCouncil: ElectionDetailsResponse;
   // CSB election with >= 19 seats, one subcommittee and two completed data entries
@@ -87,6 +91,35 @@ export const csbFixtures = userFixtures.extend<CSBFixtures>({
     const addedCertificate = (await certificateAddResponse.json()) as AddSubCommitteeCertificateResponse;
 
     // Retrieve the sub committee that the certificate was added to.
+    const subCommitteesUrl: SUB_COMMITTEE_CERTIFICATES_REQUEST_PATH = `/api/elections/${electionId}/sub_committee_certificates`;
+    const subCommitteesRes = await adminOne.request.get(subCommitteesUrl);
+    expect(subCommitteesRes.ok()).toBeTruthy();
+    const subCommittees = (await subCommitteesRes.json()) as SubCommittee[];
+    const subCommittee = subCommittees.find(({ id }) => id === addedCertificate.sub_committee_id);
+    if (!subCommittee) throw new Error(`Sub committee ${addedCertificate.sub_committee_id} not found.`);
+
+    await use({ election: election, subCommittee });
+  },
+  electionCSBWSWithSubCommitteesCertificate: async ({ adminOne, coordinatorOneCSB }, use) => {
+    const election = await createCSBElection(adminOne, eml110a_AB, eml230b_AB);
+    const electionId = election.id;
+
+    // Set committee session status to DataEntry
+    const electionDetails = await changeCommitteeSessionStatus(coordinatorOneCSB, electionId, "data_entry");
+
+    // Fill in committee session details with default values
+    await fillInCommiteeSessionDetails(coordinatorOneCSB, electionId, electionDetails.current_committee_session.id);
+
+    // Admin: add the certificate of one of the subcommittees.
+    const certificate = await readFile(eml510b_AB.certificatePath, "utf8");
+    const certificateAddUrl: SUB_COMMITTEE_CERTIFICATE_ADD_REQUEST_PATH = `/api/elections/${electionId}/sub_committee_certificates`;
+    const certificateAddBody: SUB_COMMITTEE_CERTIFICATE_ADD_REQUEST_BODY = { data: certificate };
+    const certificateAddResponse = await adminOne.request.post(certificateAddUrl, { data: certificateAddBody });
+    expect(certificateAddResponse.status()).toBe(201);
+
+    const addedCertificate = (await certificateAddResponse.json()) as AddSubCommitteeCertificateResponse;
+
+    // Retrieve the subcommittee that the certificate was added to.
     const subCommitteesUrl: SUB_COMMITTEE_CERTIFICATES_REQUEST_PATH = `/api/elections/${electionId}/sub_committee_certificates`;
     const subCommitteesRes = await adminOne.request.get(subCommitteesUrl);
     expect(subCommitteesRes.ok()).toBeTruthy();

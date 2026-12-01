@@ -147,9 +147,7 @@ describe("DataEntryImportPage", () => {
     const router = renderPage();
 
     expect(await screen.findByRole("heading", { level: 1, name: "Importeer tellingsbestand" })).toBeVisible();
-    expect(
-      await screen.findByRole("heading", { level: 2, name: "Alle gemeentelijk stembureaus zijn geïmporteerd" }),
-    ).toBeVisible();
+    expect(await screen.findByRole("heading", { level: 2, name: "Alle stembureaus zijn geïmporteerd" })).toBeVisible();
     const link = await screen.findByRole("link", { name: "Naar statusoverzicht steminvoer" });
     expect(link).toBeVisible();
     await user.click(link);

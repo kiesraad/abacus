@@ -86,9 +86,7 @@ export const Finished: Story = {
     await expect(canvas.queryByText("Bestand kiezen")).not.toBeInTheDocument();
     await expect(canvas.queryByRole("heading", { name: "Nog te importeren:" })).not.toBeInTheDocument();
     await expect(canvas.queryByRole("table")).not.toBeInTheDocument();
-    await expect(
-      canvas.getByRole("heading", { name: "Alle gemeentelijk stembureaus zijn geïmporteerd" }),
-    ).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Alle stembureaus zijn geïmporteerd" })).toBeVisible();
     const link = canvas.getByRole("link", { name: "Naar statusoverzicht steminvoer" });
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute("href", "/status");

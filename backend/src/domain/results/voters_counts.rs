@@ -241,7 +241,7 @@ mod tests {
         voters_counts.validate(&election, &"voters_counts".into())
     }
 
-    /// GSB CSO, GSB DSO, CSB | F.201: 'Aantal kiezers en stemmen': stempassen + volmachten + kiezerspassen <> totaal toegelaten kiezers
+    /// GSB CSO, GSB DSO, HSB, CSB | F.201: 'Aantal kiezers en stemmen': stempassen + volmachten + kiezerspassen <> totaal toegelaten kiezers
     #[test]
     fn test_f201() -> Result<(), DataError> {
         let validation_results = validate(GSB, ElectionCategory::Municipal, 100, 50, None, 150)?;
@@ -267,7 +267,7 @@ mod tests {
         Ok(())
     }
 
-    /// GSB CSO, GSB DSO, CSB | F.201: 'Aantal kiezers en stemmen': stempassen + volmachten + kiezerspassen <> totaal toegelaten kiezers
+    /// GSB CSO, GSB DSO, HSB, CSB | F.201: 'Aantal kiezers en stemmen': stempassen + volmachten + kiezerspassen <> totaal toegelaten kiezers
     #[test]
     fn test_f201_with_voter_card_count() -> Result<(), DataError> {
         let validation_results =

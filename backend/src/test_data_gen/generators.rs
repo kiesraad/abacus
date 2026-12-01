@@ -83,8 +83,8 @@ async fn generate_gsb_data_entries(
     Ok(second_entries == polling_stations.len())
 }
 
-/// Generate CSB data entries and return whether data entry is completed
-async fn generate_csb_data_entries(
+/// Generate HSB and CSB data entries and return whether data entry is completed
+async fn generate_hsb_csb_data_entries(
     conn: &mut SqliteConnection,
     rng: &mut impl rand::RngExt,
     args: &GenerateElectionArgs,
@@ -99,7 +99,7 @@ async fn generate_csb_data_entries(
     )
     .await?;
 
-    let (_, second_entries) = generate_csb_data_entry(
+    let (_, second_entries) = generate_hsb_csb_data_entry(
         election,
         sub_committee_first_session,
         rng,
@@ -111,7 +111,7 @@ async fn generate_csb_data_entries(
     Ok(second_entries > 0)
 }
 
-async fn generate_csb_sub_committee(
+async fn generate_hsb_csb_sub_committee(
     conn: &mut SqliteConnection,
     rng: &mut impl rand::RngExt,
     args: &GenerateElectionArgs,
@@ -124,7 +124,7 @@ async fn generate_csb_sub_committee(
         create_sub_committee(conn, committee_session_id, subcommittee).await?;
 
     if args.with_data_entry {
-        generate_csb_data_entries(
+        generate_hsb_csb_data_entries(
             conn,
             rng,
             args,
@@ -178,6 +178,71 @@ async fn generate_gsb_election_data(
     Ok((polling_stations, data_entry_completed))
 }
 
+/// Create subcommittee and set status to InPreparation for a HSB election
+async fn generate_hsb_election_data(
+    rng: &mut impl rand::RngExt,
+    tx: &mut SqliteConnection,
+    args: &GenerateElectionArgs,
+    committee_session: &mut CommitteeSession,
+    election: &ElectionWithPoliticalGroups,
+    votes: Option<Vec<Vec<u32>>>,
+) -> Result<(Vec<PollingStation>, bool), GenerateError> {
+    let data_entry_complete = match election.category {
+        ElectionCategory::Municipal => {
+            return Err(GenerateError::unsupported(
+                "HSB voor Gemeenteraadverkiezing bestaat niet",
+            ));
+        }
+        ElectionCategory::WaterAuthority => {
+            return Err(GenerateError::unsupported(
+                "HSB voor Waterschapsverkiezing bestaat niet",
+            ));
+        }
+        ElectionCategory::Provincial => {
+            return Err(GenerateError::unsupported(
+                "HSB voor Provinciale Statenverkiezing wordt nog niet ondersteund",
+            ));
+        }
+        ElectionCategory::HouseOfRepresentatives => {
+            // We need at least one GSB
+            let gsbs = rng.random_range(args.gsbs.clone()).max(1);
+            let mut data_entry_completes = Vec::new();
+            for number in 1..=gsbs {
+                let name = super::data::locality(rng).to_string();
+                data_entry_completes.push(
+                    generate_hsb_csb_sub_committee(
+                        tx,
+                        rng,
+                        args,
+                        committee_session.id,
+                        NewSubCommittee {
+                            number,
+                            name: name.clone(),
+                            category: CommitteeCategory::GSB,
+                            authority_id: format!("{:0>4}", number),
+                            authority_name: name,
+                        },
+                        election,
+                        votes.clone(),
+                    )
+                    .await?,
+                );
+            }
+            !data_entry_completes.contains(&false)
+        }
+    };
+
+    let new_status = match (args.with_data_entry, data_entry_complete) {
+        (true, true) => CommitteeSessionStatus::Completed,
+        (true, false) => CommitteeSessionStatus::DataEntry,
+        (false, _) => CommitteeSessionStatus::InPreparation,
+    };
+
+    *committee_session =
+        committee_session_repo::change_status(tx, committee_session.id, new_status).await?;
+    Ok((Vec::new(), data_entry_complete))
+}
+
 /// Create subcommittee and set status to InPreparation for a CSB election
 #[expect(clippy::too_many_lines)]
 async fn generate_csb_election_data(
@@ -199,7 +264,7 @@ async fn generate_csb_election_data(
                 .expect("Municipal elections should have a domain id")
                 .parse()
                 .expect("domain_id should be numeric");
-            generate_csb_sub_committee(
+            generate_hsb_csb_sub_committee(
                 tx,
                 rng,
                 args,
@@ -223,7 +288,7 @@ async fn generate_csb_election_data(
             for number in 1..=gsbs {
                 let name = super::data::locality(rng).to_string();
                 data_entry_completes.push(
-                    generate_csb_sub_committee(
+                    generate_hsb_csb_sub_committee(
                         tx,
                         rng,
                         args,
@@ -266,6 +331,7 @@ async fn generate_csb_election_data(
     Ok((Vec::new(), data_entry_complete))
 }
 
+#[expect(clippy::too_many_lines)]
 pub async fn create_test_election(
     args: &GenerateElectionArgs,
     pool: &SqlitePool,
@@ -295,7 +361,15 @@ pub async fn create_test_election(
                 .await?
         }
         CommitteeCategory::HSB => {
-            todo!("https://github.com/kiesraad/abacus/issues/4377");
+            generate_hsb_election_data(
+                &mut rng,
+                &mut tx,
+                args,
+                &mut committee_session,
+                &election,
+                votes,
+            )
+            .await?
         }
         CommitteeCategory::CSB => {
             generate_csb_election_data(
@@ -774,7 +848,7 @@ async fn generate_gsb_data_entry(
 
 /// Generate and store data entries for the given election based on arguments
 #[expect(clippy::too_many_lines, clippy::cognitive_complexity)]
-async fn generate_csb_data_entry(
+async fn generate_hsb_csb_data_entry(
     election: &ElectionWithPoliticalGroups,
     sub_committee_first_session: SubCommitteeFirstSession,
     rng: &mut impl rand::RngExt,
@@ -782,7 +856,10 @@ async fn generate_csb_data_entry(
     args: &GenerateElectionArgs,
     votes: Option<Vec<Vec<u32>>>,
 ) -> (usize, usize) {
-    info!("Generating data entries for CSB election");
+    info!(
+        "Generating data entries for {} election",
+        election.committee_category
+    );
 
     let now = chrono::Utc::now();
     let first_entry_chance = rng.random_range(args.first_data_entry.clone()).min(100);
@@ -919,7 +996,7 @@ fn generate_results(
                 political_group_votes: common.political_group_votes,
             })
         }
-        (CSB, None) => Results::GSB(GSBResults {
+        (CSB, None) | (HSB, None) => Results::GSB(GSBResults {
             number_of_voters,
             voters_counts: common.voters_counts,
             votes_counts: common.votes_counts,

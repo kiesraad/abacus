@@ -130,29 +130,35 @@ pub fn router() -> OpenApiRouter<AppState> {
     use Role::*;
     use handlers::*;
 
-    const ALLOWED_ROLES: &[Role] = &[CoordinatorCSB];
+    const ADMIN_CSB_COORDINATOR: &[Role] = &[Administrator, CoordinatorCSB];
+    const CSB_COORDINATOR: &[Role] = &[CoordinatorCSB];
 
     OpenApiRouter::default()
-        .routes(routes!(add_candidate_drawn::add_candidate_drawn).authorize(ALLOWED_ROLES))
-        .routes(routes!(add_deceased_candidate::add_deceased_candidate).authorize(ALLOWED_ROLES))
-        .routes(routes!(add_list_drawn::add_list_drawn).authorize(ALLOWED_ROLES))
+        .routes(routes!(add_candidate_drawn::add_candidate_drawn).authorize(CSB_COORDINATOR))
+        .routes(routes!(add_deceased_candidate::add_deceased_candidate).authorize(CSB_COORDINATOR))
+        .routes(routes!(add_list_drawn::add_list_drawn).authorize(CSB_COORDINATOR))
         .routes(
-            routes!(delete_deceased_candidate::delete_deceased_candidate).authorize(ALLOWED_ROLES),
+            routes!(delete_deceased_candidate::delete_deceased_candidate)
+                .authorize(CSB_COORDINATOR),
         )
         .routes(
             routes!(finalise_deceased_candidates::finalise_deceased_candidates)
-                .authorize(ALLOWED_ROLES),
+                .authorize(CSB_COORDINATOR),
         )
-        .routes(routes!(get_apportionment_state::get_apportionment_state).authorize(ALLOWED_ROLES))
-        .routes(routes!(process_apportionment::process_apportionment).authorize(ALLOWED_ROLES))
+        .routes(
+            routes!(get_apportionment_state::get_apportionment_state)
+                .authorize(ADMIN_CSB_COORDINATOR),
+        )
+        .routes(routes!(process_apportionment::process_apportionment).authorize(CSB_COORDINATOR))
         .routes(
             routes!(register_deceased_candidates::register_deceased_candidates)
-                .authorize(ALLOWED_ROLES),
+                .authorize(CSB_COORDINATOR),
         )
         .routes(
-            routes!(reset_apportionment_state::reset_apportionment_state).authorize(ALLOWED_ROLES),
+            routes!(reset_apportionment_state::reset_apportionment_state)
+                .authorize(CSB_COORDINATOR),
         )
         .routes(
-            routes!(skip_deceased_candidates::skip_deceased_candidates).authorize(ALLOWED_ROLES),
+            routes!(skip_deceased_candidates::skip_deceased_candidates).authorize(CSB_COORDINATOR),
         )
 }

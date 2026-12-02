@@ -21,6 +21,7 @@ import { TestUserProvider } from "@/testing/TestUserProvider";
 import type { ElectionStatusResponseEntry, Role, VoteCountingMethod } from "@/types/generated/openapi";
 
 sb.mock("react-router", { spy: true });
+sb.mock(import("../src/hooks/apportionment/useApportionmentStateRequest.ts"));
 
 configure({ testIdAttribute: "id" });
 

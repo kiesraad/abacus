@@ -577,6 +577,19 @@ mod tests {
         ))
     }
 
+    fn sub_committee_source(number: u32, name: &str) -> DataEntrySource {
+        DataEntrySource::SubCommittee(SubCommitteeFirstSession {
+            committee_session_id: CommitteeSessionId::from(0),
+            id: SubCommitteeId::from(number),
+            number,
+            name: name.to_string(),
+            category: GSB,
+            authority_id: format!("{number:0>4}"),
+            authority_name: name.to_string(),
+            data_entry_id: DataEntryId::from(number - 1),
+        })
+    }
+
     fn results_fixture_a() -> Results {
         Results::CSOFirstSession(CSOFirstSessionResults {
             extra_investigation: ValidDefault::valid_default(),
@@ -761,83 +774,160 @@ mod tests {
         })
     }
 
-    #[test]
-    fn test_votes_addition() {
-        let mut curr_votes = VotesCounts {
-            political_group_total_votes: vec![
-                PoliticalGroupTotalVotes {
-                    number: PGNumber::from(1),
-                    total: 10,
-                },
-                PoliticalGroupTotalVotes {
-                    number: PGNumber::from(2),
-                    total: 20,
-                },
-            ],
+    fn votes_counts_fixture(political_group_totals: &[(u32, Count)]) -> VotesCounts {
+        VotesCounts {
+            political_group_total_votes: political_group_totals
+                .iter()
+                .map(|&(number, total)| PoliticalGroupTotalVotes {
+                    number: PGNumber::from(number),
+                    total,
+                })
+                .collect(),
             total_votes_candidates_count: 2,
             blank_votes_count: 3,
             invalid_votes_count: 4,
             total_votes_cast_count: 9,
-        };
+        }
+    }
 
-        curr_votes
-            .add(&VotesCounts {
-                political_group_total_votes: vec![
-                    PoliticalGroupTotalVotes {
-                        number: PGNumber::from(1),
-                        total: 11,
-                    },
-                    PoliticalGroupTotalVotes {
-                        number: PGNumber::from(2),
-                        total: 12,
-                    },
-                ],
-                total_votes_candidates_count: 1,
-                blank_votes_count: 2,
-                invalid_votes_count: 3,
-                total_votes_cast_count: 5,
-            })
+    fn candidate_votes_fixture(number: u32, votes: &[Count]) -> PoliticalGroupCandidateVotes {
+        PoliticalGroupCandidateVotes::from_test_data_auto(PGNumber::from(number), votes)
+    }
+
+    #[test]
+    fn test_votes_addition() {
+        let mut totals = votes_counts_fixture(&[(1, 10), (2, 20)]);
+
+        totals
+            .add(&votes_counts_fixture(&[(1, 11), (2, 12)]))
             .unwrap();
 
-        assert_eq!(curr_votes.political_group_total_votes.len(), 2);
-        assert_eq!(curr_votes.political_group_total_votes[0].total, 21);
-        assert_eq!(curr_votes.political_group_total_votes[1].total, 32);
+        assert_eq!(
+            totals,
+            VotesCounts {
+                total_votes_candidates_count: 4,
+                blank_votes_count: 6,
+                invalid_votes_count: 8,
+                total_votes_cast_count: 18,
+                ..votes_counts_fixture(&[(1, 21), (2, 32)])
+            }
+        );
+    }
 
-        assert_eq!(curr_votes.total_votes_candidates_count, 3);
-        assert_eq!(curr_votes.blank_votes_count, 5);
-        assert_eq!(curr_votes.invalid_votes_count, 7);
-        assert_eq!(curr_votes.total_votes_cast_count, 14);
+    #[test]
+    fn test_votes_addition_different_order() {
+        let mut totals = votes_counts_fixture(&[(1, 10), (2, 20)]);
+
+        totals
+            .add(&votes_counts_fixture(&[(2, 5), (1, 1)]))
+            .unwrap();
+
+        // political group totals are added by number, keeping the order of the totals
+        assert_eq!(
+            totals.political_group_total_votes,
+            vec![
+                PoliticalGroupTotalVotes {
+                    number: PGNumber::from(1),
+                    total: 11,
+                },
+                PoliticalGroupTotalVotes {
+                    number: PGNumber::from(2),
+                    total: 25,
+                },
+            ]
+        );
     }
 
     #[test]
     fn test_votes_addition_error() {
-        let mut curr_votes = VotesCounts {
-            political_group_total_votes: vec![PoliticalGroupTotalVotes {
-                number: PGNumber::from(1),
-                total: 10,
-            }],
-            total_votes_candidates_count: 2,
-            blank_votes_count: 3,
-            invalid_votes_count: 4,
-            total_votes_cast_count: 9,
-        };
+        /// Add votes counts with the given political group numbers and check
+        /// the mismatch error.
+        fn assert_mismatch(
+            totals: &[u32],
+            results: &[u32],
+            missing_in_totals: &[u32],
+            missing_in_results: &[u32],
+        ) {
+            let fixture = |numbers: &[u32]| {
+                votes_counts_fixture(&numbers.iter().map(|&n| (n, 1)).collect::<Vec<_>>())
+            };
+            let pg = |numbers: &[u32]| numbers.iter().map(|&n| PGNumber::from(n)).collect();
 
-        let mut other = VotesCounts {
-            political_group_total_votes: vec![PoliticalGroupTotalVotes {
-                number: PGNumber::from(2),
-                total: 20,
-            }],
-            total_votes_candidates_count: 1,
-            blank_votes_count: 2,
-            invalid_votes_count: 3,
-            total_votes_cast_count: 5,
-        };
+            let mut totals = fixture(totals);
 
-        let result = curr_votes.add(&other);
-        assert_matches!(result, Err(TabulationError::PoliticalGroupsMismatch { .. }));
+            let result = totals.add(&fixture(results));
 
-        let result = other.add(&curr_votes);
-        assert_matches!(result, Err(TabulationError::PoliticalGroupsMismatch { .. }));
+            assert_eq!(
+                result,
+                Err(TabulationError::PoliticalGroupsMismatch {
+                    missing_in_totals: pg(missing_in_totals),
+                    missing_in_results: pg(missing_in_results),
+                })
+            );
+        }
+
+        // disjoint political groups
+        assert_mismatch(&[1], &[2], &[2], &[1]);
+        assert_mismatch(&[2], &[1], &[1], &[2]);
+        // partially overlapping political groups, reported sorted
+        assert_mismatch(&[3, 1, 2], &[2, 5, 4], &[4, 5], &[1, 3]);
+        // a political group missing in the results
+        assert_mismatch(&[1, 2], &[1], &[], &[2]);
+        // a political group missing in the totals
+        assert_mismatch(&[1], &[1, 2], &[2], &[]);
+    }
+
+    #[test]
+    fn test_candidate_votes_addition() {
+        let mut totals = candidate_votes_fixture(1, &[10, 5]);
+
+        totals.add(&candidate_votes_fixture(1, &[3, 4])).unwrap();
+        assert_eq!(totals, candidate_votes_fixture(1, &[13, 9]));
+
+        totals.add(&candidate_votes_fixture(1, &[0, 1])).unwrap();
+        assert_eq!(totals, candidate_votes_fixture(1, &[13, 10]));
+    }
+
+    #[test]
+    fn test_candidate_votes_addition_different_order() {
+        let mut totals = candidate_votes_fixture(1, &[10, 5, 1]);
+        let mut other = candidate_votes_fixture(1, &[1, 2, 3]);
+        other.candidate_votes.reverse();
+
+        totals.add(&other).unwrap();
+
+        // candidate votes are added by candidate number, keeping the order of the totals
+        assert_eq!(totals, candidate_votes_fixture(1, &[11, 7, 4]));
+    }
+
+    #[test]
+    fn test_candidate_votes_addition_different_political_group() {
+        let mut totals = candidate_votes_fixture(1, &[10, 5]);
+
+        let result = totals.add(&candidate_votes_fixture(2, &[3, 4]));
+
+        assert_eq!(
+            result,
+            Err(TabulationError::DifferentPoliticalGroup {
+                totals: PGNumber::from(1),
+                results: PGNumber::from(2),
+            })
+        );
+    }
+
+    #[test]
+    fn test_candidate_votes_addition_candidate_not_found() {
+        let mut totals = candidate_votes_fixture(1, &[10, 5]);
+
+        let result = totals.add(&candidate_votes_fixture(1, &[3, 4, 1]));
+
+        assert_eq!(
+            result,
+            Err(TabulationError::CandidateNotFound {
+                political_group: PGNumber::from(1),
+                candidate: CandidateNumber::from(3),
+            })
+        );
     }
 
     #[test]
@@ -1260,32 +1350,8 @@ mod tests {
         let totals = ElectionTotals::tabulate(
             &election,
             &[
-                (
-                    DataEntrySource::SubCommittee(SubCommitteeFirstSession {
-                        committee_session_id: CommitteeSessionId::from(0),
-                        id: SubCommitteeId::from(1),
-                        number: 1,
-                        name: "A".to_string(),
-                        category: GSB,
-                        authority_id: format!("{:0>4}", 1),
-                        authority_name: "A".to_string(),
-                        data_entry_id: DataEntryId::from(0),
-                    }),
-                    gsb1_result,
-                ),
-                (
-                    DataEntrySource::SubCommittee(SubCommitteeFirstSession {
-                        committee_session_id: CommitteeSessionId::from(0),
-                        id: SubCommitteeId::from(2),
-                        number: 2,
-                        name: "B".to_string(),
-                        category: GSB,
-                        authority_id: format!("{:0>4}", 2),
-                        authority_name: "B".to_string(),
-                        data_entry_id: DataEntryId::from(1),
-                    }),
-                    gsb2_result,
-                ),
+                (sub_committee_source(1, "A"), gsb1_result),
+                (sub_committee_source(2, "B"), gsb2_result),
             ],
         )
         .unwrap();
@@ -1453,6 +1519,41 @@ mod tests {
         // a DSO result in a CSB election
         let totals = ElectionTotals::tabulate(&csb_election, &[(source(), dso_result())]);
         assert_matches!(totals, Err(TabulationError::ResultsModelMismatch(_)));
+    }
+
+    #[test]
+    fn test_first_session_result_must_be_from_polling_station() {
+        let cso_election = election_fixture(ElectionCategory::Municipal, GSB, &[2, 3]);
+        let source = sub_committee_source(1, "A");
+
+        let totals = ElectionTotals::tabulate(&cso_election, &[(source, results_fixture_a())]);
+
+        assert_eq!(
+            totals,
+            Err(TabulationError::NotAPollingStation(
+                DataEntrySourceNumber::SubCommittee(1)
+            ))
+        );
+    }
+
+    #[test]
+    fn test_political_group_missing_in_totals() {
+        let election = election_fixture(ElectionCategory::Municipal, GSB, &[2, 3]);
+        let ps = polling_stations_fixture(&[20]);
+        // missing total for second political group
+        let mut totals = ElectionTotals::tabulate(&election, &[]).unwrap();
+        totals.political_group_votes.pop();
+
+        let result = ElectionTotals::process_results(
+            &election,
+            &[(test_ps_to_source(ps[0].clone()), results_fixture_a())],
+            &mut totals,
+        );
+
+        assert_eq!(
+            result,
+            Err(TabulationError::PoliticalGroupNotFound(PGNumber::from(2)))
+        );
     }
 
     #[test]

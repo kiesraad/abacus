@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { dataEntryValidGetMockResponse, subCommitteeSource } from "@/testing/api-mocks/DataEntryMockData";
-import { getDataEntrySourceLabel, getDataEntrySourceNumber } from "./dataEntrySource";
+import { getDataEntrySourceLabel, getDataEntrySourceNumber, isSubCommittee } from "./dataEntrySource";
 
 const pollingStationSource = dataEntryValidGetMockResponse.source;
 
@@ -33,5 +33,15 @@ describe("getDataEntrySourceLabel", () => {
 
   test("returns the name of a sub committee (not its number)", () => {
     expect(getDataEntrySourceLabel(subCommitteeSource)).toBe("Juinen");
+  });
+});
+
+describe("isSubCommittee", () => {
+  test("returns true when a data entry source is a subcommittee", () => {
+    expect(isSubCommittee(subCommitteeSource)).toBe(true);
+  });
+
+  test("returns false when a data entry source is a polling station", () => {
+    expect(isSubCommittee(pollingStationSource)).toBe(false);
   });
 });

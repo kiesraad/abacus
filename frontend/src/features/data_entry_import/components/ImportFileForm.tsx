@@ -9,6 +9,7 @@ import { Table } from "@/components/ui/Table/Table";
 import { useElectionStatus } from "@/hooks/election/useElectionStatus";
 import { t, tx } from "@/i18n/translate";
 import type { ElectionStatusResponseEntry, SubCommitteeFirstSession } from "@/types/generated/openapi";
+import { isSubCommittee } from "@/utils/dataEntrySource";
 import type { FileImportError } from "../hooks/useDataEntryImport";
 import cls from "./DataEntryImport.module.css";
 
@@ -19,14 +20,10 @@ export interface ImportFileFormProps {
 }
 
 function getSubCommitteesToBeImported(statuses: ElectionStatusResponseEntry[]): SubCommitteeFirstSession[] {
-  const toBeImported = statuses.filter((status) => status.status === "empty");
-  const subCommitteesToBeImported: SubCommitteeFirstSession[] = [];
-  toBeImported.forEach((status) => {
-    if (status.source.type === "SubCommittee") {
-      subCommitteesToBeImported.push(status.source);
-    }
-  });
-  return subCommitteesToBeImported;
+  return statuses
+    .filter((status) => status.status === "empty")
+    .map((status) => status.source)
+    .filter(isSubCommittee);
 }
 
 export function ImportFileForm({ error, onFileChange, isLoading }: ImportFileFormProps) {

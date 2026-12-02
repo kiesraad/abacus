@@ -851,7 +851,6 @@ mod tests {
             let fixture = |numbers: &[u32]| {
                 votes_counts_fixture(&numbers.iter().map(|&n| (n, 1)).collect::<Vec<_>>())
             };
-            let pg = |numbers: &[u32]| numbers.iter().map(|&n| PGNumber::from(n)).collect();
 
             let mut totals = fixture(totals);
 
@@ -860,8 +859,8 @@ mod tests {
             assert_eq!(
                 result,
                 Err(TabulationError::PoliticalGroupsMismatch {
-                    missing_in_totals: pg(missing_in_totals),
-                    missing_in_results: pg(missing_in_results),
+                    missing_in_totals: PGNumber::from_values(missing_in_totals),
+                    missing_in_results: PGNumber::from_values(missing_in_results),
                 })
             );
         }

@@ -279,7 +279,7 @@ mod tests {
         DrawingLotsRequired::ListDrawingLotsRequired(
             ListDrawingLotsVariant::AbsoluteMajorityHighestAverage(AbsoluteMajorityDrawingLots {
                 assign_to: PGNumber::from(1),
-                options: PGNumber::from_values(vec![8, 9]),
+                options: PGNumber::from_values(&[8, 9]),
             }),
         )
     }
@@ -301,7 +301,7 @@ mod tests {
             total_seats: 2,
             number_of_votes: 1000,
             seat_numbers: vec![1, 2, 3],
-            options: CandidateNumber::from_values(vec![3, 4, 5]),
+            options: CandidateNumber::from_values(&[3, 4, 5]),
         })
     }
 
@@ -420,7 +420,7 @@ mod tests {
                             total_seats: 2,
                             number_of_votes: 1000,
                             seat_numbers: vec![1, 2, 3],
-                            options: CandidateNumber::from_values(vec![3, 4, 5]),
+                            options: CandidateNumber::from_values(&[3, 4, 5]),
                         },
                         drawn: CandidateNumber::from(4),
                     }),

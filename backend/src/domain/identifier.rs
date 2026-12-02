@@ -45,8 +45,8 @@ macro_rules! id {
             }
 
             #[cfg(test)]
-            pub fn from_values(values: impl IntoIterator<Item = u32>) -> Vec<Self> {
-                values.into_iter().map(Self::from).collect()
+            pub fn from_values(values: &[u32]) -> Vec<Self> {
+                values.iter().copied().map(Self::from).collect()
             }
         }
     };

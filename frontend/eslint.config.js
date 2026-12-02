@@ -103,7 +103,7 @@ export default defineConfig(
   },
   // Vite's future `configLoader: 'native'` requires file extensions on relative imports in its config files
   {
-    files: ["*.config.ts"],
+    files: ["*.config.ts", ".storybook/preview.tsx"],
     rules: {
       "import-x/extensions": "off",
     },

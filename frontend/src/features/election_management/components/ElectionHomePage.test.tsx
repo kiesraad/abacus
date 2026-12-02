@@ -21,6 +21,7 @@ import {
   CommitteeSessionDeleteHandler,
   DismissPublicKeyUploadReminderRequestHandler,
   ElectionRequestHandler,
+  GetApportionmentStateFinalisedRequestHandler,
 } from "@/testing/api-mocks/RequestHandlers";
 import { getRouter, type Router } from "@/testing/router";
 import { overrideOnce, server } from "@/testing/server";
@@ -1059,6 +1060,10 @@ describe("ElectionHomePage", () => {
   });
 
   describe("CSB", () => {
+    beforeEach(() => {
+      server.use(GetApportionmentStateFinalisedRequestHandler);
+    });
+
     test("Shows committee session card and election information table", async () => {
       overrideOnce("get", "/api/elections/2/status", 200, {
         statuses: [],

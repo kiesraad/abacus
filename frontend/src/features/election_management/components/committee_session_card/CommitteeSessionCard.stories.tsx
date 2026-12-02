@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-
+import { fn, mocked } from "storybook/test";
+import { useApportionmentStateRequest } from "@/hooks/apportionment/useApportionmentStateRequest";
 import { getCommitteeSessionMockData } from "@/testing/api-mocks/CommitteeSessionMockData";
 import { TestUserProvider } from "@/testing/TestUserProvider";
 import type { CommitteeSessionStatus, Role } from "@/types/generated/openapi";
@@ -87,7 +88,11 @@ export const HSBCommitteeSessionCard: StoryObj<Props> = {
   },
 };
 
-export const CSBCommitteeSessionCard: StoryObj<Props> = {
+type CSBProps = Props & {
+  apportionmentFinalised: boolean;
+};
+
+export const CSBCommitteeSessionCard: StoryObj<CSBProps> = {
   argTypes: {
     number: {
       options: [1],
@@ -101,17 +106,46 @@ export const CSBCommitteeSessionCard: StoryObj<Props> = {
       options: [true],
       control: { type: "radio" },
     },
+    apportionmentFinalised: {
+      options: [true, false],
+      control: { type: "radio" },
+    },
   },
   args: {
     userRole: "coordinator_csb",
+    apportionmentFinalised: true,
   },
-  render: ({ number, userRole, status, startDateTime, isCurrentSession }) => {
+  render: ({ number, userRole, status, startDateTime, isCurrentSession, apportionmentFinalised }) => {
     const committeeSession = getCommitteeSessionMockData({
       number: number,
       status: status,
       start_date_time: startDateTime,
       location: "Juinen",
     });
+    if (apportionmentFinalised) {
+      mocked(useApportionmentStateRequest).mockReturnValue({
+        requestState: {
+          status: "success",
+          data: {
+            type: "Finalised",
+            deceased_candidates: [],
+            lists_drawn: [],
+            candidates_drawn: [],
+          },
+        },
+        refetch: fn(),
+      });
+    } else {
+      mocked(useApportionmentStateRequest).mockReturnValue({
+        requestState: {
+          status: "success",
+          data: {
+            type: "Uninitialised",
+          },
+        },
+        refetch: fn(),
+      });
+    }
     return (
       <TestUserProvider userRole={userRole}>
         <CommitteeSessionCard

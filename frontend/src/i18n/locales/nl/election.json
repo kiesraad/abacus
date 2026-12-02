@@ -79,8 +79,8 @@
     "skip_step": "Stap overslaan en stembureaus later toevoegen"
   },
   "select_hsb": {
-    "error": "Hoofdstembureau kan niet worden geselecteerd",
-    "title": "Selecteer het hoofdstembureau"
+    "error": "Kieskring kan niet worden geselecteerd",
+    "title": "Selecteer de kieskring"
   },
   "select_gsb": {
     "error": "Gemeentelijk stembureau kan niet worden geselecteerd",

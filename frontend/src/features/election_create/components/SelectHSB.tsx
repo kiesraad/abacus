@@ -15,10 +15,6 @@ import { sortList } from "@/utils/sorting";
 import { useElectionCreateContext } from "../hooks/useElectionCreateContext";
 import cls from "./SelectGSB.module.css";
 
-function formatNumber(gsb: RegionDetails): string {
-  return gsb.key.number === undefined ? "" : String(gsb.key.number).padStart(4, "0");
-}
-
 export function SelectHSB() {
   const { state, dispatch } = useElectionCreateContext();
   const navigate = useNavigate();
@@ -74,12 +70,12 @@ export function SelectHSB() {
           {hsbList.map((hsb) => (
             <Table.ClickRow
               key={`${hsb.key.category}-${hsb.key.number}`}
-              id={`region-${formatNumber(hsb)}`}
+              id={`region-${hsb.key.number}`}
               active={state.hsbSelected?.category === hsb.key.category && state.hsbSelected.number === hsb.key.number}
               onClick={() => void selectHSB(hsb)}
             >
               <Table.NumberCell>
-                <strong>{formatNumber(hsb)}</strong>
+                <strong>{hsb.key.number}</strong>
               </Table.NumberCell>
               <Table.Cell className="break-word">{hsb.name}</Table.Cell>
             </Table.ClickRow>

@@ -29,7 +29,7 @@ import { CheckAndSavePgObj } from "e2e-tests/page-objects/election/create/CheckA
 import { CommitteeCategoryPgObj } from "e2e-tests/page-objects/election/create/CommitteeCategoryPgObj";
 import { CountingMethodTypePgObj } from "e2e-tests/page-objects/election/create/CountingMethodTypePgObj";
 import { NumberOfVotersPgObj } from "e2e-tests/page-objects/election/create/NumberOfVotersPgObj";
-import { SelectGSBPgObj } from "e2e-tests/page-objects/election/create/SelectGSBPgObj";
+import { SelectRegionPgObj } from "e2e-tests/page-objects/election/create/SelectRegionPgObj";
 import { ElectionDetailsPgObj } from "e2e-tests/page-objects/election/ElectionDetailsPgObj";
 import { ElectionHome } from "e2e-tests/page-objects/election/ElectionHomePgObj";
 import { ElectionReport } from "e2e-tests/page-objects/election/ElectionReportPgObj";
@@ -275,10 +275,10 @@ for (const variant of variants) {
       await committeeCategoryPage.next.click();
 
       if (variant.regionNumber) {
-        const selectGSBPage = new SelectGSBPgObj(page);
-        await expect(selectGSBPage.header).toBeVisible();
-        await expect(selectGSBPage.regions).toHaveCount(4);
-        await selectGSBPage.clickRegionFromList(variant.regionNumber);
+        const selectRegionPage = new SelectRegionPgObj(page);
+        await expect(selectRegionPage.getHeaderByName("Selecteer het gemeentelijk stembureau")).toBeVisible();
+        await expect(selectRegionPage.regions).toHaveCount(4);
+        await selectRegionPage.clickRegionFromList(variant.regionNumber);
       }
 
       await uploadCandidatesAndInputHash(page, variant.candidateDefinition);

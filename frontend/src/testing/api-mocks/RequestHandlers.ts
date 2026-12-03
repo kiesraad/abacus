@@ -440,6 +440,26 @@ export const GSBPSElectionImportRequestHandler = http.post<
   HttpResponse.json(electionImportMockResponse({ committeeCategory: "GSB", category: "Provincial" }), { status: 201 }),
 );
 
+export const GSBTKElectionImportRequestHandler = http.post<
+  ParamsToString<ELECTION_IMPORT_REQUEST_PARAMS>,
+  ELECTION_IMPORT_REQUEST_BODY,
+  ElectionWithPoliticalGroups
+>("/api/elections/import" satisfies ELECTION_IMPORT_REQUEST_PATH, () =>
+  HttpResponse.json(electionImportMockResponse({ committeeCategory: "GSB", category: "HouseOfRepresentatives" }), {
+    status: 201,
+  }),
+);
+
+export const HSBTKElectionImportRequestHandler = http.post<
+  ParamsToString<ELECTION_IMPORT_REQUEST_PARAMS>,
+  ELECTION_IMPORT_REQUEST_BODY,
+  ElectionWithPoliticalGroups
+>("/api/elections/import" satisfies ELECTION_IMPORT_REQUEST_PATH, () =>
+  HttpResponse.json(electionImportMockResponse({ committeeCategory: "HSB", category: "HouseOfRepresentatives" }), {
+    status: 201,
+  }),
+);
+
 export const CSBABElectionImportRequestHandler = http.post<
   ParamsToString<ELECTION_IMPORT_REQUEST_PARAMS>,
   ELECTION_IMPORT_REQUEST_BODY,
@@ -742,6 +762,8 @@ export const handlers: HttpHandler[] = [
   GSBABElectionImportRequestHandler,
   GSBGRElectionImportRequestHandler,
   GSBPSElectionImportRequestHandler,
+  GSBTKElectionImportRequestHandler,
+  HSBTKElectionImportRequestHandler,
   CSBABElectionImportRequestHandler,
   CSBGRElectionImportRequestHandler,
   ElectionImportValidateRequestHandler,

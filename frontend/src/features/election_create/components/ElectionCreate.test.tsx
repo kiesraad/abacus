@@ -14,6 +14,9 @@ import {
   electionImportValidateMockResponse,
   electionMockData,
   gsbListMockData,
+  houseOfRepresentativesElectionMockData,
+  hsbElectionMockData,
+  hsbListMockData,
   provincialElectionMockData,
   provincialElectionPS2MockData,
   waterAuthorityElectionMockData,
@@ -26,6 +29,8 @@ import {
   GSBABElectionImportRequestHandler,
   GSBGRElectionImportRequestHandler,
   GSBPSElectionImportRequestHandler,
+  GSBTKElectionImportRequestHandler,
+  HSBTKElectionImportRequestHandler,
 } from "@/testing/api-mocks/RequestHandlers";
 import { getRouter, type Router } from "@/testing/router";
 import { overrideOnce, server } from "@/testing/server";
@@ -107,7 +112,9 @@ async function inputHash() {
 }
 
 async function uploadElectionDefinition(router: Router, file: File, election: Election = electionMockData) {
-  mockValidateResponse({ election });
+  // When uploading election definition, the committee_category is always GSB
+  mockValidateResponse({ election: { ...election, committee_category: "GSB" } });
+
   await router.navigate("/elections/create");
 
   // Wait for the page to be loaded
@@ -117,7 +124,8 @@ async function uploadElectionDefinition(router: Router, file: File, election: El
 }
 
 async function inputElectionHash(election: Election = electionMockData) {
-  mockValidateResponse({ election });
+  // When inputting election definition hash, the committee_category is always GSB
+  mockValidateResponse({ election: { ...election, committee_category: "GSB" } });
 
   // Wait for the page to be loaded and expect the election name to be present
   expect(await screen.findByText(election.name)).toBeInTheDocument();
@@ -132,7 +140,6 @@ async function setCommitteeCategory(election: Election = electionMockData) {
   };
 
   const user = userEvent.setup();
-  mockValidateResponse({ election });
 
   expect(await screen.findByRole("heading", { level: 2, name: "Type stembureau" })).toBeInTheDocument();
   const radio = screen.getByRole("radio", { name: committeeCategoryLabels[election.committee_category] });
@@ -173,7 +180,7 @@ async function importDefinitions(
   await inputElectionHash(election);
   await setCommitteeCategory(election);
   if (selectedRegion) {
-    await selectGSB(election, selectedRegion);
+    await selectRegion(election, selectedRegion);
   }
   await uploadCandidateDefinition(file, election, selectedRegion?.key);
   expect(screen.getByText(electionIdentifier)).toBeVisible();
@@ -183,12 +190,14 @@ async function importDefinitions(
   await inputCandidateHash(election, selectedRegion?.key);
 }
 
-async function selectGSB(election: Election, gsb: RegionDetails) {
+async function selectRegion(election: Election, region: RegionDetails) {
   const user = userEvent.setup();
-  mockValidateResponse({ election, selectedRegion: gsb.key });
+  mockValidateResponse({ election, selectedRegion: region.key });
 
-  expect(await screen.findByRole("heading", { level: 2, name: "Selecteer het gemeentelijk stembureau" })).toBeVisible();
-  await user.click(screen.getByRole("cell", { name: gsb.name }));
+  const expectedHeading =
+    election.committee_category === "GSB" ? "Selecteer het gemeentelijk stembureau" : "Selecteer de kieskring";
+  expect(await screen.findByRole("heading", { level: 2, name: expectedHeading })).toBeVisible();
+  await user.click(screen.getByRole("cell", { name: region.name }));
 }
 
 async function uploadPollingStationList(file: File, location: string, options: ElectionImportValidateMockOptions) {
@@ -557,6 +566,24 @@ describe("Election create pages", () => {
         countingMethod: "DSO",
         importHandler: GSBPSElectionImportRequestHandler,
       },
+      {
+        name: "GSB TK CSO",
+        election: houseOfRepresentativesElectionMockData,
+        electionIdentifier: "TK2025",
+        electionDistrict: "Kieskring 2 - Juinen",
+        selectedRegion: gsbListMockData[0]!,
+        countingMethod: "CSO",
+        importHandler: GSBTKElectionImportRequestHandler,
+      },
+      {
+        name: "GSB TK DSO",
+        election: houseOfRepresentativesElectionMockData,
+        electionIdentifier: "TK2025",
+        electionDistrict: "Kieskring 2 - Juinen",
+        selectedRegion: gsbListMockData[0]!,
+        countingMethod: "DSO",
+        importHandler: GSBTKElectionImportRequestHandler,
+      },
     ];
 
     test.each(gsbFlows)("$name", async ({
@@ -596,6 +623,13 @@ describe("Election create pages", () => {
 
       // check and save
       await saveElection(election, router);
+    });
+
+    test("HSB for house of representatives election", async () => {
+      server.use(HSBTKElectionImportRequestHandler);
+      const router = renderWithRouter();
+      await importDefinitions(router, file, hsbElectionMockData, "TK2025", "Kieskring 2 - Juinen", hsbListMockData[0]);
+      await saveElection(hsbElectionMockData, router);
     });
 
     test("CSB for municipal election", async () => {

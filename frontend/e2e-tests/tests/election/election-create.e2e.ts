@@ -11,6 +11,7 @@ import { CheckElectionDefinitionPgObj } from "e2e-tests/page-objects/election/cr
 import { CommitteeCategoryPgObj } from "e2e-tests/page-objects/election/create/CommitteeCategoryPgObj";
 import { CountingMethodTypePgObj } from "e2e-tests/page-objects/election/create/CountingMethodTypePgObj";
 import { NumberOfVotersPgObj } from "e2e-tests/page-objects/election/create/NumberOfVotersPgObj";
+import { SelectRegionPgObj } from "e2e-tests/page-objects/election/create/SelectRegionPgObj";
 import { UploadCandidateDefinitionPgObj } from "e2e-tests/page-objects/election/create/UploadCandidateDefinitionPgObj";
 import { UploadElectionDefinitionPgObj } from "e2e-tests/page-objects/election/create/UploadElectionDefinitionPgObj";
 import { UploadPollingStationsFilePgObj } from "e2e-tests/page-objects/election/create/UploadPollingStationsFilePgObj";
@@ -26,10 +27,12 @@ import {
   type Eml230b,
   eml110a,
   eml110a_AB,
+  eml110a_TK,
   eml110b,
   eml110b_zero_voters,
   eml230b,
   eml230b_AB,
+  eml230b_TK,
 } from "e2e-tests/test-data/eml-files";
 import { test } from "../../fixtures";
 
@@ -343,6 +346,56 @@ test.describe("Election creation", () => {
 
       await expect(electionHomePage.header).toBeVisible();
       await expect(sessionCard).toContainText("Klaar voor invoer");
+    });
+  });
+
+  test.describe("TK HSB election creation", () => {
+    test("it creates an election", async ({ adminOne }) => {
+      const { page } = adminOne;
+      await page.goto("/elections");
+      const overviewPage = new ElectionsOverviewPgObj(page);
+      await overviewPage.create.click();
+
+      // upload election and check hash
+      await uploadElectionAndInputHash(page, eml110a_TK);
+
+      // committee category
+      const committeeCategoryPage = new CommitteeCategoryPgObj(page);
+      await expect(committeeCategoryPage.header).toBeVisible();
+      await committeeCategoryPage.hsb.check();
+      await expect(committeeCategoryPage.hsb).toBeChecked();
+      await committeeCategoryPage.next.click();
+
+      // select region
+      const selectRegionPage = new SelectRegionPgObj(page);
+      await expect(selectRegionPage.getHeaderByName("Selecteer de kieskring")).toBeVisible();
+      await expect(selectRegionPage.regions).toHaveCount(2);
+      await selectRegionPage.clickRegionFromList("2");
+
+      // upload candidates list and check
+      await uploadCandidatesAndInputHash(page, eml230b_TK);
+
+      // Now we should be at the check and save page
+      const checkAndSavePage = new CheckAndSavePgObj(page);
+      await expect(checkAndSavePage.header).toBeVisible();
+      await expect(checkAndSavePage.electionName).toContainText("Verkiezing: Tweede Kamer 2025");
+      await expect(checkAndSavePage.committeeCategory).toContainText("Type stembureau: Hoofdstembureau");
+      await expect(checkAndSavePage.electionLocation).toContainText("Gebiedsaanduiding: 's-Gravenveen");
+      await expect(checkAndSavePage.electionDistrict).toContainText("Kieskring: 2 - 's-Gravenveen");
+      await expect(checkAndSavePage.numberOfListsAndCandidates).toContainText("3 lijsten en 18 kandidaten");
+      const election = await checkAndSavePage.saveElection();
+
+      const electionHomePage = new ElectionHome(page);
+      await expect(electionHomePage.header).toHaveText("Tweede Kamer 2025");
+      await expect(electionHomePage.getAlertElectionCreated("HSB", "Tweede Kamer 2025")).toBeVisible();
+
+      await new AdminNavBar(page).electionOverviewButton.click();
+      await expect(overviewPage.adminHeader).toBeVisible();
+      const electionRow = overviewPage.findElectionRowById(election.id);
+      await expect(electionRow).toBeVisible();
+      await expect(electionRow).toContainText("Tweede Kamer 2025");
+      await expect(electionRow).toContainText("HSB 's-Gravenveen");
+      await expect(electionRow).toContainText("Klaar voor invoer");
     });
   });
 

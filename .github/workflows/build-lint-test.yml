@@ -101,7 +101,7 @@ jobs:
           workspaces: "backend -> target"
           cache-bin: "false"
       - name: Install Binstall
-        uses: cargo-bins/cargo-binstall@v1.27.0
+        uses: cargo-bins/cargo-binstall@v1.28.0
       - name: Create empty frontend build dir for memory-serve
         run: mkdir -p dist dist-storybook
         working-directory: ./frontend
@@ -147,7 +147,7 @@ jobs:
       - name: Setup Rust
         run: rustup toolchain install
       - name: Install Binstall
-        uses: cargo-bins/cargo-binstall@v1.27.0
+        uses: cargo-bins/cargo-binstall@v1.28.0
       - name: Install cargo-deny
         run: cargo binstall --locked cargo-deny
         env:

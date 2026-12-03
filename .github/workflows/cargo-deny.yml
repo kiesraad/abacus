@@ -37,7 +37,7 @@ jobs:
       - name: Setup Rust
         run: rustup toolchain install
       - name: Install Binstall
-        uses: cargo-bins/cargo-binstall@v1.27.0
+        uses: cargo-bins/cargo-binstall@v1.28.0
       - name: Install cargo-deny
         run: cargo binstall --locked cargo-deny
         env:

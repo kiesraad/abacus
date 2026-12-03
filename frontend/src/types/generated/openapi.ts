@@ -1514,6 +1514,7 @@ export interface GSBElectionDefinitionValidateResponse {
   election: NewElection;
   gsb_list: RegionDetails[];
   hash: RedactedEmlHash;
+  hsb_list?: RegionDetails[];
   number_of_voters: number;
   polling_station_definition_matches_election?: boolean;
   polling_stations?: PollingStationRequest[];
@@ -1605,7 +1606,6 @@ export interface HSBElectionCreationValidateRequest {
 export interface HSBElectionDefinitionValidateResponse {
   election: NewElection;
   hash: RedactedEmlHash;
-  hsb_list: RegionDetails[];
 }
 
 export interface HighestAverageAssignedSeat {

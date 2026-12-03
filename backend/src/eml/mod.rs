@@ -937,10 +937,11 @@ impl ElectionWithPoliticalGroups {
         builder
     }
 
-    /// Depending on the context of the totals coming from GSB or from CSB, the number of voters source is different.
+    /// Depending on the context of the totals coming from GSB or from HSB/CSB, the number of voters source is different.
     fn get_eligible_voter_count(&self, totals: &ElectionTotals) -> u32 {
         match totals.committee_specific {
-            CommitteeSpecificTotals::CSB { number_of_voters } => number_of_voters,
+            CommitteeSpecificTotals::HSB { number_of_voters }
+            | CommitteeSpecificTotals::CSB { number_of_voters } => number_of_voters,
             CommitteeSpecificTotals::GSB(_) => self.number_of_voters,
         }
     }
@@ -1317,8 +1318,8 @@ fn add_reporting_unit_investigations(
                         investigations.admitted_voters_recounted.contains(number),
                     )
             }
-            _ => {
-                // other committee specific totals have no investigations
+            CommitteeSpecificTotals::HSB { .. } | CommitteeSpecificTotals::CSB { .. } => {
+                // HSB and CSB totals have no investigations
             }
         }
     };

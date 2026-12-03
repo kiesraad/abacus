@@ -41,9 +41,9 @@ export function SelectHSB() {
 
     if (isSuccess(response)) {
       dispatch({
-        type: "SET_HSB_SELECTED",
+        type: "SET_SELECTED_REGION",
         response: response.data,
-        hsbSelected: district.key,
+        selectedRegion: district.key,
       });
       await navigate("/elections/create/list-of-candidates");
     } else if (isError(response)) {
@@ -71,7 +71,9 @@ export function SelectHSB() {
             <Table.ClickRow
               key={`${hsb.key.category}-${hsb.key.number}`}
               id={`region-${hsb.key.number}`}
-              active={state.hsbSelected?.category === hsb.key.category && state.hsbSelected.number === hsb.key.number}
+              active={
+                state.selectedRegion?.category === hsb.key.category && state.selectedRegion.number === hsb.key.number
+              }
               onClick={() => void selectHSB(hsb)}
             >
               <Table.NumberCell>

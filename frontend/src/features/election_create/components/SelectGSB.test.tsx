@@ -59,14 +59,14 @@ describe("SelectGSB component", () => {
     const user = userEvent.setup();
 
     const fetchSpy = vi.spyOn(global, "fetch");
-    const gsbSelected = { category: "Municipality", number: 123 } satisfies RegionKey;
+    const selectedRegion = { category: "Municipality", number: 123 } satisfies RegionKey;
     overrideOnce(
       "post",
       "/api/elections/import/validate",
       200,
       electionImportValidateMockResponse({
         election: provincialElectionMockData,
-        gsbSelected,
+        selectedRegion,
       }),
     );
 
@@ -80,12 +80,12 @@ describe("SelectGSB component", () => {
 
     await waitFor(() => {
       expect(dispatch).toHaveBeenCalledWith({
-        type: "SET_GSB_SELECTED",
+        type: "SET_SELECTED_REGION",
         response: electionImportValidateMockResponse({
           election: provincialElectionMockData,
-          gsbSelected,
+          selectedRegion,
         }),
-        gsbSelected,
+        selectedRegion,
       });
     });
     expect(fetchSpy).toHaveBeenCalledOnce();

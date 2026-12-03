@@ -609,7 +609,7 @@ export interface ElectionImportValidateMockOptions {
   election?: Election;
   matchingElection?: boolean;
   numberOfVoters?: number;
-  gsbSelected?: RegionKey;
+  selectedRegion?: RegionKey;
 }
 
 /// Get a mock response for election import validation
@@ -618,7 +618,7 @@ export function electionImportValidateMockResponse({
   election,
   matchingElection = true,
   numberOfVoters = 0,
-  gsbSelected,
+  selectedRegion,
 }: ElectionImportValidateMockOptions = {}): ElectionDefinitionValidateResponse {
   const baseElection = election ? getNewElectionMockData(election) : getNewElectionMockData();
 
@@ -630,7 +630,7 @@ export function electionImportValidateMockResponse({
     };
   }
 
-  const gsb = gsbListMockData.find((region) => region.key.number === gsbSelected?.number);
+  const gsb = gsbListMockData.find((region) => region.key.number === selectedRegion?.number);
   return {
     committee_category: "GSB",
     hash: redactedHash,

@@ -33,11 +33,11 @@ describe("CommitteeCategory component", () => {
   test.each<[string, CommitteeCategory, ElectionCategory, string]>([
     ["CSB for a municipal election", "CSB", "Municipal", "/elections/create/list-of-candidates"],
     ["CSB for a water authority election", "CSB", "WaterAuthority", "/elections/create/list-of-candidates"],
-    ["HSB for a house of representatives election", "HSB", "HouseOfRepresentatives", "/elections/create/select-hsb"],
+    ["HSB for a house of representatives election", "HSB", "HouseOfRepresentatives", "/elections/create/select-region"],
     ["GSB for a municipal election", "GSB", "Municipal", "/elections/create/list-of-candidates"],
-    ["GSB for a provincial election", "GSB", "Provincial", "/elections/create/select-gsb"],
-    ["GSB for a water authority election", "GSB", "WaterAuthority", "/elections/create/select-gsb"],
-    ["GSB for a house of representatives election", "GSB", "HouseOfRepresentatives", "/elections/create/select-gsb"],
+    ["GSB for a provincial election", "GSB", "Provincial", "/elections/create/select-region"],
+    ["GSB for a water authority election", "GSB", "WaterAuthority", "/elections/create/select-region"],
+    ["GSB for a house of representatives election", "GSB", "HouseOfRepresentatives", "/elections/create/select-region"],
   ])("%s", async (_, committeeCategory, electionCategory, expected) => {
     const state = { election: { ...election, category: electionCategory }, committeeCategory: committeeCategory };
     const dispatch = vi.fn();

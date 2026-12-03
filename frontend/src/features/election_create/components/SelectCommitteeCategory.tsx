@@ -45,12 +45,9 @@ export function SelectCommitteeCategory() {
     if (committeeCategory === "CSB" || state.election?.category === "Municipal") {
       // Go to upload candidate lists directly
       await navigate("/elections/create/list-of-candidates");
-    } else if (committeeCategory === "HSB") {
-      // HSB elections need a HSB to be selected first
-      await navigate("/elections/create/select-hsb");
     } else {
-      // PS/WS elections need a GSB to be selected first
-      await navigate("/elections/create/select-gsb");
+      // GSB PS/WS elections and HSB elections need a region to be selected first
+      await navigate("/elections/create/select-region");
     }
   }
 

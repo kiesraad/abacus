@@ -86,7 +86,11 @@ const ELECTIONS: &[ElectionVariant] = &[
             authority_id: "0125",
             authority_name: "Middelgein",
         },
-        hsb_district: None,
+        hsb_district: Some(District {
+            number: 2,
+            authority_id: "HSB2",
+            authority_name: "'s-Gravenveen",
+        }),
         election_data: include_str!("../../src/eml/tests/eml110a_test_PS2.eml.xml"),
         candidate_data: include_str!("../../src/eml/tests/eml230b_test_PS2.eml.xml"),
     },
@@ -119,8 +123,6 @@ async fn test_election_validate(pool: SqlitePool) {
     let admin_cookie = login(&addr, Admin).await;
 
     for committee_category in CommitteeCategory::VARIANTS {
-        let is_gsb = *committee_category == CommitteeCategory::GSB;
-        let is_hsb = *committee_category == CommitteeCategory::HSB;
         for variant in ELECTIONS {
             // Validate the election definition, without and with candidates
             for with_candidates in [false, true] {
@@ -164,11 +166,23 @@ async fn test_election_validate(pool: SqlitePool) {
                 assert_eq!(body["election"]["category"], variant.category, "{case}");
 
                 // Only GSB responses have these fields
-                assert_eq!(body.get("number_of_voters").is_some(), is_gsb, "{case}");
-                assert_eq!(body.get("gsb_list").is_some(), is_gsb, "{case}");
+                assert_eq!(
+                    body.get("number_of_voters").is_some(),
+                    *committee_category == CommitteeCategory::GSB,
+                    "{case}"
+                );
 
-                // Only HSB responses have this field
-                assert_eq!(body.get("hsb_list").is_some(), is_hsb, "{case}");
+                assert_eq!(
+                    body.get("gsb_list").is_some(),
+                    matches!(committee_category, CommitteeCategory::GSB),
+                    "{case}"
+                );
+
+                assert_eq!(
+                    body.get("hsb_list").is_some(),
+                    variant.hsb_district.is_some() && *committee_category == CommitteeCategory::GSB,
+                    "{case}"
+                );
 
                 // No polling station data was sent
                 assert!(body.get("polling_stations").is_none(), "{case}");
@@ -188,7 +202,6 @@ async fn test_election_import(pool: SqlitePool) {
     let admin_cookie = login(&addr, Admin).await;
 
     for committee_category in CommitteeCategory::VARIANTS {
-        let is_gsb = *committee_category == CommitteeCategory::GSB;
         for variant in ELECTIONS {
             let case = format!("{} {} import", committee_category, variant.name);
             let mut body = serde_json::json!({
@@ -198,7 +211,7 @@ async fn test_election_import(pool: SqlitePool) {
                 "candidate_hash": EmlHash::from(variant.candidate_data.as_bytes()).chunks,
                 "candidate_data": variant.candidate_data,
             });
-            if is_gsb {
+            if *committee_category == CommitteeCategory::GSB {
                 body["number_of_voters"] = 1234.into();
                 body["counting_method"] = "CSO".into();
                 body["selected_region"] = serde_json::json!({ "category": "Municipality", "number": variant.gsb_district.number });
@@ -238,7 +251,7 @@ async fn test_election_import(pool: SqlitePool) {
             );
             assert_eq!(election["category"], variant.category.to_string(), "{case}");
 
-            if is_gsb {
+            if *committee_category == CommitteeCategory::GSB {
                 assert_eq!(election["counting_method"], "CSO", "{case}");
                 assert_eq!(election["number_of_voters"], 1234, "{case}");
                 assert_eq!(

@@ -372,7 +372,21 @@ impl CommitteeSpecificTotals {
                 *number_of_voters += gsb_result.number_of_voters;
             }
             // any other combination means the result model does not match the election
-            _ => {
+            (
+                CommitteeSpecificTotals::GSB(GSBTotals::CSO(_)),
+                Results::DSOFirstSession(_) | Results::DSONextSession(_) | Results::GSB(_),
+            )
+            | (
+                CommitteeSpecificTotals::GSB(GSBTotals::DSO(_)),
+                Results::CSOFirstSession(_) | Results::CSONextSession(_) | Results::GSB(_),
+            )
+            | (
+                CommitteeSpecificTotals::CSB { .. },
+                Results::DSOFirstSession(_)
+                | Results::DSONextSession(_)
+                | Results::CSOFirstSession(_)
+                | Results::CSONextSession(_),
+            ) => {
                 return Err(TabulationError::ResultsModelMismatch(data_source.number()));
             }
         }
@@ -1509,6 +1523,11 @@ mod tests {
         // a GSB result in a CSO election
         let totals =
             ElectionTotals::tabulate(&cso_election, &[(source(), gsb_results_fixture_a())]);
+        assert_matches!(totals, Err(TabulationError::ResultsModelMismatch(_)));
+
+        // a GSB result in a DSO election
+        let totals =
+            ElectionTotals::tabulate(&dso_election, &[(source(), gsb_results_fixture_a())]);
         assert_matches!(totals, Err(TabulationError::ResultsModelMismatch(_)));
 
         // a CSO result in a CSB election

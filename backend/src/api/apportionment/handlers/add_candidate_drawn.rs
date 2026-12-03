@@ -93,7 +93,7 @@ mod tests {
                 total_seats: 2,
                 number_of_votes: 200,
                 seat_numbers: vec![1, 2],
-                options: CandidateNumber::from_values(vec![1, 2]),
+                options: CandidateNumber::from_values(&[1, 2]),
             });
 
         apportionment_state_repo::upsert(
@@ -115,7 +115,7 @@ mod tests {
                 total_seats: 2,
                 number_of_votes: 200,
                 seat_numbers: vec![2],
-                options: CandidateNumber::from_values(vec![1, 2]),
+                options: CandidateNumber::from_values(&[1, 2]),
             },
             drawn: CandidateNumber::from(2),
         };

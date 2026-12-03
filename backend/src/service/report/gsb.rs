@@ -2,10 +2,10 @@ use chrono::{DateTime, Local};
 use eml_nl::io::EMLWrite;
 use eml_signature::SigningKeyPair;
 use pdf_gen::generate_pdf;
-use sqlx::{SqliteConnection, SqlitePool};
+use sqlx::SqliteConnection;
 
 use crate::{
-    APIError, SqlitePoolExt,
+    APIError,
     domain::{
         committee_session::{CommitteeSession, CommitteeSessionError, CommitteeSessionId},
         committee_session_status::CommitteeSessionStatus,
@@ -101,33 +101,32 @@ async fn get_existing_gsb_files(
 }
 
 pub async fn get_files_gsb_election(
-    pool: &SqlitePool,
+    conn: &mut SqliteConnection,
     audit_service: AuditService,
     committee_session_id: CommitteeSessionId,
 ) -> Result<GsbFiles, APIError> {
-    let mut tx = pool.begin_immediate().await?;
-    let committee_session = committee_session_repo::get(&mut tx, committee_session_id).await?;
-    let session_pss = list_polling_stations_for_session(&mut tx, &committee_session).await?;
+    let committee_session = committee_session_repo::get(conn, committee_session_id).await?;
+    let session_pss = list_polling_stations_for_session(conn, &committee_session).await?;
     let corrections = session_pss.has_corrections();
 
     // Only generate files if the committee session is completed and has all the data needed
     if committee_session.status != CommitteeSessionStatus::Completed
         || committee_session.start_date_time.is_none()
-        || !are_results_complete_for_committee_session(&mut tx, committee_session.id).await?
+        || !are_results_complete_for_committee_session(conn, committee_session.id).await?
     {
         return Err(CommitteeSessionError::InvalidCommitteeSessionStatus.into());
     }
 
     // Check if files exist, if so, get files from database
-    let mut files = get_existing_gsb_files(&mut tx, committee_session.id).await?;
+    let mut files = get_existing_gsb_files(conn, committee_session.id).await?;
 
     // If one of the files doesn't exist, generate all and save them to the database
     if files.needs_generation(&committee_session, corrections) {
-        let election = election_repo::get(&mut tx, committee_session.election_id).await?;
-        let keypair = get_signing_keypair(&mut tx, &audit_service, &election).await?;
+        let election = election_repo::get(conn, committee_session.election_id).await?;
+        let keypair = get_signing_keypair(conn, &audit_service, &election).await?;
 
         files = generate_and_save_files_gsb_election(
-            &mut tx,
+            conn,
             &audit_service,
             committee_session.id,
             corrections,
@@ -135,7 +134,6 @@ pub async fn get_files_gsb_election(
         )
         .await?;
     }
-    tx.commit().await?;
 
     Ok(files)
 }
@@ -363,6 +361,7 @@ mod tests {
 
     use chrono::NaiveDateTime;
     use eml_signature::{Certificate, Signature};
+    use sqlx::SqlitePool;
     use test_log::test;
 
     use super::*;
@@ -389,10 +388,13 @@ mod tests {
         let mut conn = pool.acquire().await.unwrap();
         let audit_service = AuditService::new(None, None);
 
-        let error =
-            get_files_gsb_election(&pool, audit_service.clone(), CommitteeSessionId::from(6))
-                .await
-                .expect_err("Should have failed");
+        let error = get_files_gsb_election(
+            &mut conn,
+            audit_service.clone(),
+            CommitteeSessionId::from(6),
+        )
+        .await
+        .expect_err("Should have failed");
         assert_delegated(error, &CommitteeSessionError::InvalidCommitteeSessionStatus);
 
         // Change committee session status to completed
@@ -404,10 +406,13 @@ mod tests {
         .await
         .unwrap();
 
-        let error =
-            get_files_gsb_election(&pool, audit_service.clone(), CommitteeSessionId::from(6))
-                .await
-                .expect_err("Should have failed");
+        let error = get_files_gsb_election(
+            &mut conn,
+            audit_service.clone(),
+            CommitteeSessionId::from(6),
+        )
+        .await
+        .expect_err("Should have failed");
         assert_delegated(error, &CommitteeSessionError::InvalidCommitteeSessionStatus);
 
         // Change committee session details
@@ -420,8 +425,12 @@ mod tests {
         .await
         .unwrap();
 
-        let result =
-            get_files_gsb_election(&pool, audit_service.clone(), CommitteeSessionId::from(6)).await;
+        let result = get_files_gsb_election(
+            &mut conn,
+            audit_service.clone(),
+            CommitteeSessionId::from(6),
+        )
+        .await;
         assert_matches!(result, Ok(_));
     }
 
@@ -432,10 +441,13 @@ mod tests {
 
         // Files should be generated exactly once
         for _ in 1..=2 {
-            let files =
-                get_files_gsb_election(&pool, audit_service.clone(), CommitteeSessionId::from(5))
-                    .await
-                    .expect("should return files");
+            let files = get_files_gsb_election(
+                &mut conn,
+                audit_service.clone(),
+                CommitteeSessionId::from(5),
+            )
+            .await
+            .expect("should return files");
             let eml = files.results_eml.expect("should have generated eml");
             let signature = files
                 .results_eml_signature
@@ -492,10 +504,13 @@ mod tests {
 
         // Files should be generated exactly once
         for _ in 1..=2 {
-            let files =
-                get_files_gsb_election(&pool, audit_service.clone(), CommitteeSessionId::from(12))
-                    .await
-                    .expect("should return files");
+            let files = get_files_gsb_election(
+                &mut conn,
+                audit_service.clone(),
+                CommitteeSessionId::from(12),
+            )
+            .await
+            .expect("should return files");
             let eml = files.results_eml.expect("should have generated eml");
             let signature = files
                 .results_eml_signature
@@ -538,10 +553,13 @@ mod tests {
 
         // Files should be generated exactly once
         for _ in 1..=2 {
-            let files =
-                get_files_gsb_election(&pool, audit_service.clone(), CommitteeSessionId::from(703))
-                    .await
-                    .expect("should return files");
+            let files = get_files_gsb_election(
+                &mut conn,
+                audit_service.clone(),
+                CommitteeSessionId::from(703),
+            )
+            .await
+            .expect("should return files");
 
             let eml = files.results_eml.expect("should have generated eml");
             let signature = files
@@ -613,10 +631,13 @@ mod tests {
 
         // File should be generated exactly once
         for _ in 1..=2 {
-            let files =
-                get_files_gsb_election(&pool, audit_service.clone(), CommitteeSessionId::from(703))
-                    .await
-                    .expect("should return files");
+            let files = get_files_gsb_election(
+                &mut conn,
+                audit_service.clone(),
+                CommitteeSessionId::from(703),
+            )
+            .await
+            .expect("should return files");
 
             // No EML and no model PDF should be generated at all
             assert_eq!(files.results_eml, None);

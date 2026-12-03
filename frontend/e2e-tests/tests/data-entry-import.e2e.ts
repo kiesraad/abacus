@@ -5,7 +5,7 @@ import { DataEntryImportCheckAndSavePgObj } from "e2e-tests/page-objects/data_en
 import { DataEntryImportHashCheckPgObj } from "e2e-tests/page-objects/data_entry_import/DataEntryImportHashCheckPgObj";
 import { DataEntryImportPgObj } from "e2e-tests/page-objects/data_entry_import/DataEntryImportPgObj";
 import { ElectionStatus } from "e2e-tests/page-objects/election/ElectionStatusPgObj";
-import { eml510b } from "e2e-tests/test-data/eml-files";
+import { eml510b, eml510b_AB } from "e2e-tests/test-data/eml-files";
 import { zipSync } from "fflate";
 
 const [emlData, signatureData] = await Promise.all([readFile(eml510b.emlPath), readFile(eml510b.signaturePath)]);
@@ -71,12 +71,16 @@ async function openImportPage(page: Page, electionId: number): Promise<DataEntry
 test.describe(`data entry import GSB 510b into CSB election`, () => {
   test("imports a GSB count file, shows it as imported and refuses a second import", async ({
     coordinatorOneCSB,
-    electionCSBLargeCouncilWithSubCommitteeCertificate,
+    electionCSBWSWithSubCommitteesCertificate,
   }) => {
-    const { election, subCommittee } = electionCSBLargeCouncilWithSubCommitteeCertificate;
+    const { election, subCommittee } = electionCSBWSWithSubCommitteesCertificate;
     const { page } = coordinatorOneCSB;
     const dataEntryImportPage = await openImportPage(page, election.id);
     const electionStatusPage = new ElectionStatus(page);
+    const [emlData, signatureData] = await Promise.all([
+      readFile(eml510b_AB.emlPath),
+      readFile(eml510b_AB.signaturePath),
+    ]);
 
     // Create valid zip and upload.
     const zipValid = Buffer.from(
@@ -86,15 +90,15 @@ test.describe(`data entry import GSB 510b into CSB election`, () => {
       }),
     );
     await dataEntryImportPage.uploadFile({
-      name: eml510b.zipFileName,
+      name: eml510b_AB.zipFileName,
       mimeType: "application/zip",
       buffer: zipValid,
     });
 
     // Hash check page.
-    await expect(dataEntryImportPage.main).toContainText(eml510b.zipFileName);
-    await expect(dataEntryImportPage.main).toContainText("Gemeenteraad Test 2022");
-    await expect(dataEntryImportPage.main).toContainText("GSB 0000 - Test");
+    await expect(dataEntryImportPage.main).toContainText(eml510b_AB.zipFileName);
+    await expect(dataEntryImportPage.main).toContainText("Waterschap Rivier en Polder 2023");
+    await expect(dataEntryImportPage.main).toContainText("GSB 0126 - 's-Gravenveen");
     await expect(dataEntryImportPage.main).toContainText("Digitale handtekening klopt");
 
     // Incorrect hash.
@@ -105,7 +109,7 @@ test.describe(`data entry import GSB 510b into CSB election`, () => {
 
     // Correct hash.
     await hashCheckPage.hashInput1.click(); // Input needs focus again.
-    await hashCheckPage.inputHashFrom(eml510b.fullHash);
+    await hashCheckPage.inputHashFrom(eml510b_AB.fullHash);
 
     // Check and save.
     const dataEntryImportCheckAndSavePage = new DataEntryImportCheckAndSavePgObj(page);
@@ -119,8 +123,8 @@ test.describe(`data entry import GSB 510b into CSB election`, () => {
     await expect(dataEntryImportCheckAndSavePage.saveButton).toBeVisible();
     await dataEntryImportCheckAndSavePage.saveButton.click();
 
-    // Back at the status page, import button should now be hidden
-    await expect(electionStatusPage.buttonImportCount).toBeHidden();
+    // Back at the status page, import button should still be visible
+    await expect(electionStatusPage.buttonImportCount).toBeVisible();
 
     // Confirmation alert.
     await expect(electionStatusPage.alertDataEntryImportSuccess).toBeVisible();
@@ -130,12 +134,12 @@ test.describe(`data entry import GSB 510b into CSB election`, () => {
     await expect(row).toContainText("Geïmporteerd");
 
     // Start import flow again.
-    await page.goBack();
+    await electionStatusPage.buttonImportCount.click();
     await expect(dataEntryImportPage.header).toBeVisible();
 
     // Upload same zip again (error `DataEntryAlreadyImported`).
     await dataEntryImportPage.uploadFile({
-      name: eml510b.zipFileName,
+      name: eml510b_AB.zipFileName,
       mimeType: "application/zip",
       buffer: zipValid,
     });

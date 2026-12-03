@@ -925,12 +925,22 @@ async fn generate_hsb_csb_data_entry(
                     );
                 }
             };
-
+        let first_entry_user_id: UserId = if election.committee_category == CommitteeCategory::HSB {
+            UserId::from(13)
+        } else {
+            UserId::from(9)
+        };
+        let second_entry_user_id: UserId = if election.committee_category == CommitteeCategory::HSB
+        {
+            UserId::from(14)
+        } else {
+            UserId::from(10)
+        };
         if rng.random_ratio(second_entry_chance, 100) {
             // generate a definitive data entry
             let state = DataEntryStatus::Definitive(Definitive {
-                first_entry_origin: DataEntryOrigin::Typist(UserId::from(9)), // first typist from users in fixtures
-                second_entry_user_id: UserId::from(10), // second typist from users in fixtures
+                first_entry_origin: DataEntryOrigin::Typist(first_entry_user_id), // first typist from users in fixtures
+                second_entry_user_id, // second typist from users in fixtures
                 finished_at: ts,
                 finalised_with_warnings,
                 results: results.clone(),
@@ -943,7 +953,7 @@ async fn generate_hsb_csb_data_entry(
         } else {
             // generate only a first data entry
             let state = DataEntryStatus::FirstEntryFinalised(FirstEntryFinalised {
-                first_entry_origin: DataEntryOrigin::Typist(UserId::from(9)), // first typist from users in fixtures
+                first_entry_origin: DataEntryOrigin::Typist(first_entry_user_id), // first typist from users in fixtures
                 finalised_first_entry: results.clone(),
                 first_entry_finished_at: ts,
                 finalised_with_warnings,

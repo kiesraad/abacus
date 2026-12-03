@@ -45,9 +45,9 @@ export function SelectGSB() {
 
     if (isSuccess(response)) {
       dispatch({
-        type: "SET_GSB_SELECTED",
+        type: "SET_SELECTED_REGION",
         response: response.data,
-        gsbSelected: gsb.key,
+        selectedRegion: gsb.key,
       });
       await navigate("/elections/create/list-of-candidates");
     } else if (isError(response)) {
@@ -75,7 +75,9 @@ export function SelectGSB() {
             <Table.ClickRow
               key={`${gsb.key.category}-${gsb.key.number}`}
               id={`region-${formatNumber(gsb)}`}
-              active={state.gsbSelected?.category === gsb.key.category && state.gsbSelected.number === gsb.key.number}
+              active={
+                state.selectedRegion?.category === gsb.key.category && state.selectedRegion.number === gsb.key.number
+              }
               onClick={() => void selectGSB(gsb)}
             >
               <Table.NumberCell>

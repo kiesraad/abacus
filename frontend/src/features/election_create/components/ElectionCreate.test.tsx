@@ -143,8 +143,12 @@ async function setCommitteeCategory(election: Election = electionMockData) {
   await user.click(screen.getByRole("button", { name: "Volgende" }));
 }
 
-async function uploadCandidateDefinition(file: File, election: Election = electionMockData, gsbSelected?: RegionKey) {
-  mockValidateResponse({ election, gsbSelected: gsbSelected });
+async function uploadCandidateDefinition(
+  file: File,
+  election: Election = electionMockData,
+  selectedRegion?: RegionKey,
+) {
+  mockValidateResponse({ election, selectedRegion: selectedRegion });
 
   // Wait for the candidate page to be loaded
   expect(await screen.findByRole("heading", { level: 2, name: "Importeer kandidatenlijsten" })).toBeVisible();
@@ -152,8 +156,8 @@ async function uploadCandidateDefinition(file: File, election: Election = electi
   expect(await screen.findByRole("heading", { level: 2, name: "Controleer kandidatenlijsten" })).toBeVisible();
 }
 
-async function inputCandidateHash(election: Election = electionMockData, gsbSelected?: RegionKey) {
-  mockValidateResponse({ election, gsbSelected: gsbSelected });
+async function inputCandidateHash(election: Election = electionMockData, selectedRegion?: RegionKey) {
+  mockValidateResponse({ election, selectedRegion: selectedRegion });
   await inputHash();
 }
 
@@ -163,25 +167,25 @@ async function importDefinitions(
   election: Election = electionMockData,
   electionIdentifier: string = "GR2026 Heemdamseburg",
   electionDistrict?: string,
-  gsbSelected?: RegionDetails,
+  selectedRegion?: RegionDetails,
 ) {
   await uploadElectionDefinition(router, file, election);
   await inputElectionHash(election);
   await setCommitteeCategory(election);
-  if (gsbSelected) {
-    await selectGSB(election, gsbSelected);
+  if (selectedRegion) {
+    await selectGSB(election, selectedRegion);
   }
-  await uploadCandidateDefinition(file, election, gsbSelected?.key);
+  await uploadCandidateDefinition(file, election, selectedRegion?.key);
   expect(screen.getByText(electionIdentifier)).toBeVisible();
   if (electionDistrict) {
     expect(screen.getByText(electionDistrict)).toBeVisible();
   }
-  await inputCandidateHash(election, gsbSelected?.key);
+  await inputCandidateHash(election, selectedRegion?.key);
 }
 
 async function selectGSB(election: Election, gsb: RegionDetails) {
   const user = userEvent.setup();
-  mockValidateResponse({ election, gsbSelected: gsb.key });
+  mockValidateResponse({ election, selectedRegion: gsb.key });
 
   expect(await screen.findByRole("heading", { level: 2, name: "Selecteer het gemeentelijk stembureau" })).toBeVisible();
   await user.click(screen.getByRole("cell", { name: gsb.name }));
@@ -501,7 +505,7 @@ describe("Election create pages", () => {
       countingMethod: VoteCountingMethod;
       electionIdentifier: string;
       electionDistrict?: string;
-      gsbSelected?: RegionDetails;
+      selectedRegion?: RegionDetails;
       importHandler: HttpHandler;
     };
 
@@ -510,7 +514,7 @@ describe("Election create pages", () => {
         name: "GSB AB CSO",
         election: waterAuthorityElectionMockData,
         electionIdentifier: "AB2027 Rivier en Polder",
-        gsbSelected: gsbListMockData[0]!,
+        selectedRegion: gsbListMockData[0]!,
         countingMethod: "CSO",
         importHandler: GSBABElectionImportRequestHandler,
       },
@@ -518,7 +522,7 @@ describe("Election create pages", () => {
         name: "GSB AB DSO",
         election: waterAuthorityElectionMockData,
         electionIdentifier: "AB2027 Rivier en Polder",
-        gsbSelected: gsbListMockData[0]!,
+        selectedRegion: gsbListMockData[0]!,
         countingMethod: "DSO",
         importHandler: GSBABElectionImportRequestHandler,
       },
@@ -540,7 +544,7 @@ describe("Election create pages", () => {
         name: "GSB PS1 CSO",
         election: provincialElectionMockData,
         electionIdentifier: "PS2027 Oost-Holland",
-        gsbSelected: gsbListMockData[0]!,
+        selectedRegion: gsbListMockData[0]!,
         countingMethod: "CSO",
         importHandler: GSBPSElectionImportRequestHandler,
       },
@@ -549,7 +553,7 @@ describe("Election create pages", () => {
         election: provincialElectionPS2MockData,
         electionIdentifier: "PS2027 Oost-Holland",
         electionDistrict: "Kieskring II - Juinen",
-        gsbSelected: gsbListMockData[0]!,
+        selectedRegion: gsbListMockData[0]!,
         countingMethod: "DSO",
         importHandler: GSBPSElectionImportRequestHandler,
       },
@@ -560,15 +564,15 @@ describe("Election create pages", () => {
       countingMethod,
       electionIdentifier,
       electionDistrict,
-      gsbSelected,
+      selectedRegion,
       importHandler,
     }) => {
       server.use(importHandler);
       const router = renderWithRouter();
       const user = userEvent.setup();
-      await importDefinitions(router, file, election, electionIdentifier, electionDistrict, gsbSelected);
+      await importDefinitions(router, file, election, electionIdentifier, electionDistrict, selectedRegion);
 
-      const location = gsbSelected?.name ?? election.location;
+      const location = selectedRegion?.name ?? election.location;
 
       // polling stations
       await uploadPollingStationList(file, location, {

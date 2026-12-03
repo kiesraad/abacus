@@ -424,6 +424,9 @@ pub struct GSBElectionDefinitionValidateResponse {
     pub polling_station_definition_matches_election: Option<bool>,
     number_of_voters: u32,
     gsb_list: Vec<RegionDetails>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    hsb_list: Option<Vec<RegionDetails>>,
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone, ToSchema)]
@@ -431,7 +434,6 @@ pub struct GSBElectionDefinitionValidateResponse {
 pub struct HSBElectionDefinitionValidateResponse {
     hash: RedactedEmlHash,
     election: NewElection,
-    hsb_list: Vec<RegionDetails>,
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone, ToSchema)]
@@ -513,6 +515,19 @@ fn validate_gsb_election(
         number_of_voters = nov;
     }
 
+    let gsb_list: Vec<RegionDetails> = election_tree_details
+        .get_committees(CommitteeCategory::GSB)
+        .iter()
+        .map(|c| c.responsible_region.clone())
+        // Filter out NBSB until supported
+        .filter(|r| r.key.number != Some(NBSB_REGION_NUMBER))
+        .collect();
+    let hsb_list: Vec<RegionDetails> = election_tree_details
+        .get_committees(CommitteeCategory::HSB)
+        .iter()
+        .map(|c| c.responsible_region.clone())
+        .collect();
+
     Ok(Json(ElectionDefinitionValidateResponse::GSB(
         GSBElectionDefinitionValidateResponse {
             hash,
@@ -520,13 +535,9 @@ fn validate_gsb_election(
             polling_stations,
             number_of_voters,
             polling_station_definition_matches_election,
-            gsb_list: election_tree_details
-                .get_committees(CommitteeCategory::GSB)
-                .iter()
-                .map(|c| c.responsible_region.clone())
-                // Filter out NBSB until supported
-                .filter(|r| r.key.number != Some(NBSB_REGION_NUMBER))
-                .collect(),
+            gsb_list,
+            // Convert empty list to None
+            hsb_list: (!hsb_list.is_empty()).then_some(hsb_list),
         },
     )))
 }
@@ -540,7 +551,7 @@ fn validate_hsb_election(
     }
 
     let mut hash = RedactedEmlHash::from(edu.election_data.as_bytes());
-    let (election, election_tree_details) = parse_election_candidates_eml(
+    let (election, _) = parse_election_candidates_eml(
         &edu.election_data,
         Some((CommitteeCategory::HSB, edu.selected_region)),
         false,
@@ -561,15 +572,7 @@ fn validate_hsb_election(
     }
 
     Ok(Json(ElectionDefinitionValidateResponse::HSB(
-        HSBElectionDefinitionValidateResponse {
-            hash,
-            election,
-            hsb_list: election_tree_details
-                .get_committees(CommitteeCategory::HSB)
-                .iter()
-                .map(|c| c.responsible_region.clone())
-                .collect(),
-        },
+        HSBElectionDefinitionValidateResponse { hash, election },
     )))
 }
 
@@ -775,6 +778,16 @@ async fn import_hsb_election(
         Some(&edu.candidate_data),
     )?;
 
+    match new_election.category {
+        ElectionCategory::HouseOfRepresentatives => {}
+        // PS support will be implemented later
+        ElectionCategory::Provincial
+        | ElectionCategory::WaterAuthority
+        | ElectionCategory::Municipal => {
+            return Err(EMLImportError::CommitteeCategoryForElectionCategoryNotSupported.into());
+        }
+    }
+
     let mut tx = pool.begin_immediate().await?;
     let election = create_election_with_committee_session(
         &mut tx,
@@ -804,6 +817,7 @@ async fn import_csb_election(
         false,
         Some(&edu.candidate_data),
     )?;
+
     match new_election.category {
         ElectionCategory::Municipal | ElectionCategory::WaterAuthority => {}
         // PS & TK CSB support will be implemented later
@@ -861,6 +875,7 @@ fn parse_election_candidates_eml(
 
     let (mut election, election_tree) =
         NewElection::from_eml_str(election_eml_data, selected_committee, fallback_to_csb)?;
+
     // Committees concerning all districts are not supported yet.
     // When `fallback_to_csb` is true, we allow it so that the list
     // of GSBs can be shown.

@@ -9393,6 +9393,12 @@
           "hash": {
             "$ref": "#/components/schemas/RedactedEmlHash"
           },
+          "hsb_list": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RegionDetails"
+            }
+          },
           "number_of_voters": {
             "type": "integer",
             "format": "int32",
@@ -9661,8 +9667,7 @@
         "type": "object",
         "required": [
           "hash",
-          "election",
-          "hsb_list"
+          "election"
         ],
         "properties": {
           "election": {
@@ -9670,12 +9675,6 @@
           },
           "hash": {
             "$ref": "#/components/schemas/RedactedEmlHash"
-          },
-          "hsb_list": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RegionDetails"
-            }
           }
         },
         "additionalProperties": false

@@ -1999,6 +1999,8 @@ export interface RegionDetails {
   name: string;
   /** Whether this region uses roman numerals for its contest id. */
   roman_numerals: boolean;
+  /** The region this region operates under, e.g. it's superior HSB */
+  superior_region_key?: RegionKey | null;
 }
 
 /**

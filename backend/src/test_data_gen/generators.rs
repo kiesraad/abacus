@@ -601,6 +601,7 @@ fn generate_election(
                     },
                     roman_numerals: false,
                     frisian_export_allowed: rng.random_bool(0.5),
+                    superior_region_key: None,
                 })
             }
             ElectionCategory::Municipal

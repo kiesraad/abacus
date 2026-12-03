@@ -11,25 +11,25 @@ workflows:
         - 'actions/setup-node@v7.1.0'
         - 'actions/upload-artifact@v7.0.2'
         - 'actions/upload-pages-artifact@v5.0.0'
-        - 'cargo-bins/cargo-binstall@v1.27.0'
+        - 'cargo-bins/cargo-binstall@v1.28.0'
         - 'pnpm/setup@v3.2.0'
         - 'swatinem/rust-cache@v2.9.3'
     '.github/workflows/cargo-deny.yml':
         - 'actions/checkout@v7.0.1'
-        - 'cargo-bins/cargo-binstall@v1.27.0'
+        - 'cargo-bins/cargo-binstall@v1.28.0'
     '.github/workflows/cla.yml':
         - 'kiesraad/cla-bot@40435ce736a10b83ace6f708a8e3d364052fd8e7'
         - 'marocchino/sticky-pull-request-comment@v3.0.5'
     '.github/workflows/codecov.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.1.0'
-        - 'cargo-bins/cargo-binstall@v1.27.0'
+        - 'cargo-bins/cargo-binstall@v1.28.0'
         - 'codecov/codecov-action@v7.1.1'
         - 'pnpm/setup@v3.2.0'
         - 'swatinem/rust-cache@v2.9.3'
     '.github/workflows/codeql-analysis.yml':
         - 'actions/checkout@v7.0.1'
-        - 'github/codeql-action@v4.39.4'
+        - 'github/codeql-action@v4.39.5'
     '.github/workflows/fuzz.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
@@ -135,9 +135,9 @@ dependencies:
         repo_id: 496012378
         uses:
             - 'actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f'
-    'cargo-bins/cargo-binstall@v1.27.0':
-        ref: 'v1.27.0'
-        commit: 'sha1-5885714d0a40a14b2535c6ffc051fd8e49aa9665'
+    'cargo-bins/cargo-binstall@v1.28.0':
+        ref: 'v1.28.0'
+        commit: 'sha1-4b6fa09d0d1ef9740a0c332e31b9ae336f97efa0'
         owner_id: 110581826
         repo_id: 321270638
     'codecov/codecov-action@v7.1.1':
@@ -147,9 +147,9 @@ dependencies:
         repo_id: 200299178
         uses:
             - 'actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd'
-    'github/codeql-action@v4.39.4':
-        ref: 'v4.39.4'
-        commit: 'sha1-1bd86f2fdb4b86187fa4059f16f31a3202acc9ea'
+    'github/codeql-action@v4.39.5':
+        ref: 'v4.39.5'
+        commit: 'sha1-915412ff23e8b7659517e607487dbeae018f2934'
         owner_id: 9919
         repo_id: 259445878
     'kiesraad/cla-bot@40435ce736a10b83ace6f708a8e3d364052fd8e7':

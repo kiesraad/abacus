@@ -45,7 +45,7 @@ jobs:
           workspaces: "backend -> target"
           cache-bin: "false"
       - name: Install Binstall
-        uses: cargo-bins/cargo-binstall@v1.27.0
+        uses: cargo-bins/cargo-binstall@v1.28.0
       - name: Install cargo-llvm-cov
         run: cargo binstall --locked cargo-llvm-cov
         env:

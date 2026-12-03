@@ -53,7 +53,7 @@ pub fn router() -> OpenApiRouter<AppState> {
     const ALL_ROLES: &[Role] = Role::VARIANTS;
     const ADMIN: &[Role] = &[Administrator];
     const ADMIN_GSB_COORDINATOR: &[Role] = &[Administrator, CoordinatorGSB];
-    const CSB_COORDINATOR: &[Role] = &[CoordinatorCSB];
+    const HSB_CSB_COORDINATOR: &[Role] = &[CoordinatorHSB, CoordinatorCSB];
 
     OpenApiRouter::default()
         .routes(routes!(election_import_validate).authorize(ADMIN))
@@ -63,11 +63,11 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(election_number_of_voters_change).authorize(ADMIN_GSB_COORDINATOR))
         .routes(
             routes!(handlers::data_entry_import::election_data_entry_import_validate)
-                .authorize(CSB_COORDINATOR),
+                .authorize(HSB_CSB_COORDINATOR),
         )
         .routes(
             routes!(handlers::data_entry_import::election_data_entry_import)
-                .authorize(CSB_COORDINATOR),
+                .authorize(HSB_CSB_COORDINATOR),
         )
 }
 

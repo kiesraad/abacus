@@ -15,7 +15,12 @@ use crate::{
 pub fn router() -> OpenApiRouter<AppState> {
     use Role::*;
 
-    const ALLOWED_ROLES: &[Role] = &[Administrator, CoordinatorCSB, CoordinatorGSB];
+    const ALLOWED_ROLES: &[Role] = &[
+        Administrator,
+        CoordinatorCSB,
+        CoordinatorHSB,
+        CoordinatorGSB,
+    ];
 
     OpenApiRouter::default()
         .routes(routes!(audit_log_list).authorize(ALLOWED_ROLES))
@@ -140,7 +145,6 @@ async fn audit_log_list_users(
 
 #[cfg(test)]
 mod tests {
-
     use axum::{extract::State, response::IntoResponse};
     use axum_extra::extract::Query;
     use http_body_util::BodyExt;

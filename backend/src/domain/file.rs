@@ -125,6 +125,12 @@ impl FileType {
     }
 }
 
+pub struct GeneratedFile {
+    pub file_type: FileType,
+    pub filename: String,
+    pub content: Vec<u8>,
+}
+
 /// File
 #[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Eq, ToSchema, Type, FromRow)]
 #[serde(deny_unknown_fields)]

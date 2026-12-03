@@ -930,13 +930,13 @@ async fn generate_hsb_csb_data_entry(
         } else {
             UserId::from(9)
         };
-        let second_entry_user_id: UserId = if election.committee_category == CommitteeCategory::HSB
-        {
-            UserId::from(14)
-        } else {
-            UserId::from(10)
-        };
         if rng.random_ratio(second_entry_chance, 100) {
+            let second_entry_user_id: UserId =
+                if election.committee_category == CommitteeCategory::HSB {
+                    UserId::from(14)
+                } else {
+                    UserId::from(10)
+                };
             // generate a definitive data entry
             let state = DataEntryStatus::Definitive(Definitive {
                 first_entry_origin: DataEntryOrigin::Typist(first_entry_user_id), // first typist from users in fixtures

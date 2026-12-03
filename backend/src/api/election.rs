@@ -172,8 +172,9 @@ pub async fn election_list(
     let mut conn = pool.acquire().await?;
     let committee_category_filter = match user.role() {
         Role::CoordinatorCSB | Role::TypistCSB => Some(CommitteeCategory::CSB),
+        Role::CoordinatorHSB | Role::TypistHSB => Some(CommitteeCategory::HSB),
         Role::CoordinatorGSB | Role::TypistGSB => Some(CommitteeCategory::GSB),
-        _ => None,
+        Role::Administrator => None,
     };
 
     let elections = election_repo::list(&mut conn, committee_category_filter).await?;

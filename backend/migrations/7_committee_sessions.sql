@@ -7,6 +7,6 @@ CREATE TABLE committee_sessions
     start_date_time  TEXT                              ,
     status           TEXT                              NOT NULL DEFAULT 'created',
 
-    FOREIGN KEY (election_id) REFERENCES elections (id)
+    FOREIGN KEY (election_id) REFERENCES elections (id),
     UNIQUE(election_id, number)
 ) STRICT;

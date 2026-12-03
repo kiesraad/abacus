@@ -1,5 +1,4 @@
 import eslint from "@eslint/js";
-import tsParser from "@typescript-eslint/parser";
 import { defineConfig } from "eslint/config";
 import { createTypeScriptImportResolver } from "eslint-import-resolver-typescript";
 import { createNodeResolver, importX } from "eslint-plugin-import-x";
@@ -94,7 +93,7 @@ export default defineConfig(
       "import-x/resolver-next": [createTypeScriptImportResolver(), createNodeResolver()],
     },
     languageOptions: {
-      parser: tsParser,
+      parser: tseslint.parser,
       ecmaVersion: 2022,
       parserOptions: {
         projectService: true,

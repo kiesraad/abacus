@@ -89,7 +89,7 @@ mod tests {
                                 denominator: 2,
                             },
                             residual_seat_numbers: vec![1],
-                            options: PGNumber::from_values(vec![1, 2, 3]),
+                            options: PGNumber::from_values(&[1, 2, 3]),
                             list_averages: vec![],
                         },
                     ),
@@ -99,7 +99,7 @@ mod tests {
                     variant: ListDrawingLotsVariant::AbsoluteMajorityHighestAverage(
                         AbsoluteMajorityDrawingLots {
                             assign_to: PGNumber::from(1),
-                            options: PGNumber::from_values(vec![2, 3, 4]),
+                            options: PGNumber::from_values(&[2, 3, 4]),
                         },
                     ),
                     drawn: PGNumber::from(2),
@@ -115,7 +115,7 @@ mod tests {
                         total_seats: 3,
                         number_of_votes: 1000,
                         seat_numbers: vec![1, 2, 3],
-                        options: CandidateNumber::from_values(vec![2, 3, 4]),
+                        options: CandidateNumber::from_values(&[2, 3, 4]),
                     },
                     drawn: CandidateNumber::from(1),
                 }],

@@ -89,7 +89,7 @@ mod tests {
         let drawing_lots_required = DrawingLotsRequired::ListDrawingLotsRequired(
             ListDrawingLotsVariant::AbsoluteMajorityHighestAverage(AbsoluteMajorityDrawingLots {
                 assign_to: PGNumber::from(1),
-                options: PGNumber::from_values(vec![8, 9]),
+                options: PGNumber::from_values(&[8, 9]),
             }),
         );
 
@@ -110,7 +110,7 @@ mod tests {
             variant: ListDrawingLotsVariant::AbsoluteMajorityHighestAverage(
                 AbsoluteMajorityDrawingLots {
                     assign_to: PGNumber::from(1),
-                    options: PGNumber::from_values(vec![8, 9]),
+                    options: PGNumber::from_values(&[8, 9]),
                 },
             ),
             drawn: PGNumber::from(8),

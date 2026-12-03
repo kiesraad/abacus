@@ -220,7 +220,7 @@ mod tests {
         let drawing_lots = (!options.is_empty()).then(|| {
             ListDrawingLotsVariant::HighestAverageResidualSeat(
                 HighestAverageResidualSeatDrawingLots {
-                    options: PGNumber::from_values(options.iter().copied()),
+                    options: PGNumber::from_values(options),
                     ..Default::default()
                 },
             )
@@ -237,7 +237,7 @@ mod tests {
         let drawing_lots = (!options.is_empty()).then(|| {
             ListDrawingLotsVariant::LargestRemainderResidualSeat(
                 LargestRemainderResidualSeatDrawingLots {
-                    options: PGNumber::from_values(options.iter().copied()),
+                    options: PGNumber::from_values(options),
                     ..Default::default()
                 },
             )
@@ -261,7 +261,7 @@ mod tests {
     ) -> SeatChangeStep {
         let drawing_lots = (!options.is_empty()).then(|| {
             lot_variant(AbsoluteMajorityDrawingLots {
-                options: PGNumber::from_values(options.iter().copied()),
+                options: PGNumber::from_values(options),
                 ..Default::default()
             })
         });

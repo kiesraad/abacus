@@ -796,7 +796,7 @@ async fn import_hsb_election(
         &mut tx,
         audit_service,
         new_election,
-        election_tree_details.get_committees(CommitteeCategory::GSB),
+        &election_tree_details.get_subcommittees(&district),
         election_data_hash,
         candidate_data_hash,
     )
@@ -820,6 +820,7 @@ async fn import_csb_election(
         false,
         Some(&edu.candidate_data),
     )?;
+
     match new_election.category {
         ElectionCategory::Municipal | ElectionCategory::WaterAuthority => {}
         // PS & TK CSB support will be implemented later
@@ -877,6 +878,7 @@ fn parse_election_candidates_eml(
 
     let (mut election, election_tree) =
         NewElection::from_eml_str(election_eml_data, selected_committee, fallback_to_csb)?;
+
     // Committees concerning all districts are not supported yet.
     // When `fallback_to_csb` is true, we allow it so that the list
     // of GSBs can be shown.

@@ -10959,6 +10959,17 @@
           "roman_numerals": {
             "type": "boolean",
             "description": "Whether this region uses roman numerals for its contest id."
+          },
+          "superior_region_key": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RegionKey",
+                "description": "The region this region operates under, e.g. it's superior HSB"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },

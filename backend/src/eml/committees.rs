@@ -63,12 +63,17 @@ impl TryFrom<&Region> for RegionDetails {
 
     fn try_from(region: &Region) -> Result<Self, Self::Error> {
         let key = RegionKey::try_from(region.key)?;
+        let superior_region_key = region
+            .superior_region_key
+            .map(RegionKey::try_from)
+            .transpose()?;
 
         Ok(RegionDetails {
             name: region.name.to_string(),
             key,
             roman_numerals: region.roman_numerals,
             frisian_export_allowed: region.frysian_export_allowed,
+            superior_region_key,
         })
     }
 }
@@ -317,6 +322,20 @@ impl ElectionTreeDetails {
                 None
             }
         }
+    }
+
+    /// Get all subcommittees belonging to the provided CommitteeDistrict
+    pub fn get_subcommittees(
+        &self,
+        committee_district: &CommitteeDistrict,
+    ) -> Vec<CommitteeDetails> {
+        let Some(region_key) = committee_district.region_details().map(|rd| Some(rd.key)) else {
+            return vec![];
+        };
+        self.all_committees()
+            .filter(|c| c.responsible_region.superior_region_key == region_key)
+            .cloned()
+            .collect()
     }
 }
 

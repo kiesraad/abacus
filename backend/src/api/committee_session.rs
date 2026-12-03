@@ -94,7 +94,7 @@ impl AsAuditEvent for CommitteeSessionDeletedAuditData {
 pub fn router() -> OpenApiRouter<AppState> {
     use Role::*;
 
-    const COORDINATOR: &[Role] = &[CoordinatorCSB, CoordinatorGSB];
+    const COORDINATOR: &[Role] = &[CoordinatorCSB, CoordinatorHSB, CoordinatorGSB];
     const COORDINATOR_GSB: &[Role] = &[CoordinatorGSB];
 
     OpenApiRouter::default()

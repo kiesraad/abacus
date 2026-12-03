@@ -6,6 +6,6 @@ export const electionStatusRoutes: RouteObject[] = [
   {
     index: true,
     Component: ElectionStatusPage,
-    handle: { roles: ["administrator", "coordinator_csb", "coordinator_gsb"] },
+    handle: { roles: ["administrator", "coordinator_csb", "coordinator_hsb", "coordinator_gsb"] },
   },
 ];

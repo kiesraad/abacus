@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 
 import { getCSBCommitteeSessionMockData } from "@/testing/api-mocks/CommitteeSessionMockData";
-import { csbElectionMockData, electionMockData } from "@/testing/api-mocks/ElectionMockData";
+import { csbElectionMockData, electionMockData, hsbElectionMockData } from "@/testing/api-mocks/ElectionMockData";
 import { TestUserProvider } from "@/testing/TestUserProvider";
 import { render, screen } from "@/testing/test-utils";
 import type { Election, Role } from "@/types/generated/openapi";
@@ -25,6 +25,11 @@ function renderButton(userRole: Role, election: Election, completed: boolean) {
 describe("DataEntryImportButton", () => {
   test("shows the button for a CSB coordinator", () => {
     renderButton("coordinator_csb", csbElectionMockData, false);
+    expect(screen.getByRole("button", { name: buttonName })).toBeVisible();
+  });
+
+  test("shows the button for an HSB coordinator", () => {
+    renderButton("coordinator_hsb", hsbElectionMockData, false);
     expect(screen.getByRole("button", { name: buttonName })).toBeVisible();
   });
 

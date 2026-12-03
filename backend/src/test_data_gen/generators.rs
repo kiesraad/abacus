@@ -587,7 +587,7 @@ fn generate_election(
         counting_method,
         authority_id: match args.committee_category {
             CommitteeCategory::CSB => "CSB".to_string(),
-            CommitteeCategory::HSB => format!("HSB{}", super::data::domain_id(rng)),
+            CommitteeCategory::HSB => format!("HSB{}", rng.random_range(1..=20)),
             CommitteeCategory::GSB => {
                 if is_municipal {
                     domain

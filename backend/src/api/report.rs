@@ -15,7 +15,6 @@ use crate::{
         committee_session::{CommitteeSession, CommitteeSessionId},
         election::{ElectionId, ElectionWithPoliticalGroups},
         filename::{format_datetime, hyphenate},
-        report::files::{get_files_csb_election, get_files_gsb_election},
         role::Role,
         tabulation::TabulationError,
     },
@@ -26,6 +25,7 @@ use crate::{
         election_repo,
         user_repo::User,
     },
+    service::{get_files_csb_election, get_files_gsb_election},
 };
 
 #[derive(Debug, PartialEq)]

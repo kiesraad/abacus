@@ -49,7 +49,7 @@ use crate::{
             ElectionDomain, ElectionWithPoliticalGroups, NewElection, PGNumber, RegionKey,
             RegisteredPoliticalGroup, VoteCountingMethod,
         },
-        report::structs::ResultsInputData,
+        report::input::ResultsInputData,
         results::political_group_candidate_votes::PoliticalGroupCandidateVotes,
         tabulation::{CommitteeSpecificTotals, ElectionTotals},
     },

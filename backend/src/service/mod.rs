@@ -3,6 +3,7 @@ mod committee_session;
 mod data_entry;
 mod investigation;
 mod polling_station;
+mod report;
 mod signing;
 mod sub_committee;
 
@@ -22,6 +23,7 @@ pub use data_entry::election_statuses;
 #[cfg(test)]
 pub use investigation::create_test_investigation;
 pub use polling_station::list_for_session as list_polling_stations_for_session;
+pub use report::{csb::get_files_csb_election, gsb::get_files_gsb_election};
 #[cfg(test)]
 pub use signing::get_existing_signing_keypair;
 pub use signing::{

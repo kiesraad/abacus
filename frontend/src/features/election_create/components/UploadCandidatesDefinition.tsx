@@ -22,6 +22,7 @@ function getSubtitle(election: NewElection) {
   if (["PS2", "TK"].includes(election.sub_category)) {
     switch (election.committee_category) {
       case "GSB":
+      case "HSB":
         if (election.district.district === "Specific") {
           return getDistrictLabel(election.district, true);
         }
@@ -44,7 +45,7 @@ export function UploadCandidatesDefinition() {
   const defaultErrorTitle = t("election.invalid_candidates_definition.title");
 
   // if no election data was stored, navigate back to beginning
-  if (!state.electionDefinitionData) {
+  if (!state.electionDefinitionData || !state.committeeCategory) {
     return <Navigate to="/elections/create" />;
   }
 
@@ -64,7 +65,7 @@ export function UploadCandidatesDefinition() {
         candidate_data: data,
         election_hash: state.electionDefinitionHash,
         election_data: state.electionDefinitionData,
-        selected_region: state.gsbSelected,
+        selected_region: state.selectedRegion,
       });
 
       if (isSuccess(response)) {
@@ -114,17 +115,21 @@ export function UploadCandidatesDefinition() {
         election_hash: state.electionDefinitionHash,
         election_data: state.electionDefinitionData,
         candidate_hash: chunks,
-        selected_region: state.gsbSelected,
+        selected_region: state.selectedRegion,
       });
       if (isSuccess(response)) {
         dispatch({
           type: "SET_CANDIDATES_DEFINITION_HASH",
           candidateDefinitionHash: chunks,
         });
-        if (state.committeeCategory === "CSB") {
-          await navigate("/elections/create/check-and-save");
-        } else {
-          await navigate("/elections/create/polling-stations");
+        switch (state.committeeCategory) {
+          case "HSB":
+          case "CSB":
+            await navigate("/elections/create/check-and-save");
+            break;
+          case "GSB":
+            await navigate("/elections/create/polling-stations");
+            break;
         }
       } else if (isError(response) && response instanceof ApiError && response.reference === "InvalidHash") {
         setError({ title: defaultErrorTitle, message: response.message });

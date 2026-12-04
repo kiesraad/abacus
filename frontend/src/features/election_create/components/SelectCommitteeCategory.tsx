@@ -21,6 +21,8 @@ export function SelectCommitteeCategory() {
     return <Navigate to="/elections/create" />;
   }
 
+  // Only TK HSB is supported
+  const hsbShown = state.election.category === "HouseOfRepresentatives";
   // PS & TK CSB are not supported yet
   const csbDisabled = state.election.category === "Provincial" || state.election.category === "HouseOfRepresentatives";
 
@@ -28,7 +30,11 @@ export function SelectCommitteeCategory() {
     event.preventDefault();
     const formData = new StringFormData(event.currentTarget);
     const committeeCategory = formData.getString("committee_category");
-    if (!isOneOf(committeeCategoryValues, committeeCategory) || (committeeCategory === "CSB" && csbDisabled)) {
+    if (
+      !isOneOf(committeeCategoryValues, committeeCategory) ||
+      (committeeCategory === "CSB" && csbDisabled) ||
+      (committeeCategory === "HSB" && !hsbShown)
+    ) {
       return;
     }
 
@@ -40,8 +46,8 @@ export function SelectCommitteeCategory() {
       // Go to upload candidate lists directly
       await navigate("/elections/create/list-of-candidates");
     } else {
-      // PS/WS elections need a GSB to be selected first
-      await navigate("/elections/create/select-gsb");
+      // GSB PS/WS elections and HSB elections need a region to be selected first
+      await navigate("/elections/create/select-region");
     }
   }
 
@@ -67,6 +73,15 @@ export function SelectCommitteeCategory() {
                 defaultValue={"GSB"}
                 defaultChecked={state.committeeCategory === "GSB" || !state.committeeCategory}
               ></ChoiceList.Radio>
+              {hsbShown && (
+                <ChoiceList.Radio
+                  id="hsb"
+                  name={"committee_category"}
+                  label={t("committee_category.HSB.full")}
+                  defaultValue={"HSB"}
+                  defaultChecked={state.committeeCategory === "HSB"}
+                ></ChoiceList.Radio>
+              )}
               <ChoiceList.Radio
                 id="csb"
                 name={"committee_category"}

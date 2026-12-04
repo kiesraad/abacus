@@ -32,10 +32,10 @@ function buildRequest(state: ElectionCreateState): ElectionCreationRequest | und
   };
 
   switch (state.committeeCategory) {
-    case "HSB":
-      return { committee_category: "HSB", ...definitions };
     case "CSB":
       return { committee_category: "CSB", ...definitions };
+    case "HSB":
+      return { committee_category: "HSB", ...definitions, selected_region: state.selectedRegion };
     case "GSB":
       if (!state.countingMethod || state.numberOfVoters === undefined) {
         return undefined;
@@ -48,7 +48,7 @@ function buildRequest(state: ElectionCreateState): ElectionCreationRequest | und
         polling_station_file_name: state.pollingStationDefinitionFileName,
         counting_method: state.countingMethod,
         number_of_voters: state.numberOfVoters,
-        selected_region: state.gsbSelected,
+        selected_region: state.selectedRegion,
       };
   }
 }

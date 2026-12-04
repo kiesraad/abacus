@@ -346,7 +346,7 @@ const baseElectionTK = {
     name: "Juinen",
     key: {
       category: "ElectoralDistrict",
-      number: 9,
+      number: 2,
     },
     roman_numerals: false,
     frisian_export_allowed: false,
@@ -374,7 +374,8 @@ export const electionListMockResponse: ElectionListResponse = {
     { ...baseElectionABGSB, id: 3, committee_category: "GSB", counting_method: "CSO", number_of_voters: 2000 },
     { ...baseElectionABCSB, id: 4, committee_category: "CSB", authority_id: "CSB", number_of_voters: 0 },
     { ...baseElectionPS1, id: 5, committee_category: "GSB", counting_method: "CSO", number_of_voters: 2000 },
-    { ...baseElectionTK, id: 6, committee_category: "HSB", authority_id: "HSB0", number_of_voters: 2000 },
+    { ...baseElectionTK, id: 6, committee_category: "GSB", counting_method: "CSO", number_of_voters: 2000 },
+    { ...baseElectionTK, id: 7, committee_category: "HSB", authority_id: "HSB0", number_of_voters: 0 },
   ],
 };
 
@@ -482,7 +483,7 @@ export const getHSBElectionMockData = (
     current_committee_session: updatedCommitteeSession,
     committee_sessions: [updatedCommitteeSession],
     election: {
-      ...electionListMockResponse.elections[5]!,
+      ...electionListMockResponse.elections[6]!,
       political_groups: politicalGroupsMockData,
       ...election,
     },
@@ -506,6 +507,9 @@ export const provincialElectionPS2MockData = getElectionMockData({
   number_of_voters: 2000,
 }).election;
 export const waterAuthorityElectionMockData = getElectionMockData(electionListMockResponse.elections[2]).election;
+export const houseOfRepresentativesElectionMockData = getElectionMockData(
+  electionListMockResponse.elections[5],
+).election;
 
 export const csbElectionMockData = csbElectionDetailsMockResponse.election;
 export const csbWaterAuthorityElectionMockData = getCSBElectionMockData(electionListMockResponse.elections[3]).election;
@@ -531,17 +535,19 @@ export function electionImportMockResponse({
 }: ElectionImportMockOptions = {}): ElectionWithPoliticalGroups {
   const election = { ...baseElections[category], id: 1 };
 
-  if (committeeCategory === "CSB") {
-    return { ...election, committee_category: "CSB", number_of_voters: 0, political_groups: [] };
+  switch (committeeCategory) {
+    case "CSB":
+    case "HSB":
+      return { ...election, committee_category: committeeCategory, number_of_voters: 0, political_groups: [] };
+    case "GSB":
+      return {
+        ...election,
+        committee_category: "GSB",
+        counting_method: "CSO",
+        number_of_voters: 2000,
+        political_groups: politicalGroupsMockData,
+      };
   }
-
-  return {
-    ...election,
-    committee_category: "GSB",
-    counting_method: "CSO",
-    number_of_voters: 2000,
-    political_groups: politicalGroupsMockData,
-  };
 }
 
 const redactedHash: RedactedEmlHash = {
@@ -605,11 +611,26 @@ export const gsbListMockData: RegionDetails[] = [
   },
 ];
 
+export const hsbListMockData: RegionDetails[] = [
+  {
+    name: "Juinen",
+    key: { category: "ElectoralDistrict", number: 2 },
+    roman_numerals: true,
+    frisian_export_allowed: false,
+  },
+  {
+    name: "Heemdamseburg",
+    key: { category: "ElectoralDistrict", number: 1 },
+    roman_numerals: true,
+    frisian_export_allowed: false,
+  },
+];
+
 export interface ElectionImportValidateMockOptions {
   election?: Election;
   matchingElection?: boolean;
   numberOfVoters?: number;
-  gsbSelected?: RegionKey;
+  selectedRegion?: RegionKey;
 }
 
 /// Get a mock response for election import validation
@@ -618,34 +639,37 @@ export function electionImportValidateMockResponse({
   election,
   matchingElection = true,
   numberOfVoters = 0,
-  gsbSelected,
+  selectedRegion,
 }: ElectionImportValidateMockOptions = {}): ElectionDefinitionValidateResponse {
   const baseElection = election ? getNewElectionMockData(election) : getNewElectionMockData();
-
-  if (baseElection.committee_category === "CSB") {
-    return {
-      committee_category: "CSB",
-      election: baseElection,
-      hash: redactedHash,
-    };
+  switch (baseElection.committee_category) {
+    case "CSB":
+    case "HSB":
+      return {
+        committee_category: baseElection.committee_category,
+        election: baseElection,
+        hash: redactedHash,
+      };
+    case "GSB": {
+      const gsb = gsbListMockData.find((region) => region.key.number === selectedRegion?.number);
+      return {
+        committee_category: baseElection.committee_category,
+        hash: redactedHash,
+        gsb_list: baseElection.category === "Municipal" ? [] : gsbListMockData,
+        hsb_list: baseElection.category === "HouseOfRepresentatives" ? hsbListMockData : undefined,
+        election: gsb
+          ? {
+              ...baseElection,
+              location: gsb.name,
+              authority_id: String(gsb.key.number).padStart(4, "0"),
+              authority_name: gsb.name,
+              authority_region: gsb.name,
+            }
+          : baseElection,
+        polling_stations: pollingStationMockData,
+        polling_station_definition_matches_election: matchingElection,
+        number_of_voters: numberOfVoters,
+      };
+    }
   }
-
-  const gsb = gsbListMockData.find((region) => region.key.number === gsbSelected?.number);
-  return {
-    committee_category: "GSB",
-    hash: redactedHash,
-    gsb_list: baseElection.category === "Municipal" ? [] : gsbListMockData,
-    election: gsb
-      ? {
-          ...baseElection,
-          location: gsb.name,
-          authority_id: String(gsb.key.number).padStart(4, "0"),
-          authority_name: gsb.name,
-          authority_region: gsb.name,
-        }
-      : baseElection,
-    polling_stations: pollingStationMockData,
-    polling_station_definition_matches_election: matchingElection,
-    number_of_voters: numberOfVoters,
-  };
 }

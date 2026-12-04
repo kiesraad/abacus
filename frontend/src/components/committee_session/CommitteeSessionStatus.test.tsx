@@ -18,6 +18,16 @@ const testScenarios: Scenario[] = [
   ["GSB", "data_entry", "typist", "IconCheckHeart", "Je kan invoeren"],
   ["GSB", "paused", "typist", "IconHourglass", "Invoer gepauzeerd"],
   ["GSB", "completed", "typist", "IconCheckVerified", "Alles is ingevoerd"],
+  ["HSB", "created", "coordinator", "IconSettings", "Zitting voorbereiden"],
+  ["HSB", "in_preparation", "coordinator", "IconSettings", "Klaar voor invoer"],
+  ["HSB", "data_entry", "coordinator", "IconCheckHeart", "Invoer bezig"],
+  ["HSB", "paused", "coordinator", "IconHourglass", "Invoer gepauzeerd"],
+  ["HSB", "completed", "coordinator", "IconCheckVerified", "Invoer afgerond"],
+  ["HSB", "created", "typist", "IconClock", "Nog niet gestart"],
+  ["HSB", "in_preparation", "typist", "IconClock", "Nog niet gestart"],
+  ["HSB", "data_entry", "typist", "IconCheckHeart", "Je kan invoeren"],
+  ["HSB", "paused", "typist", "IconHourglass", "Invoer gepauzeerd"],
+  ["HSB", "completed", "typist", "IconCheckVerified", "Alles is ingevoerd"],
   ["CSB", "created", "coordinator", "IconSettings", "Zitting voorbereiden"],
   ["CSB", "in_preparation", "coordinator", "IconSettings", "Klaar voor invoer"],
   ["CSB", "data_entry", "coordinator", "IconCheckHeart", "Invoer bezig"],
@@ -57,10 +67,16 @@ describe("HeaderCommitteeSessionStatusWithIcon", () => {
     );
     expect(screen.getByText(label)).toBeVisible();
     if (label === "Invoer afgerond") {
-      if (committeeCategory === "CSB") {
-        expect(screen.getByText("(zitting CSB)")).toBeVisible();
-      } else {
-        expect(screen.getByText("(eerste zitting)")).toBeVisible();
+      switch (committeeCategory) {
+        case "GSB":
+          expect(screen.getByText("(eerste zitting)")).toBeVisible();
+          break;
+        case "HSB":
+          expect(screen.getByText("(zitting HSB)")).toBeVisible();
+          break;
+        case "CSB":
+          expect(screen.getByText("(zitting CSB)")).toBeVisible();
+          break;
       }
     }
     if (committeeCategory === "GSB") {

@@ -791,13 +791,19 @@ async fn import_hsb_election(
     }
 
     let district = new_election.district.clone();
+    let sub_committees = election_tree_details
+        .get_subcommittees(&district)
+        .into_iter()
+        // Filter out NBSB, it is not entered by a HSB
+        .filter(|r| r.responsible_region.key.number != Some(NBSB_REGION_NUMBER))
+        .collect::<Vec<_>>();
 
     let mut tx = pool.begin_immediate().await?;
     let election = create_election_with_committee_session(
         &mut tx,
         audit_service,
         new_election,
-        &election_tree_details.get_subcommittees(&district),
+        &sub_committees,
         election_data_hash,
         candidate_data_hash,
     )

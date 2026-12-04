@@ -325,6 +325,7 @@ impl ElectionTreeDetails {
     }
 
     /// Get all subcommittees belonging to the provided CommitteeDistrict
+    /// Note that this includes NBSB
     pub fn get_subcommittees(
         &self,
         committee_district: &CommitteeDistrict,

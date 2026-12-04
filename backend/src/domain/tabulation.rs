@@ -67,7 +67,7 @@ pub struct ElectionTotals {
     pub differences_counts: DifferencesTotals,
     /// The total votes for each political group (and each candidate within)
     pub political_group_votes: Vec<PoliticalGroupCandidateVotes>,
-    /// Totals specific to the committee (GSB or CSB) of the election
+    /// Totals specific to the committee (GSB, HSB or CSB) of the election
     pub committee_specific: CommitteeSpecificTotals,
 }
 
@@ -141,7 +141,7 @@ impl ElectionTotals {
                 pg_total.add(pg)?;
             }
 
-            // add the result data that is specific to the committee (GSB, CSB)
+            // add the result data that is specific to the committee (GSB, HSB or CSB)
             totals.committee_specific.add_result(data_source, result)?;
 
             touched_data_sources.push(data_source.number());
@@ -308,12 +308,17 @@ impl PoliticalGroupCandidateVotes {
     }
 }
 
-/// Committee specific totals, i.e. specific for GSB or CSB.
+/// Committee specific totals, i.e. specific for GSB, HSB or CSB.
 #[derive(Serialize, Deserialize, Debug, Clone, ToSchema, PartialEq)]
 #[serde(tag = "committee")]
 pub enum CommitteeSpecificTotals {
     /// Totals specific to a municipal electoral committee (gemeentelijk stembureau, GSB)
     GSB(GSBTotals),
+    /// Totals specific to a principal electoral committee (hoofdstembureau, HSB)
+    HSB {
+        /// The number of voters ("Kiesgerechtigden")
+        number_of_voters: u32,
+    },
     /// Totals specific to a central electoral committee (centraal stembureau, CSB)
     CSB {
         /// The number of voters ("Kiesgerechtigden")
@@ -335,14 +340,16 @@ impl CommitteeSpecificTotals {
                 }
                 None => panic!("Invalid election"),
             },
-            CommitteeCategory::HSB => todo!("https://github.com/kiesraad/abacus/issues/4379"),
+            CommitteeCategory::HSB => CommitteeSpecificTotals::HSB {
+                number_of_voters: 0,
+            },
             CommitteeCategory::CSB => CommitteeSpecificTotals::CSB {
                 number_of_voters: 0,
             },
         }
     }
 
-    /// Add the result data that is specific to the committee (GSB or CSB).
+    /// Add the result data that is specific to the committee (GSB, HSB or CSB).
     fn add_result(
         &mut self,
         data_source: &DataEntrySource,
@@ -368,11 +375,29 @@ impl CommitteeSpecificTotals {
             (CommitteeSpecificTotals::GSB(GSBTotals::CSO(_)), Results::CSONextSession(_))
             | (CommitteeSpecificTotals::GSB(GSBTotals::DSO(_)), Results::DSONextSession(_)) => {}
             // GSB results contain number of voters which need to be added
-            (CommitteeSpecificTotals::CSB { number_of_voters }, Results::GSB(gsb_result)) => {
+            (
+                CommitteeSpecificTotals::HSB { number_of_voters }
+                | CommitteeSpecificTotals::CSB { number_of_voters },
+                Results::GSB(gsb_result),
+            ) => {
                 *number_of_voters += gsb_result.number_of_voters;
             }
             // any other combination means the result model does not match the election
-            _ => {
+            (
+                CommitteeSpecificTotals::GSB(GSBTotals::CSO(_)),
+                Results::DSOFirstSession(_) | Results::DSONextSession(_) | Results::GSB(_),
+            )
+            | (
+                CommitteeSpecificTotals::GSB(GSBTotals::DSO(_)),
+                Results::CSOFirstSession(_) | Results::CSONextSession(_) | Results::GSB(_),
+            )
+            | (
+                CommitteeSpecificTotals::HSB { .. } | CommitteeSpecificTotals::CSB { .. },
+                Results::DSOFirstSession(_)
+                | Results::DSONextSession(_)
+                | Results::CSOFirstSession(_)
+                | Results::CSONextSession(_),
+            ) => {
                 return Err(TabulationError::ResultsModelMismatch(data_source.number()));
             }
         }
@@ -1363,6 +1388,42 @@ mod tests {
         );
     }
 
+    /// An HSB election (Tweede Kamer) with some political groups
+    fn hsb_election_fixture() -> ElectionWithPoliticalGroups {
+        election_fixture(ElectionCategory::HouseOfRepresentatives, HSB, &[2, 3])
+    }
+
+    /// Results with a voter card count, as required in a Tweede Kamer election
+    fn with_voter_card_count(mut results: Results) -> Results {
+        results.voters_counts_mut().voter_card_count = Some(0);
+        results
+    }
+
+    #[test]
+    fn test_hsb_number_of_voters() {
+        let election = hsb_election_fixture();
+        let gsb1_result = with_voter_card_count(gsb_results_fixture_a());
+        let gsb2_result = with_voter_card_count(gsb_results_fixture_b());
+
+        let totals = ElectionTotals::tabulate(
+            &election,
+            &[
+                (sub_committee_source(1, "A"), gsb1_result),
+                (sub_committee_source(2, "B"), gsb2_result),
+            ],
+        )
+        .unwrap();
+
+        assert_eq!(
+            totals.committee_specific,
+            CommitteeSpecificTotals::HSB {
+                number_of_voters: 190
+            }
+        );
+        assert_eq!(totals.voters_counts.total_admitted_voters_count, 94);
+        assert_eq!(totals.votes_counts.total_votes_cast_count, 93);
+    }
+
     #[test]
     fn test_dso_investigations() {
         let election = dso_election_fixture();
@@ -1488,6 +1549,7 @@ mod tests {
         let cso_election = election_fixture(ElectionCategory::Municipal, GSB, &[2, 3]);
         let dso_election = dso_election_fixture();
         let csb_election = election_fixture(ElectionCategory::Municipal, CSB, &[2, 3]);
+        let hsb_election = hsb_election_fixture();
         let dso_result = || {
             dso_results_fixture(
                 AboutReport {
@@ -1511,12 +1573,31 @@ mod tests {
             ElectionTotals::tabulate(&cso_election, &[(source(), gsb_results_fixture_a())]);
         assert_matches!(totals, Err(TabulationError::ResultsModelMismatch(_)));
 
+        // a GSB result in a DSO election
+        let totals =
+            ElectionTotals::tabulate(&dso_election, &[(source(), gsb_results_fixture_a())]);
+        assert_matches!(totals, Err(TabulationError::ResultsModelMismatch(_)));
+
         // a CSO result in a CSB election
         let totals = ElectionTotals::tabulate(&csb_election, &[(source(), results_fixture_a())]);
         assert_matches!(totals, Err(TabulationError::ResultsModelMismatch(_)));
 
         // a DSO result in a CSB election
         let totals = ElectionTotals::tabulate(&csb_election, &[(source(), dso_result())]);
+        assert_matches!(totals, Err(TabulationError::ResultsModelMismatch(_)));
+
+        // a CSO result in an HSB election
+        let totals = ElectionTotals::tabulate(
+            &hsb_election,
+            &[(source(), with_voter_card_count(results_fixture_a()))],
+        );
+        assert_matches!(totals, Err(TabulationError::ResultsModelMismatch(_)));
+
+        // a DSO result in an HSB election
+        let totals = ElectionTotals::tabulate(
+            &hsb_election,
+            &[(source(), with_voter_card_count(dso_result()))],
+        );
         assert_matches!(totals, Err(TabulationError::ResultsModelMismatch(_)));
     }
 

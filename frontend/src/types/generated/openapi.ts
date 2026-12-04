@@ -924,10 +924,15 @@ export interface CommitteeSessionUpdateRequest {
 }
 
 /**
- * Committee specific totals, i.e. specific for GSB or CSB.
+ * Committee specific totals, i.e. specific for GSB, HSB or CSB.
  */
 export type CommitteeSpecificTotals =
   | (GSBTotals & { committee: "GSB" })
+  | {
+      committee: "HSB";
+      /** The number of voters ("Kiesgerechtigden") */
+      number_of_voters: number;
+    }
   | {
       committee: "CSB";
       /** The number of voters ("Kiesgerechtigden") */
@@ -1297,7 +1302,7 @@ export type ElectionSubCategory = (typeof electionSubCategoryValues)[number];
  * Contains the totals of the election results, added up from the votes of all polling stations.
  */
 export interface ElectionTotals {
-  /** Totals specific to the committee (GSB or CSB) of the election */
+  /** Totals specific to the committee (GSB, HSB or CSB) of the election */
   committee_specific: CommitteeSpecificTotals;
   /** The differences between voters and votes */
   differences_counts: DifferencesTotals;

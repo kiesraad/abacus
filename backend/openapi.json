@@ -7857,6 +7857,28 @@
           },
           {
             "type": "object",
+            "description": "Totals specific to a principal electoral committee (hoofdstembureau, HSB)",
+            "required": [
+              "number_of_voters",
+              "committee"
+            ],
+            "properties": {
+              "committee": {
+                "type": "string",
+                "enum": [
+                  "HSB"
+                ]
+              },
+              "number_of_voters": {
+                "type": "integer",
+                "format": "int32",
+                "description": "The number of voters (\"Kiesgerechtigden\")",
+                "minimum": 0
+              }
+            }
+          },
+          {
+            "type": "object",
             "description": "Totals specific to a central electoral committee (centraal stembureau, CSB)",
             "required": [
               "number_of_voters",
@@ -7878,7 +7900,7 @@
             }
           }
         ],
-        "description": "Committee specific totals, i.e. specific for GSB or CSB."
+        "description": "Committee specific totals, i.e. specific for GSB, HSB or CSB."
       },
       "CommonPollingStationResults": {
         "type": "object",
@@ -8977,7 +8999,7 @@
         "properties": {
           "committee_specific": {
             "$ref": "#/components/schemas/CommitteeSpecificTotals",
-            "description": "Totals specific to the committee (GSB or CSB) of the election"
+            "description": "Totals specific to the committee (GSB, HSB or CSB) of the election"
           },
           "differences_counts": {
             "$ref": "#/components/schemas/DifferencesTotals",

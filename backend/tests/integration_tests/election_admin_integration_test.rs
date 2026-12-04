@@ -99,7 +99,7 @@ const ELECTIONS: &[ElectionVariant] = &[
         category: "HouseOfRepresentatives",
         // TODO #4232: Add CSB when supported for TK
         committee_categories_supported: &[CommitteeCategory::GSB, CommitteeCategory::HSB],
-        sub_committees: 5,
+        sub_committees: 2,
         gsb_district: District {
             number: 125,
             authority_id: "0125",

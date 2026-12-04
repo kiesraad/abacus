@@ -15,6 +15,18 @@ describe("CommitteeSessionLabel util", () => {
     expect(committeeSessionLabel("GSB", input)).toBe(expected);
   });
 
+  // HSB doesn't use multiple committee sessions. Possibly update this test in the future.
+  test.each([
+    [1, "Zitting HSB"],
+    [2, "Zitting HSB"],
+    [3, "Zitting HSB"],
+    [4, "Zitting HSB"],
+    [5, "Zitting HSB"],
+    [6, "Zitting HSB"],
+  ])("HSB: Format committeeSessionLabel with number %s as %s", (input: number, expected: string) => {
+    expect(committeeSessionLabel("HSB", input)).toBe(expected);
+  });
+
   // CSB doesn't use multiple committee sessions. Possibly update this test in the future.
   test.each([
     [1, "Zitting CSB"],

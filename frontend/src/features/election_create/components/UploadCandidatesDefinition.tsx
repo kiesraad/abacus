@@ -45,7 +45,7 @@ export function UploadCandidatesDefinition() {
   const defaultErrorTitle = t("election.invalid_candidates_definition.title");
 
   // if no election data was stored, navigate back to beginning
-  if (!state.electionDefinitionData) {
+  if (!state.electionDefinitionData || !state.committeeCategory) {
     return <Navigate to="/elections/create" />;
   }
 
@@ -130,8 +130,6 @@ export function UploadCandidatesDefinition() {
           case "GSB":
             await navigate("/elections/create/polling-stations");
             break;
-          case undefined:
-            throw new Error("CommitteeCategory cannot be undefined");
         }
       } else if (isError(response) && response instanceof ApiError && response.reference === "InvalidHash") {
         setError({ title: defaultErrorTitle, message: response.message });

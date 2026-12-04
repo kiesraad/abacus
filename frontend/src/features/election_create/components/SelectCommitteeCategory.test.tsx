@@ -1,19 +1,9 @@
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
-import {
-  csbElectionMockData,
-  electionImportValidateMockResponse,
-  electionMockData,
-  hsbElectionMockData,
-} from "@/testing/api-mocks/ElectionMockData";
+import { electionImportMockResponse, electionImportValidateMockResponse } from "@/testing/api-mocks/ElectionMockData";
 import { overrideOnce } from "@/testing/server";
 import { renderReturningRouter, screen } from "@/testing/test-utils";
-import type {
-  CommitteeCategory,
-  ElectionCategory,
-  ElectionWithPoliticalGroups,
-  NewElection,
-} from "@/types/generated/openapi";
+import type { CommitteeCategory, ElectionCategory, NewElection } from "@/types/generated/openapi";
 import * as useElectionCreateContext from "../hooks/useElectionCreateContext";
 import { ElectionCreateContextProvider } from "./ElectionCreateContextProvider";
 import { SelectCommitteeCategory } from "./SelectCommitteeCategory";
@@ -42,24 +32,13 @@ describe("CommitteeCategory component", () => {
     const state = { election: { ...election, category: electionCategory }, committeeCategory: committeeCategory };
     const dispatch = vi.fn();
     vi.spyOn(useElectionCreateContext, "useElectionCreateContext").mockReturnValue({ state, dispatch });
-    let mockData: ElectionWithPoliticalGroups;
-    switch (committeeCategory) {
-      case "GSB":
-        mockData = electionMockData;
-        break;
-      case "HSB":
-        mockData = hsbElectionMockData;
-        break;
-      case "CSB":
-        mockData = csbElectionMockData;
-        break;
-    }
-
     overrideOnce(
       "post",
       "/api/elections/import/validate",
       200,
-      electionImportValidateMockResponse({ election: mockData }),
+      electionImportValidateMockResponse({
+        election: electionImportMockResponse({ committeeCategory: committeeCategory }),
+      }),
     );
     const user = userEvent.setup();
 

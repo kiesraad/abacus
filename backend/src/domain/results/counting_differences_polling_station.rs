@@ -146,7 +146,7 @@ mod tests {
         Ok(())
     }
 
-    // CSO | F.112: 'Verschillen met telresultaten van het stembureau': meerdere antwoorden per vraag
+    /// GSB CSO | F.112: 'Verschillen met telresultaten van het stembureau': meerdere antwoorden per vraag
     #[test]
     fn test_f112() -> Result<(), DataError> {
         use CommitteeCategory::*;

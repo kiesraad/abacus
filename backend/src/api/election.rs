@@ -327,6 +327,7 @@ pub async fn election_number_of_voters_change(
 #[serde(tag = "committee_category")]
 pub enum ElectionCreationValidateRequest {
     GSB(GSBElectionCreationValidateRequest),
+    HSB(HSBElectionCreationValidateRequest),
     CSB(CSBElectionCreationValidateRequest),
 }
 
@@ -368,6 +369,26 @@ pub struct GSBElectionCreationValidateRequest {
 
 #[derive(Debug, Deserialize, Serialize, Clone, ToSchema)]
 #[serde(deny_unknown_fields)]
+pub struct HSBElectionCreationValidateRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(value_type = Option<Vec<String>>, nullable = false)]
+    election_hash: Option<[String; crate::eml::hash::CHUNK_COUNT]>,
+    election_data: String,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(value_type = Option<Vec<String>>, nullable = false)]
+    candidate_hash: Option<[String; crate::eml::hash::CHUNK_COUNT]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    candidate_data: Option<String>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    selected_region: Option<RegionKey>,
+}
+
+#[derive(Debug, Deserialize, Serialize, Clone, ToSchema)]
+#[serde(deny_unknown_fields)]
 pub struct CSBElectionCreationValidateRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[schema(value_type = Option<Vec<String>>, nullable = false)]
@@ -386,6 +407,7 @@ pub struct CSBElectionCreationValidateRequest {
 #[serde(tag = "committee_category")]
 pub enum ElectionDefinitionValidateResponse {
     GSB(GSBElectionDefinitionValidateResponse),
+    HSB(HSBElectionDefinitionValidateResponse),
     CSB(CSBElectionDefinitionValidateResponse),
 }
 
@@ -402,6 +424,16 @@ pub struct GSBElectionDefinitionValidateResponse {
     pub polling_station_definition_matches_election: Option<bool>,
     number_of_voters: u32,
     gsb_list: Vec<RegionDetails>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    hsb_list: Option<Vec<RegionDetails>>,
+}
+
+#[derive(Debug, Deserialize, Serialize, Clone, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub struct HSBElectionDefinitionValidateResponse {
+    hash: RedactedEmlHash,
+    election: NewElection,
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone, ToSchema)]
@@ -430,6 +462,7 @@ pub async fn election_import_validate(
 ) -> Result<Json<ElectionDefinitionValidateResponse>, APIError> {
     match request {
         ElectionCreationValidateRequest::GSB(edu) => validate_gsb_election(&edu),
+        ElectionCreationValidateRequest::HSB(edu) => validate_hsb_election(&edu),
         ElectionCreationValidateRequest::CSB(edu) => validate_csb_election(&edu),
     }
 }
@@ -482,6 +515,20 @@ fn validate_gsb_election(
         number_of_voters = nov;
     }
 
+    let gsb_list: Vec<RegionDetails> = election_tree_details
+        .get_committees(CommitteeCategory::GSB)
+        .iter()
+        .map(|c| c.responsible_region.clone())
+        // Filter out NBSB until supported
+        .filter(|r| r.key.number != Some(NBSB_REGION_NUMBER))
+        .collect();
+
+    let hsb_list: Vec<RegionDetails> = election_tree_details
+        .get_committees(CommitteeCategory::HSB)
+        .iter()
+        .map(|c| c.responsible_region.clone())
+        .collect();
+
     Ok(Json(ElectionDefinitionValidateResponse::GSB(
         GSBElectionDefinitionValidateResponse {
             hash,
@@ -489,14 +536,44 @@ fn validate_gsb_election(
             polling_stations,
             number_of_voters,
             polling_station_definition_matches_election,
-            gsb_list: election_tree_details
-                .get_committees(CommitteeCategory::GSB)
-                .iter()
-                .map(|c| c.responsible_region.clone())
-                // Filter out NBSB until supported
-                .filter(|r| r.key.number != Some(NBSB_REGION_NUMBER))
-                .collect(),
+            gsb_list,
+            // Convert empty list to None
+            hsb_list: (!hsb_list.is_empty()).then_some(hsb_list),
         },
+    )))
+}
+
+fn validate_hsb_election(
+    edu: &HSBElectionCreationValidateRequest,
+) -> Result<Json<ElectionDefinitionValidateResponse>, APIError> {
+    check_hash(edu.election_data.as_bytes(), edu.election_hash.as_ref())?;
+    if let Some(ref data) = edu.candidate_data {
+        check_hash(data.as_bytes(), edu.candidate_hash.as_ref())?;
+    }
+
+    let mut hash = RedactedEmlHash::from(edu.election_data.as_bytes());
+    let (election, _) = parse_election_candidates_eml(
+        &edu.election_data,
+        Some((CommitteeCategory::HSB, edu.selected_region)),
+        false,
+        edu.candidate_data.as_deref(),
+    )?;
+
+    match election.category {
+        ElectionCategory::HouseOfRepresentatives => {}
+        ElectionCategory::Municipal
+        | ElectionCategory::WaterAuthority
+        | ElectionCategory::Provincial => {
+            return Err(EMLImportError::CommitteeCategoryForElectionCategoryNotSupported.into());
+        }
+    }
+
+    if let Some(ref data) = edu.candidate_data {
+        hash = RedactedEmlHash::from(data.as_bytes());
+    }
+
+    Ok(Json(ElectionDefinitionValidateResponse::HSB(
+        HSBElectionDefinitionValidateResponse { hash, election },
     )))
 }
 
@@ -509,7 +586,7 @@ fn validate_csb_election(
     }
 
     let mut hash = RedactedEmlHash::from(edu.election_data.as_bytes());
-    let (mut election, _) = parse_election_candidates_eml(
+    let (election, _) = parse_election_candidates_eml(
         &edu.election_data,
         Some((CommitteeCategory::CSB, None)),
         false,
@@ -522,7 +599,6 @@ fn validate_csb_election(
             return Err(EMLImportError::CommitteeCategoryForElectionCategoryNotSupported.into());
         }
     }
-    election.committee_category = CommitteeCategory::CSB;
 
     if let Some(ref data) = edu.candidate_data {
         hash = RedactedEmlHash::from(data.as_bytes());
@@ -568,6 +644,9 @@ pub struct HSBElectionCreationRequest {
     election_data: String,
     candidate_hash: [String; crate::eml::hash::CHUNK_COUNT],
     candidate_data: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    selected_region: Option<RegionKey>,
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone, ToSchema)]
@@ -622,9 +701,7 @@ pub async fn election_import(
 ) -> Result<(StatusCode, Json<ElectionWithPoliticalGroups>), APIError> {
     match request {
         ElectionCreationRequest::GSB(edu) => import_gsb_election(edu, &pool, &audit_service).await,
-        ElectionCreationRequest::HSB(_) => {
-            todo!("https://github.com/kiesraad/abacus/issues/3861")
-        }
+        ElectionCreationRequest::HSB(edu) => import_hsb_election(edu, &pool, &audit_service).await,
         ElectionCreationRequest::CSB(edu) => import_csb_election(edu, &pool, &audit_service).await,
     }
 }
@@ -687,6 +764,54 @@ async fn import_gsb_election(
     Ok((StatusCode::CREATED, Json(election)))
 }
 
+async fn import_hsb_election(
+    edu: HSBElectionCreationRequest,
+    pool: &SqlitePool,
+    audit_service: &AuditService,
+) -> Result<(StatusCode, Json<ElectionWithPoliticalGroups>), APIError> {
+    let election_data_hash = check_hash(edu.election_data.as_bytes(), Some(&edu.election_hash))?;
+    let candidate_data_hash = check_hash(edu.candidate_data.as_bytes(), Some(&edu.candidate_hash))?;
+
+    let (new_election, election_tree_details) = parse_election_candidates_eml(
+        &edu.election_data,
+        Some((CommitteeCategory::HSB, edu.selected_region)),
+        false,
+        Some(&edu.candidate_data),
+    )?;
+
+    match new_election.category {
+        ElectionCategory::HouseOfRepresentatives => {}
+        // PS support will be implemented later
+        ElectionCategory::Provincial
+        | ElectionCategory::WaterAuthority
+        | ElectionCategory::Municipal => {
+            return Err(EMLImportError::CommitteeCategoryForElectionCategoryNotSupported.into());
+        }
+    }
+
+    let district = new_election.district.clone();
+    let sub_committees = election_tree_details
+        .get_subcommittees(&district)
+        .into_iter()
+        // Filter out NBSB, it is not entered by a HSB
+        .filter(|r| r.responsible_region.key.number != Some(NBSB_REGION_NUMBER))
+        .collect::<Vec<_>>();
+
+    let mut tx = pool.begin_immediate().await?;
+    let election = create_election_with_committee_session(
+        &mut tx,
+        audit_service,
+        new_election,
+        &sub_committees,
+        election_data_hash,
+        candidate_data_hash,
+    )
+    .await?;
+    tx.commit().await?;
+
+    Ok((StatusCode::CREATED, Json(election)))
+}
+
 async fn import_csb_election(
     edu: CSBElectionCreationRequest,
     pool: &SqlitePool,
@@ -695,12 +820,13 @@ async fn import_csb_election(
     let election_data_hash = check_hash(edu.election_data.as_bytes(), Some(&edu.election_hash))?;
     let candidate_data_hash = check_hash(edu.candidate_data.as_bytes(), Some(&edu.candidate_hash))?;
 
-    let (mut new_election, election_tree_details) = parse_election_candidates_eml(
+    let (new_election, election_tree_details) = parse_election_candidates_eml(
         &edu.election_data,
         Some((CommitteeCategory::CSB, None)),
         false,
         Some(&edu.candidate_data),
     )?;
+
     match new_election.category {
         ElectionCategory::Municipal | ElectionCategory::WaterAuthority => {}
         // PS & TK CSB support will be implemented later
@@ -708,7 +834,6 @@ async fn import_csb_election(
             return Err(EMLImportError::CommitteeCategoryForElectionCategoryNotSupported.into());
         }
     }
-    new_election.committee_category = CommitteeCategory::CSB;
 
     let mut tx = pool.begin_immediate().await?;
     let election = create_election_with_committee_session(
@@ -759,6 +884,7 @@ fn parse_election_candidates_eml(
 
     let (mut election, election_tree) =
         NewElection::from_eml_str(election_eml_data, selected_committee, fallback_to_csb)?;
+
     // Committees concerning all districts are not supported yet.
     // When `fallback_to_csb` is true, we allow it so that the list
     // of GSBs can be shown.
@@ -805,9 +931,12 @@ async fn create_election_with_committee_session(
 
     create_sub_committees(tx, committee_session.id, sub_committees).await?;
 
-    // CSB elections have sub committees created at import time, so they can
+    // CSB and HSB elections have sub committees created at import time, so they can
     // go straight to InPreparation.
-    if election.committee_category == CommitteeCategory::CSB {
+    if matches!(
+        election.committee_category,
+        CommitteeCategory::CSB | CommitteeCategory::HSB
+    ) {
         let committee_session = committee_session_repo::change_status(
             tx,
             committee_session.id,

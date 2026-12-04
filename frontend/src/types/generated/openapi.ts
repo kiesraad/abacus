@@ -1212,10 +1212,12 @@ export type ElectionCreationRequest =
 
 export type ElectionCreationValidateRequest =
   | (GSBElectionCreationValidateRequest & { committee_category: "GSB" })
+  | (HSBElectionCreationValidateRequest & { committee_category: "HSB" })
   | (CSBElectionCreationValidateRequest & { committee_category: "CSB" });
 
 export type ElectionDefinitionValidateResponse =
   | (GSBElectionDefinitionValidateResponse & { committee_category: "GSB" })
+  | (HSBElectionDefinitionValidateResponse & { committee_category: "HSB" })
   | (CSBElectionDefinitionValidateResponse & { committee_category: "CSB" });
 
 /**
@@ -1512,6 +1514,7 @@ export interface GSBElectionDefinitionValidateResponse {
   election: NewElection;
   gsb_list: RegionDetails[];
   hash: RedactedEmlHash;
+  hsb_list?: RegionDetails[];
   number_of_voters: number;
   polling_station_definition_matches_election?: boolean;
   polling_stations?: PollingStationRequest[];
@@ -1589,6 +1592,20 @@ export interface HSBElectionCreationRequest {
   candidate_hash: string[];
   election_data: string;
   election_hash: string[];
+  selected_region?: RegionKey;
+}
+
+export interface HSBElectionCreationValidateRequest {
+  candidate_data?: string;
+  candidate_hash?: string[];
+  election_data: string;
+  election_hash?: string[];
+  selected_region?: RegionKey;
+}
+
+export interface HSBElectionDefinitionValidateResponse {
+  election: NewElection;
+  hash: RedactedEmlHash;
 }
 
 export interface HighestAverageAssignedSeat {
@@ -1982,6 +1999,8 @@ export interface RegionDetails {
   name: string;
   /** Whether this region uses roman numerals for its contest id. */
   roman_numerals: boolean;
+  /** The region this region operates under, e.g. it's superior HSB */
+  superior_region_key?: RegionKey;
 }
 
 /**

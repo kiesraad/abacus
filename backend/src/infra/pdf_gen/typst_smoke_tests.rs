@@ -199,6 +199,7 @@ fn random_committee_district(
             },
             roman_numerals: rng.random_bool(0.5),
             frisian_export_allowed: rng.random_bool(0.5),
+            superior_region_key: None,
         }),
         ElectionSubCategory::TK => CommitteeDistrict::Specific(RegionDetails {
             name: random_string(rng, string_length),
@@ -208,6 +209,7 @@ fn random_committee_district(
             },
             roman_numerals: false,
             frisian_export_allowed: rng.random_bool(0.5),
+            superior_region_key: None,
         }),
         ElectionSubCategory::AB1
         | ElectionSubCategory::AB2

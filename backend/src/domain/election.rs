@@ -447,6 +447,11 @@ pub struct RegionDetails {
 
     /// Whether this region allows Frisian export.
     pub frisian_export_allowed: bool,
+
+    /// The region this region operates under, e.g. it's superior HSB
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    pub superior_region_key: Option<RegionKey>,
 }
 
 /// Which district this committee is contained within.

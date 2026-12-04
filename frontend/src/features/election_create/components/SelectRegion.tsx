@@ -83,22 +83,25 @@ export function SelectRegion() {
           <Table.HeaderCell>{t(`committee_category.${state.committeeCategory}.short`)}</Table.HeaderCell>
         </Table.Header>
         <Table.Body className="fs-md">
-          {regionList.map((region) => (
-            <Table.ClickRow
-              key={`${region.key.category}-${region.key.number}`}
-              id={`region-${state.committeeCategory === "HSB" ? region.key.number : formatNumber(region)}`}
-              active={
-                state.selectedRegion?.category === region.key.category &&
-                state.selectedRegion.number === region.key.number
-              }
-              onClick={() => void selectRegion(region)}
-            >
-              <Table.NumberCell>
-                <strong>{state.committeeCategory === "HSB" ? region.key.number : formatNumber(region)}</strong>
-              </Table.NumberCell>
-              <Table.Cell className="break-word">{region.name}</Table.Cell>
-            </Table.ClickRow>
-          ))}
+          {regionList.map((region) => {
+            const region_number = state.committeeCategory === "HSB" ? region.key.number : formatNumber(region);
+            return (
+              <Table.ClickRow
+                key={`${region.key.category}-${region.key.number}`}
+                id={`region-${region_number}`}
+                active={
+                  state.selectedRegion?.category === region.key.category &&
+                  state.selectedRegion.number === region.key.number
+                }
+                onClick={() => void selectRegion(region)}
+              >
+                <Table.NumberCell>
+                  <strong>{region_number}</strong>
+                </Table.NumberCell>
+                <Table.Cell className="break-word">{region.name}</Table.Cell>
+              </Table.ClickRow>
+            );
+          })}
         </Table.Body>
       </Table>
     </section>

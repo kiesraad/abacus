@@ -27,7 +27,7 @@
   },
   "committee_category": {
     "choose": "Kies het type stembureau",
-    "description": "Voor welk stembureau wil je deze verkiezing nu klaarzetten? (Je kan meerdere stembureaus op deze Abacus installatie klaarzetten. Doe dit één voor één).",
+    "description": "Voor welk stembureau wil je deze verkiezing nu klaarzetten? (Je kan meerdere stembureaus op deze Abacus-installatie klaarzetten. Doe dit één voor één).",
     "title": "Type stembureau"
   },
   "configuration_not_finished": "De configuratie van Abacus is nog niet afgerond.",

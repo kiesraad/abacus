@@ -655,7 +655,7 @@ export function electionImportValidateMockResponse({
       return {
         committee_category: baseElection.committee_category,
         hash: redactedHash,
-        gsb_list: gsbListMockData,
+        gsb_list: baseElection.category === "Municipal" ? [] : gsbListMockData,
         hsb_list: baseElection.category === "HouseOfRepresentatives" ? hsbListMockData : undefined,
         election: gsb
           ? {

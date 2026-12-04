@@ -19,7 +19,7 @@ export function sortList<T>(list: T[], by: (item: T) => Sortable): T[] {
 }
 
 export function sortHSBList(list: RegionDetails[]) {
-  return list.sort((itemA, itemB) => {
+  return [...list].sort((itemA, itemB) => {
     if (itemA.key.number === undefined) return 1;
     if (itemB.key.number === undefined) return -1;
 

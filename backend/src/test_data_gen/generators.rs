@@ -111,6 +111,41 @@ async fn generate_hsb_csb_data_entries(
     Ok(second_entries > 0)
 }
 
+async fn generate_gsbs(
+    rng: &mut impl rand::RngExt,
+    tx: &mut SqliteConnection,
+    args: &GenerateElectionArgs,
+    committee_session: &mut CommitteeSession,
+    election: &ElectionWithPoliticalGroups,
+    votes: Option<Vec<Vec<u32>>>,
+) -> Result<bool, GenerateError> {
+    // We need at least one GSB
+    let gsbs = rng.random_range(args.gsbs.clone()).max(1);
+    let mut data_entry_completes = Vec::new();
+    for number in 1..=gsbs {
+        let name = super::data::locality(rng).to_string();
+        data_entry_completes.push(
+            generate_hsb_csb_sub_committee(
+                tx,
+                rng,
+                args,
+                committee_session.id,
+                NewSubCommittee {
+                    number,
+                    name: name.clone(),
+                    category: CommitteeCategory::GSB,
+                    authority_id: format!("{:0>4}", number),
+                    authority_name: name,
+                },
+                election,
+                votes.clone(),
+            )
+            .await?,
+        );
+    }
+    Ok(!data_entry_completes.contains(&false))
+}
+
 async fn generate_hsb_csb_sub_committee(
     conn: &mut SqliteConnection,
     rng: &mut impl rand::RngExt,
@@ -204,31 +239,7 @@ async fn generate_hsb_election_data(
             ));
         }
         ElectionCategory::HouseOfRepresentatives => {
-            // We need at least one GSB
-            let gsbs = rng.random_range(args.gsbs.clone()).max(1);
-            let mut data_entry_completes = Vec::new();
-            for number in 1..=gsbs {
-                let name = super::data::locality(rng).to_string();
-                data_entry_completes.push(
-                    generate_hsb_csb_sub_committee(
-                        tx,
-                        rng,
-                        args,
-                        committee_session.id,
-                        NewSubCommittee {
-                            number,
-                            name: name.clone(),
-                            category: CommitteeCategory::GSB,
-                            authority_id: format!("{:0>4}", number),
-                            authority_name: name,
-                        },
-                        election,
-                        votes.clone(),
-                    )
-                    .await?,
-                );
-            }
-            !data_entry_completes.contains(&false)
+            generate_gsbs(rng, tx, args, committee_session, election, votes).await?
         }
     };
 
@@ -244,7 +255,6 @@ async fn generate_hsb_election_data(
 }
 
 /// Create subcommittee and set status to InPreparation for a CSB election
-#[expect(clippy::too_many_lines)]
 async fn generate_csb_election_data(
     rng: &mut impl rand::RngExt,
     tx: &mut SqliteConnection,
@@ -282,31 +292,7 @@ async fn generate_csb_election_data(
             .await?
         }
         ElectionCategory::WaterAuthority => {
-            // We need at least one GSB
-            let gsbs = rng.random_range(args.gsbs.clone()).max(1);
-            let mut data_entry_completes = Vec::new();
-            for number in 1..=gsbs {
-                let name = super::data::locality(rng).to_string();
-                data_entry_completes.push(
-                    generate_hsb_csb_sub_committee(
-                        tx,
-                        rng,
-                        args,
-                        committee_session.id,
-                        NewSubCommittee {
-                            number,
-                            name: name.clone(),
-                            category: CommitteeCategory::GSB,
-                            authority_id: format!("{:0>4}", number),
-                            authority_name: name,
-                        },
-                        election,
-                        votes.clone(),
-                    )
-                    .await?,
-                );
-            }
-            !data_entry_completes.contains(&false)
+            generate_gsbs(rng, tx, args, committee_session, election, votes).await?
         }
         ElectionCategory::Provincial => {
             return Err(GenerateError::unsupported(
@@ -578,7 +564,7 @@ fn generate_election(
         // for GSBs we use another locality
         super::data::locality(rng).to_owned()
     };
-
+    let district_number = rng.random_range(1..=20);
     // and put it all in the struct (generating some additional fields where needed)
     NewElection {
         name: name.clone(),
@@ -587,7 +573,7 @@ fn generate_election(
         counting_method,
         authority_id: match args.committee_category {
             CommitteeCategory::CSB => "CSB".to_string(),
-            CommitteeCategory::HSB => format!("HSB{}", rng.random_range(1..=20)),
+            CommitteeCategory::HSB => format!("HSB{}", district_number),
             CommitteeCategory::GSB => {
                 if is_municipal {
                     domain
@@ -611,7 +597,7 @@ fn generate_election(
                     name: authority_name.clone(),
                     key: RegionKey {
                         category: ElectoralDistrict,
-                        number: Some(rng.random_range(1..=20)),
+                        number: Some(district_number),
                     },
                     roman_numerals: false,
                     frisian_export_allowed: rng.random_bool(0.5),
@@ -925,18 +911,17 @@ async fn generate_hsb_csb_data_entry(
                     );
                 }
             };
-        let first_entry_user_id: UserId = if election.committee_category == CommitteeCategory::HSB {
-            UserId::from(13)
-        } else {
-            UserId::from(9)
+        let first_entry_user_id: UserId = match election.committee_category {
+            CommitteeCategory::CSB => UserId::from(9),
+            CommitteeCategory::HSB => UserId::from(13),
+            CommitteeCategory::GSB => unimplemented!(),
         };
         if rng.random_ratio(second_entry_chance, 100) {
-            let second_entry_user_id: UserId =
-                if election.committee_category == CommitteeCategory::HSB {
-                    UserId::from(14)
-                } else {
-                    UserId::from(10)
-                };
+            let second_entry_user_id: UserId = match election.committee_category {
+                CommitteeCategory::CSB => UserId::from(10),
+                CommitteeCategory::HSB => UserId::from(14),
+                CommitteeCategory::GSB => unimplemented!(),
+            };
             // generate a definitive data entry
             let state = DataEntryStatus::Definitive(Definitive {
                 first_entry_origin: DataEntryOrigin::Typist(first_entry_user_id), // first typist from users in fixtures
@@ -1372,6 +1357,7 @@ mod tests {
                 None,
             )
             .await,
+            create_test_election(&election(HSB, HouseOfRepresentatives, None), &pool, None).await,
         ];
 
         let mut conn = pool.acquire().await.unwrap();

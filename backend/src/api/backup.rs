@@ -33,13 +33,13 @@ impl AsAuditEvent for DatabaseBackupCreatedAuditData {
 
 pub fn router() -> OpenApiRouter<AppState> {
     use Role::*;
-    const ALLOWED_ROLES: &[Role] = &[
+    const ADMIN_COORDINATOR: &[Role] = &[
         Administrator,
         CoordinatorCSB,
         CoordinatorHSB,
         CoordinatorGSB,
     ];
-    OpenApiRouter::default().routes(routes!(create_backup).authorize(ALLOWED_ROLES))
+    OpenApiRouter::default().routes(routes!(create_backup).authorize(ADMIN_COORDINATOR))
 }
 
 #[utoipa::path(

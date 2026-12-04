@@ -83,16 +83,16 @@ impl AsAuditEvent for InvestigationDeletedAuditData {
 pub fn router() -> OpenApiRouter<AppState> {
     use Role::*;
 
-    const ALLOWED_ROLES: &[Role] = &[CoordinatorGSB];
+    const GSB_COORDINATOR: &[Role] = &[CoordinatorGSB];
 
     OpenApiRouter::default()
-        .routes(routes!(polling_station_investigation_create).authorize(ALLOWED_ROLES))
-        .routes(routes!(polling_station_investigation_conclude).authorize(ALLOWED_ROLES))
-        .routes(routes!(polling_station_investigation_update).authorize(ALLOWED_ROLES))
-        .routes(routes!(polling_station_investigation_delete).authorize(ALLOWED_ROLES))
+        .routes(routes!(polling_station_investigation_create).authorize(GSB_COORDINATOR))
+        .routes(routes!(polling_station_investigation_conclude).authorize(GSB_COORDINATOR))
+        .routes(routes!(polling_station_investigation_update).authorize(GSB_COORDINATOR))
+        .routes(routes!(polling_station_investigation_delete).authorize(GSB_COORDINATOR))
         .routes(
             routes!(polling_station_investigation_download_corrigendum_pdf)
-                .authorize(ALLOWED_ROLES),
+                .authorize(GSB_COORDINATOR),
         )
 }
 

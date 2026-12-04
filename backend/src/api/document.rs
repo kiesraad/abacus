@@ -48,16 +48,16 @@ impl ApiErrorResponse for ModelsError {
 pub fn router() -> OpenApiRouter<AppState> {
     use Role::*;
 
-    const ALLOWED_ROLES: &[Role] = &[Administrator, CoordinatorGSB];
+    const ADMIN_GSB_COORDINATOR: &[Role] = &[Administrator, CoordinatorGSB];
 
     OpenApiRouter::default()
-        .routes(routes!(election_download_n_10_1).authorize(ALLOWED_ROLES))
-        .routes(routes!(election_download_n_10_1_inlegvel).authorize(ALLOWED_ROLES))
-        .routes(routes!(election_download_n_10_2).authorize(ALLOWED_ROLES))
-        .routes(routes!(election_download_na_14_1_versie1).authorize(ALLOWED_ROLES))
-        .routes(routes!(election_download_na_31_1_inlegvel).authorize(ALLOWED_ROLES))
-        .routes(routes!(election_download_na_31_2_bijlage1).authorize(ALLOWED_ROLES))
-        .routes(routes!(election_download_na_31_2_inlegvel).authorize(ALLOWED_ROLES))
+        .routes(routes!(election_download_n_10_1).authorize(ADMIN_GSB_COORDINATOR))
+        .routes(routes!(election_download_n_10_1_inlegvel).authorize(ADMIN_GSB_COORDINATOR))
+        .routes(routes!(election_download_n_10_2).authorize(ADMIN_GSB_COORDINATOR))
+        .routes(routes!(election_download_na_14_1_versie1).authorize(ADMIN_GSB_COORDINATOR))
+        .routes(routes!(election_download_na_31_1_inlegvel).authorize(ADMIN_GSB_COORDINATOR))
+        .routes(routes!(election_download_na_31_2_bijlage1).authorize(ADMIN_GSB_COORDINATOR))
+        .routes(routes!(election_download_na_31_2_inlegvel).authorize(ADMIN_GSB_COORDINATOR))
 }
 
 #[utoipa::path(

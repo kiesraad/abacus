@@ -2,10 +2,10 @@ use apportionment::{ApportionmentDetails, ApportionmentOutput};
 use chrono::{DateTime, Local};
 use eml_nl::io::EMLWrite;
 use pdf_gen::generate_pdf;
-use sqlx::{SqliteConnection, SqlitePool};
+use sqlx::SqliteConnection;
 
 use crate::{
-    APIError, SqlitePoolExt,
+    APIError,
     api::{
         apportionment::{
             ApportionmentApiError, ApportionmentInputData, map_candidate_nomination,
@@ -103,36 +103,32 @@ async fn get_existing_csb_files(
 }
 
 pub async fn get_files_csb_election(
-    pool: &SqlitePool,
+    conn: &mut SqliteConnection,
     audit_service: AuditService,
     committee_session_id: CommitteeSessionId,
 ) -> Result<CsbFiles, APIError> {
-    let mut conn = pool.acquire().await?;
-    let committee_session = committee_session_repo::get(&mut conn, committee_session_id).await?;
+    let committee_session = committee_session_repo::get(conn, committee_session_id).await?;
 
     // Only generate files if the committee session is completed and has all the data needed
     if committee_session.status != CommitteeSessionStatus::Completed
         || committee_session.start_date_time.is_none()
-        || !are_results_complete_for_committee_session(&mut conn, committee_session.id).await?
+        || !are_results_complete_for_committee_session(conn, committee_session.id).await?
     {
         return Err(CommitteeSessionError::InvalidCommitteeSessionStatus.into());
     }
 
-    let (_, state) = get_apportionment_state(&mut conn, committee_session.election_id).await?;
+    let (_, state) = get_apportionment_state(conn, committee_session.election_id).await?;
     if !state.is_finalised() {
         return Err(ReportApiError::ApportionmentStateNotFinalised.into());
     }
 
     // Check if files exist, if so, get files from database
-    let mut files = get_existing_csb_files(&mut conn, committee_session.id).await?;
-    drop(conn);
+    let mut files = get_existing_csb_files(conn, committee_session.id).await?;
 
     // If one of the files doesn't exist, generate all and save them to the database
     if files.needs_generation() {
-        let mut tx = pool.begin_immediate().await?;
-        files = generate_and_save_files_csb_election(&mut tx, &audit_service, committee_session.id)
+        files = generate_and_save_files_csb_election(conn, &audit_service, committee_session.id)
             .await?;
-        tx.commit().await?;
     }
 
     Ok(files)
@@ -280,6 +276,7 @@ impl ResultsInputCSB {
 mod tests {
 
     use chrono::NaiveDateTime;
+    use sqlx::SqlitePool;
     use test_log::test;
 
     use super::*;
@@ -299,10 +296,13 @@ mod tests {
         let mut conn = pool.acquire().await.unwrap();
         let audit_service = AuditService::new(None, None);
 
-        let error =
-            get_files_csb_election(&pool, audit_service.clone(), CommitteeSessionId::from(801))
-                .await
-                .expect_err("committee session should not be completed");
+        let error = get_files_csb_election(
+            &mut conn,
+            audit_service.clone(),
+            CommitteeSessionId::from(801),
+        )
+        .await
+        .expect_err("committee session should not be completed");
         assert_delegated(error, &CommitteeSessionError::InvalidCommitteeSessionStatus);
 
         // Change committee session status to completed
@@ -314,10 +314,13 @@ mod tests {
         .await
         .unwrap();
 
-        let error =
-            get_files_csb_election(&pool, audit_service.clone(), CommitteeSessionId::from(801))
-                .await
-                .expect_err("committee session details should be missing");
+        let error = get_files_csb_election(
+            &mut conn,
+            audit_service.clone(),
+            CommitteeSessionId::from(801),
+        )
+        .await
+        .expect_err("committee session details should be missing");
         assert_delegated(error, &CommitteeSessionError::InvalidCommitteeSessionStatus);
 
         // Change committee session details
@@ -330,10 +333,13 @@ mod tests {
         .await
         .unwrap();
 
-        let error =
-            get_files_csb_election(&pool, audit_service.clone(), CommitteeSessionId::from(801))
-                .await
-                .expect_err("apportionment state should not be finalised");
+        let error = get_files_csb_election(
+            &mut conn,
+            audit_service.clone(),
+            CommitteeSessionId::from(801),
+        )
+        .await
+        .expect_err("apportionment state should not be finalised");
         assert_delegated(error, &ReportApiError::ApportionmentStateNotFinalised);
 
         // Finalise apportionment state
@@ -343,9 +349,12 @@ mod tests {
         .await
         .unwrap();
 
-        let result =
-            get_files_csb_election(&pool, audit_service.clone(), CommitteeSessionId::from(801))
-                .await;
+        let result = get_files_csb_election(
+            &mut conn,
+            audit_service.clone(),
+            CommitteeSessionId::from(801),
+        )
+        .await;
         assert!(result.is_ok());
     }
 
@@ -385,10 +394,13 @@ mod tests {
 
         // Files should be generated exactly once
         for _ in 1..=2 {
-            let files =
-                get_files_csb_election(&pool, audit_service.clone(), CommitteeSessionId::from(801))
-                    .await
-                    .expect("should return files");
+            let files = get_files_csb_election(
+                &mut conn,
+                audit_service.clone(),
+                CommitteeSessionId::from(801),
+            )
+            .await
+            .expect("should return files");
             let eml_results = files
                 .results_eml
                 .expect("should have generated results eml");

@@ -15,7 +15,7 @@ use crate::{
 pub fn router() -> OpenApiRouter<AppState> {
     use Role::*;
 
-    const ALLOWED_ROLES: &[Role] = &[
+    const ADMIN_COORDINATOR: &[Role] = &[
         Administrator,
         CoordinatorCSB,
         CoordinatorHSB,
@@ -23,8 +23,8 @@ pub fn router() -> OpenApiRouter<AppState> {
     ];
 
     OpenApiRouter::default()
-        .routes(routes!(audit_log_list).authorize(ALLOWED_ROLES))
-        .routes(routes!(audit_log_list_users).authorize(ALLOWED_ROLES))
+        .routes(routes!(audit_log_list).authorize(ADMIN_COORDINATOR))
+        .routes(routes!(audit_log_list_users).authorize(ADMIN_COORDINATOR))
 }
 
 #[derive(Debug, Serialize, Deserialize, ToSchema)]

@@ -165,8 +165,8 @@ pub struct ClaimDataEntryResponse {
 pub fn router() -> OpenApiRouter<AppState> {
     use Role::*;
 
-    const TYPIST: &[Role] = &[TypistCSB, TypistGSB];
-    const COORDINATOR: &[Role] = &[CoordinatorCSB, CoordinatorGSB];
+    const TYPIST: &[Role] = &[TypistCSB, TypistHSB, TypistGSB];
+    const COORDINATOR: &[Role] = &[CoordinatorCSB, CoordinatorHSB, CoordinatorGSB];
     const ALL_ROLES: &[Role] = Role::VARIANTS;
 
     OpenApiRouter::default()
@@ -3500,7 +3500,10 @@ mod tests {
 
         #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_2"))))]
         async fn test_committee_category_authorization_err(pool: SqlitePool) {
-            let results = call_handlers(pool, Role::TypistCSB, Role::CoordinatorCSB).await;
+            let results = call_handlers(pool.clone(), Role::TypistCSB, Role::CoordinatorCSB).await;
+            assert_committee_category_authorization_err(results).await;
+
+            let results = call_handlers(pool, Role::TypistHSB, Role::CoordinatorHSB).await;
             assert_committee_category_authorization_err(results).await;
         }
 

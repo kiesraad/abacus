@@ -3500,7 +3500,10 @@ mod tests {
 
         #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_2"))))]
         async fn test_committee_category_authorization_err(pool: SqlitePool) {
-            let results = call_handlers(pool, Role::TypistCSB, Role::CoordinatorCSB).await;
+            let results = call_handlers(pool.clone(), Role::TypistCSB, Role::CoordinatorCSB).await;
+            assert_committee_category_authorization_err(results).await;
+
+            let results = call_handlers(pool, Role::TypistHSB, Role::CoordinatorHSB).await;
             assert_committee_category_authorization_err(results).await;
         }
 

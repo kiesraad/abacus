@@ -6,7 +6,6 @@ use crate::{
     APIError,
     api::apportionment::{
         ApportionmentApiError, ApportionmentInputData, ElectionApportionmentResponse,
-        map_candidate_nomination, map_seat_assignment,
     },
     domain::{
         apportionment::{
@@ -28,6 +27,7 @@ use crate::{
         apportionment_state_repo, committee_session_repo, data_entry_repo, election_repo,
     },
     service,
+    service::{map_candidate_nomination, map_seat_assignment},
 };
 
 #[derive(Serialize)]

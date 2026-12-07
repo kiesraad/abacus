@@ -7,10 +7,7 @@ use sqlx::SqliteConnection;
 use crate::{
     APIError,
     api::{
-        apportionment::{
-            ApportionmentApiError, ApportionmentInputData, map_candidate_nomination,
-            map_seat_assignment,
-        },
+        apportionment::{ApportionmentApiError, ApportionmentInputData},
         report::ReportApiError,
     },
     domain::{
@@ -37,7 +34,10 @@ use crate::{
         committee_session_repo, data_entry_repo::are_results_complete_for_committee_session,
         file_repo,
     },
-    service::{get_apportionment_state, report::file_saver::FileSaver},
+    service::{
+        get_apportionment_state, map_candidate_nomination, map_seat_assignment,
+        report::file_saver::FileSaver,
+    },
 };
 
 async fn generate_and_save_files_csb_election(

@@ -258,14 +258,16 @@ mod tests {
     use test_log::test;
 
     use crate::{
-        api::apportionment::{ApportionmentInputData, map_seat_assignment},
+        api::apportionment::ApportionmentInputData,
         domain::{
             election::{
                 CommitteeCategory, ElectionCategory, ElectionWithPoliticalGroups,
                 tests::election_fixture_with_given_number_of_seats,
             },
-            models::election_totals::ElectionTotalsCSB,
-            models::enriched_seat_assignment::EnrichedSeatAssignment,
+            models::{
+                election_totals::ElectionTotalsCSB,
+                enriched_seat_assignment::EnrichedSeatAssignment,
+            },
             results::{
                 political_group_candidate_votes::create_political_group_candidate_votes,
                 political_group_total_votes::PoliticalGroupTotalVotes, voters_counts::VotersCounts,
@@ -273,6 +275,7 @@ mod tests {
             },
             tabulation::{CommitteeSpecificTotals, DifferencesTotals, ElectionTotals, SumCount},
         },
+        service::map_seat_assignment,
     };
 
     fn get_election_totals(

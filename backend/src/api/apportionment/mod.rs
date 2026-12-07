@@ -3,13 +3,9 @@ use axum::http::StatusCode;
 use utoipa_axum::{router::OpenApiRouter, routes};
 
 mod handlers;
-mod mapping;
 mod structs;
 
-pub use self::{
-    mapping::{map_candidate_nomination, map_seat_assignment},
-    structs::{ApportionmentInputData, ElectionApportionmentResponse},
-};
+pub use self::structs::{ApportionmentInputData, ElectionApportionmentResponse};
 use crate::{
     APIError, AppState,
     api::middleware::authentication::RouteAuthorization,

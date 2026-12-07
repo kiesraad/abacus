@@ -12,7 +12,7 @@ use strum::VariantArray;
 use test_log::test;
 
 use crate::{
-    api::apportionment::{ApportionmentInputData, map_candidate_nomination, map_seat_assignment},
+    api::apportionment::ApportionmentInputData,
     domain::{
         committee_session::{CommitteeSession, CommitteeSessionId},
         committee_session_status::CommitteeSessionStatus,
@@ -62,6 +62,7 @@ use crate::{
             ElectionTotals, GSBTotals, SumCount,
         },
     },
+    service::{map_candidate_nomination, map_seat_assignment},
 };
 
 fn random_string(rng: &mut impl RngExt, length: usize) -> String {

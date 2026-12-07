@@ -126,7 +126,7 @@ mod tests {
     use test_log::test;
 
     use crate::{
-        api::apportionment::{ApportionmentInputData, map_candidate_nomination},
+        api::apportionment::ApportionmentInputData,
         domain::{
             election::{
                 CommitteeCategory, ElectionCategory,
@@ -135,6 +135,7 @@ mod tests {
             models::enriched_candidate_nomination::EnrichedCandidateNomination,
             results::political_group_candidate_votes::create_political_group_candidate_votes,
         },
+        service::map_candidate_nomination,
     };
 
     #[test]

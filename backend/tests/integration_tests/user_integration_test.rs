@@ -198,10 +198,12 @@ mod user_list {
 mod user_create {
     use std::net::SocketAddr;
 
+    use abacus::domain::role::Role;
     use axum::http::HeaderValue;
     use hyper::StatusCode;
     use reqwest::Response;
     use sqlx::SqlitePool;
+    use strum::VariantArray;
     use test_log::test;
 
     use crate::{
@@ -334,129 +336,35 @@ mod user_create {
     }
 
     #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("users"))))]
-    async fn test_coordinator_gsb_can_only_create_gsb_typists(pool: SqlitePool) {
+    async fn test_coordinator_can_only_create_typists_of_their_own_type(pool: SqlitePool) {
+        let cases = [
+            (CoordinatorGSB, Role::TypistGSB),
+            (CoordinatorHSB, Role::TypistHSB),
+            (CoordinatorCSB, Role::TypistCSB),
+        ];
         let addr = serve_api(pool).await;
-        let coordinator_cookie = login(&addr, CoordinatorGSB).await;
-        let mut data = serde_json::json!({
-            "role": "typist_gsb",
-            "username": "new_typist",
-            "fullname": "New Typist",
-            "temp_password": "MyLongPassword13"
-        });
-        let response = post_user_create(addr, &coordinator_cookie, &data).await;
-        assert_eq!(response.status(), StatusCode::CREATED);
-        let body: serde_json::Value = response.json().await.unwrap();
-        assert_eq!(body["role"], "typist_gsb");
-        assert_eq!(body["username"], "new_typist");
-
-        data["username"] = serde_json::json!("new_user");
-        data["role"] = serde_json::json!("typist_hsb");
-        let response = post_user_create(addr, &coordinator_cookie, &data).await;
-        assert_eq!(response.status(), StatusCode::FORBIDDEN);
-
-        data["role"] = serde_json::json!("typist_csb");
-        let response = post_user_create(addr, &coordinator_cookie, &data).await;
-        assert_eq!(response.status(), StatusCode::FORBIDDEN);
-
-        data["role"] = serde_json::json!("administrator");
-        let response = post_user_create(addr, &coordinator_cookie, &data).await;
-        assert_eq!(response.status(), StatusCode::FORBIDDEN);
-
-        data["role"] = serde_json::json!("coordinator_gsb");
-        let response = post_user_create(addr, &coordinator_cookie, &data).await;
-        assert_eq!(response.status(), StatusCode::FORBIDDEN);
-
-        data["role"] = serde_json::json!("coordinator_hsb");
-        let response = post_user_create(addr, &coordinator_cookie, &data).await;
-        assert_eq!(response.status(), StatusCode::FORBIDDEN);
-
-        data["role"] = serde_json::json!("coordinator_csb");
-        let response = post_user_create(addr, &coordinator_cookie, &data).await;
-        assert_eq!(response.status(), StatusCode::FORBIDDEN);
-    }
-
-    #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("users"))))]
-    async fn test_coordinator_hsb_can_only_create_hsb_typists(pool: SqlitePool) {
-        let addr = serve_api(pool).await;
-        let coordinator_cookie = login(&addr, CoordinatorHSB).await;
-        let mut data = serde_json::json!({
-            "role": "typist_hsb",
-            "username": "new_typist",
-            "fullname": "New Typist",
-            "temp_password": "MyLongPassword13"
-        });
-        let response = post_user_create(addr, &coordinator_cookie, &data).await;
-        assert_eq!(response.status(), StatusCode::CREATED);
-        let body: serde_json::Value = response.json().await.unwrap();
-        assert_eq!(body["role"], "typist_hsb");
-        assert_eq!(body["username"], "new_typist");
-
-        data["username"] = serde_json::json!("new_user");
-        data["role"] = serde_json::json!("typist_gsb");
-        let response = post_user_create(addr, &coordinator_cookie, &data).await;
-        assert_eq!(response.status(), StatusCode::FORBIDDEN);
-
-        data["role"] = serde_json::json!("typist_csb");
-        let response = post_user_create(addr, &coordinator_cookie, &data).await;
-        assert_eq!(response.status(), StatusCode::FORBIDDEN);
-
-        data["role"] = serde_json::json!("administrator");
-        let response = post_user_create(addr, &coordinator_cookie, &data).await;
-        assert_eq!(response.status(), StatusCode::FORBIDDEN);
-
-        data["role"] = serde_json::json!("coordinator_gsb");
-        let response = post_user_create(addr, &coordinator_cookie, &data).await;
-        assert_eq!(response.status(), StatusCode::FORBIDDEN);
-
-        data["role"] = serde_json::json!("coordinator_hsb");
-        let response = post_user_create(addr, &coordinator_cookie, &data).await;
-        assert_eq!(response.status(), StatusCode::FORBIDDEN);
-
-        data["role"] = serde_json::json!("coordinator_csb");
-        let response = post_user_create(addr, &coordinator_cookie, &data).await;
-        assert_eq!(response.status(), StatusCode::FORBIDDEN);
-    }
-
-    #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("users"))))]
-    async fn test_coordinator_csb_can_only_create_csb_typists(pool: SqlitePool) {
-        let addr = serve_api(pool).await;
-        let coordinator_cookie = login(&addr, CoordinatorCSB).await;
-        let mut data = serde_json::json!({
-            "role": "typist_csb",
-            "username": "new_typist",
-            "fullname": "New Typist",
-            "temp_password": "MyLongPassword13"
-        });
-        let response = post_user_create(addr, &coordinator_cookie, &data).await;
-        assert_eq!(response.status(), StatusCode::CREATED);
-        let body: serde_json::Value = response.json().await.unwrap();
-        assert_eq!(body["role"], "typist_csb");
-        assert_eq!(body["username"], "new_typist");
-
-        data["username"] = serde_json::json!("new_user");
-        data["role"] = serde_json::json!("typist_gsb");
-        let response = post_user_create(addr, &coordinator_cookie, &data).await;
-        assert_eq!(response.status(), StatusCode::FORBIDDEN);
-
-        data["role"] = serde_json::json!("typist_hsb");
-        let response = post_user_create(addr, &coordinator_cookie, &data).await;
-        assert_eq!(response.status(), StatusCode::FORBIDDEN);
-
-        data["role"] = serde_json::json!("administrator");
-        let response = post_user_create(addr, &coordinator_cookie, &data).await;
-        assert_eq!(response.status(), StatusCode::FORBIDDEN);
-
-        data["role"] = serde_json::json!("coordinator_gsb");
-        let response = post_user_create(addr, &coordinator_cookie, &data).await;
-        assert_eq!(response.status(), StatusCode::FORBIDDEN);
-
-        data["role"] = serde_json::json!("coordinator_hsb");
-        let response = post_user_create(addr, &coordinator_cookie, &data).await;
-        assert_eq!(response.status(), StatusCode::FORBIDDEN);
-
-        data["role"] = serde_json::json!("coordinator_csb");
-        let response = post_user_create(addr, &coordinator_cookie, &data).await;
-        assert_eq!(response.status(), StatusCode::FORBIDDEN);
+        for (coordinator, typist_role) in cases {
+            let coordinator_cookie = login(&addr, coordinator).await;
+            for role in Role::VARIANTS {
+                let data = serde_json::json!({
+                    "role": role,
+                    "username": format!("new_{role}"),
+                    "fullname": "New User",
+                    "temp_password": "MyLongPassword13"
+                });
+                let response = post_user_create(addr, &coordinator_cookie, &data).await;
+                let expected = if *role == typist_role {
+                    StatusCode::CREATED
+                } else {
+                    StatusCode::FORBIDDEN
+                };
+                assert_eq!(
+                    response.status(),
+                    expected,
+                    "{typist_role} coordinator creates {role}"
+                );
+            }
+        }
     }
 }
 

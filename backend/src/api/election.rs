@@ -25,9 +25,9 @@ use crate::{
         },
         committee_session_status::CommitteeSessionStatus,
         election::{
-            CommitteeCategory, CommitteeDistrict, Election, ElectionCategory, ElectionDomain,
-            ElectionId, ElectionNumberOfVotersChangeRequest, ElectionWithPoliticalGroups,
-            NewElection, RegionDetails, RegionKey, VoteCountingMethod,
+            CommitteeCategory, CommitteeDistrict, Election, ElectionDomain, ElectionId,
+            ElectionNumberOfVotersChangeRequest, ElectionWithPoliticalGroups, NewElection,
+            RegionDetails, RegionKey, VoteCountingMethod,
         },
         investigation::PollingStationInvestigation,
         polling_station::{PollingStationRequest, PollingStationResponse, PollingStationsRequest},

@@ -25,9 +25,9 @@ use crate::{
         },
         committee_session_status::CommitteeSessionStatus,
         election::{
-            CommitteeCategory, CommitteeDistrict, Election, ElectionDomain, ElectionId,
-            ElectionNumberOfVotersChangeRequest, ElectionWithPoliticalGroups, NewElection,
-            RegionDetails, RegionKey, VoteCountingMethod,
+            CommitteeCategory, CommitteeDistrict, Election, ElectionCategory, ElectionDomain,
+            ElectionId, ElectionNumberOfVotersChangeRequest, ElectionWithPoliticalGroups,
+            NewElection, RegionDetails, RegionKey, VoteCountingMethod,
         },
         investigation::PollingStationInvestigation,
         polling_station::{PollingStationRequest, PollingStationResponse, PollingStationsRequest},
@@ -790,17 +790,16 @@ async fn import_hsb_election(
         }
     }
 
-    let region_key = new_election
-        .district
-        .region_details()
-        .ok_or(EMLImportError::MissingDistrict)?
-        .key;
-    let sub_committees = election_tree_details
-        .get_subcommittees(region_key)
-        .into_iter()
-        // Filter out NBSB, it is not entered by a HSB
-        .filter(|r| r.responsible_region.key.number != Some(NBSB_REGION_NUMBER))
-        .collect::<Vec<_>>();
+    let sub_committees = if let Some(region_key) = edu.selected_region {
+        election_tree_details
+            .get_subcommittees(region_key)
+            .into_iter()
+            // Filter out NBSB, it is not entered by a HSB
+            .filter(|r| r.responsible_region.key.number != Some(NBSB_REGION_NUMBER))
+            .collect::<Vec<_>>()
+    } else {
+        vec![]
+    };
 
     let mut tx = pool.begin_immediate().await?;
     let election = create_election_with_committee_session(

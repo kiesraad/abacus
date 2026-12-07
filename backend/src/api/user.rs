@@ -29,14 +29,19 @@ use crate::{
 pub fn user_router() -> OpenApiRouter<AppState> {
     use Role::*;
 
-    const ALLOWED_ROLES: &[Role] = &[Administrator, CoordinatorCSB, CoordinatorGSB];
+    const ADMIN_COORDINATOR: &[Role] = &[
+        Administrator,
+        CoordinatorCSB,
+        CoordinatorHSB,
+        CoordinatorGSB,
+    ];
 
     OpenApiRouter::default()
-        .routes(routes!(user_list).authorize(ALLOWED_ROLES))
-        .routes(routes!(user_create).authorize(ALLOWED_ROLES))
-        .routes(routes!(user_get).authorize(ALLOWED_ROLES))
-        .routes(routes!(user_update).authorize(ALLOWED_ROLES))
-        .routes(routes!(user_delete).authorize(ALLOWED_ROLES))
+        .routes(routes!(user_list).authorize(ADMIN_COORDINATOR))
+        .routes(routes!(user_create).authorize(ADMIN_COORDINATOR))
+        .routes(routes!(user_get).authorize(ADMIN_COORDINATOR))
+        .routes(routes!(user_update).authorize(ADMIN_COORDINATOR))
+        .routes(routes!(user_delete).authorize(ADMIN_COORDINATOR))
 }
 
 #[derive(Serialize, Deserialize, ToSchema)]
@@ -64,8 +69,9 @@ async fn user_list(
 
     let role_filter = match user.role() {
         Role::CoordinatorCSB => Some(Role::TypistCSB),
+        Role::CoordinatorHSB => Some(Role::TypistHSB),
         Role::CoordinatorGSB => Some(Role::TypistGSB),
-        _ => None,
+        Role::Administrator | Role::TypistCSB | Role::TypistHSB | Role::TypistGSB => None,
     };
 
     Ok(Json(UserListResponse {

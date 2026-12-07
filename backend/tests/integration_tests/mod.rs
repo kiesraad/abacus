@@ -4,6 +4,7 @@ pub mod backup_integration_test;
 pub mod committee_session_integration_test;
 pub mod data_entries_integration_test;
 pub mod data_entries_resolve_integration_test;
+pub mod document_integration_test;
 pub mod election_admin_integration_test;
 pub mod election_integration_test;
 pub mod init_tls_test;

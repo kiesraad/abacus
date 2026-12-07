@@ -53,7 +53,7 @@ pub fn router() -> OpenApiRouter<AppState> {
     const ALL_ROLES: &[Role] = Role::VARIANTS;
     const ADMIN: &[Role] = &[Administrator];
     const ADMIN_GSB_COORDINATOR: &[Role] = &[Administrator, CoordinatorGSB];
-    const CSB_COORDINATOR: &[Role] = &[CoordinatorCSB];
+    const HSB_CSB_COORDINATOR: &[Role] = &[CoordinatorHSB, CoordinatorCSB];
 
     OpenApiRouter::default()
         .routes(routes!(election_import_validate).authorize(ADMIN))
@@ -63,11 +63,11 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(election_number_of_voters_change).authorize(ADMIN_GSB_COORDINATOR))
         .routes(
             routes!(handlers::data_entry_import::election_data_entry_import_validate)
-                .authorize(CSB_COORDINATOR),
+                .authorize(HSB_CSB_COORDINATOR),
         )
         .routes(
             routes!(handlers::data_entry_import::election_data_entry_import)
-                .authorize(CSB_COORDINATOR),
+                .authorize(HSB_CSB_COORDINATOR),
         )
 }
 
@@ -172,8 +172,9 @@ pub async fn election_list(
     let mut conn = pool.acquire().await?;
     let committee_category_filter = match user.role() {
         Role::CoordinatorCSB | Role::TypistCSB => Some(CommitteeCategory::CSB),
+        Role::CoordinatorHSB | Role::TypistHSB => Some(CommitteeCategory::HSB),
         Role::CoordinatorGSB | Role::TypistGSB => Some(CommitteeCategory::GSB),
-        _ => None,
+        Role::Administrator => None,
     };
 
     let elections = election_repo::list(&mut conn, committee_category_filter).await?;
@@ -970,7 +971,10 @@ mod tests {
 
     #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_2"))))]
     async fn test_committee_category_authorization_err(pool: SqlitePool) {
-        let results = call_handlers(pool, Role::CoordinatorCSB).await;
+        let results = call_handlers(pool.clone(), Role::CoordinatorCSB).await;
+        assert_committee_category_authorization_err(results).await;
+
+        let results = call_handlers(pool, Role::CoordinatorHSB).await;
         assert_committee_category_authorization_err(results).await;
     }
 

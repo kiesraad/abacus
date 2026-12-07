@@ -94,7 +94,7 @@ impl AsAuditEvent for CommitteeSessionDeletedAuditData {
 pub fn router() -> OpenApiRouter<AppState> {
     use Role::*;
 
-    const COORDINATOR: &[Role] = &[CoordinatorCSB, CoordinatorGSB];
+    const COORDINATOR: &[Role] = &[CoordinatorCSB, CoordinatorHSB, CoordinatorGSB];
     const COORDINATOR_GSB: &[Role] = &[CoordinatorGSB];
 
     OpenApiRouter::default()
@@ -455,7 +455,10 @@ mod tests {
 
     #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_2"))))]
     async fn test_committee_category_authorization_err(pool: SqlitePool) {
-        let results = call_handlers(pool, Role::CoordinatorCSB).await;
+        let results = call_handlers(pool.clone(), Role::CoordinatorCSB).await;
+        assert_committee_category_authorization_err(results).await;
+
+        let results = call_handlers(pool, Role::CoordinatorHSB).await;
         assert_committee_category_authorization_err(results).await;
     }
 

@@ -299,7 +299,7 @@ mod tests {
         }
     }
 
-    #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_5_with_results"))))]
+    #[test(sqlx::test(fixtures(path = "../../../fixtures", scripts("election_5_with_results"))))]
     async fn test_process_requires_csb_election(pool: SqlitePool) {
         let mut conn = pool.acquire().await.unwrap();
         let election = election_repo::get(&mut conn, ElectionId::from(5))
@@ -313,7 +313,7 @@ mod tests {
         assert_delegated(err, &ApportionmentApiError::NotCSBElection);
     }
 
-    #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_5_with_results"))))]
+    #[test(sqlx::test(fixtures(path = "../../../fixtures", scripts("election_5_with_results"))))]
     async fn test_get_state_requires_csb_election(pool: SqlitePool) {
         let mut conn = pool.acquire().await.unwrap();
 
@@ -324,7 +324,10 @@ mod tests {
         assert_delegated(err, &ApportionmentApiError::NotCSBElection);
     }
 
-    #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_8_csb_with_results"))))]
+    #[test(sqlx::test(fixtures(
+        path = "../../../fixtures",
+        scripts("election_8_csb_with_results")
+    )))]
     async fn test_election_not_found(pool: SqlitePool) {
         let mut conn = pool.acquire().await.unwrap();
 
@@ -344,7 +347,10 @@ mod tests {
         );
     }
 
-    #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_8_csb_with_results"))))]
+    #[test(sqlx::test(fixtures(
+        path = "../../../fixtures",
+        scripts("election_8_csb_with_results")
+    )))]
     async fn test_invalid_committee_session_status(pool: SqlitePool) {
         let mut conn = pool.acquire().await.unwrap();
 
@@ -362,7 +368,10 @@ mod tests {
         assert_delegated(err, &ApportionmentApiError::CommitteeSessionNotCompleted);
     }
 
-    #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_8_csb_with_results"))))]
+    #[test(sqlx::test(fixtures(
+        path = "../../../fixtures",
+        scripts("election_8_csb_with_results")
+    )))]
     async fn test_get_apportionment_state_not_found(pool: SqlitePool) {
         let mut conn = pool.acquire().await.unwrap();
 
@@ -378,7 +387,10 @@ mod tests {
         assert_eq!(state, ApportionmentState::Uninitialised);
     }
 
-    #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_8_csb_with_results"))))]
+    #[test(sqlx::test(fixtures(
+        path = "../../../fixtures",
+        scripts("election_8_csb_with_results")
+    )))]
     async fn test_update_apportionment_state_not_found(pool: SqlitePool) {
         let mut conn = pool.acquire().await.unwrap();
 
@@ -405,7 +417,10 @@ mod tests {
         assert_eq!(state, Some(ApportionmentState::Uninitialised));
     }
 
-    #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_8_csb_with_results"))))]
+    #[test(sqlx::test(fixtures(
+        path = "../../../fixtures",
+        scripts("election_8_csb_with_results")
+    )))]
     async fn test_update_apportionment_state(pool: SqlitePool) {
         let mut conn = pool.acquire().await.unwrap();
 

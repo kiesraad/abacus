@@ -9,7 +9,7 @@ use sqlx::{SqliteConnection, SqlitePool};
 use utoipa_axum::{router::OpenApiRouter, routes};
 
 use crate::{
-    APIError, AppState, ErrorResponse,
+    APIError, AppState, ErrorResponse, SqlitePoolExt,
     api::middleware::authentication::RouteAuthorization,
     domain::{
         committee_session::{CommitteeSession, CommitteeSessionId},
@@ -143,16 +143,16 @@ pub async fn election_download_zip_results_gsb(
     audit_service: AuditService,
     Path((election_id, committee_session_id)): Path<(ElectionId, CommitteeSessionId)>,
 ) -> Result<impl IntoResponse, APIError> {
-    let mut conn = pool.acquire().await?;
+    let mut tx = pool.begin_immediate().await?;
 
     let committee_category =
-        committee_session_repo::get_committee_category(&mut conn, committee_session_id).await?;
+        committee_session_repo::get_committee_category(&mut tx, committee_session_id).await?;
     user.role().is_authorized(committee_category)?;
 
     let (election, committee_session) =
-        get_election_committee_session(&mut conn, election_id, committee_session_id).await?;
-    let files = get_files_gsb_election(&pool, audit_service, committee_session.id).await?;
-    drop(conn);
+        get_election_committee_session(&mut tx, election_id, committee_session_id).await?;
+    let files = get_files_gsb_election(&mut tx, audit_service, committee_session.id).await?;
+    tx.commit().await?;
 
     let base_name = if committee_session.is_next_session() {
         "correctie"
@@ -235,16 +235,16 @@ pub async fn election_download_zip_results_csb(
     audit_service: AuditService,
     Path((election_id, committee_session_id)): Path<(ElectionId, CommitteeSessionId)>,
 ) -> Result<impl IntoResponse, APIError> {
-    let mut conn = pool.acquire().await?;
+    let mut tx = pool.begin_immediate().await?;
 
     let committee_category =
-        committee_session_repo::get_committee_category(&mut conn, committee_session_id).await?;
+        committee_session_repo::get_committee_category(&mut tx, committee_session_id).await?;
     user.role().is_authorized(committee_category)?;
 
     let (election, committee_session) =
-        get_election_committee_session(&mut conn, election_id, committee_session_id).await?;
-    let files = get_files_csb_election(&pool, audit_service, committee_session.id).await?;
-    drop(conn);
+        get_election_committee_session(&mut tx, election_id, committee_session_id).await?;
+    let files = get_files_csb_election(&mut tx, audit_service, committee_session.id).await?;
+    tx.commit().await?;
 
     let created_at = files.created_at().with_timezone(&Local);
     let download_zip_filename =
@@ -301,16 +301,16 @@ pub async fn election_download_zip_attachment_csb(
     audit_service: AuditService,
     Path((election_id, committee_session_id)): Path<(ElectionId, CommitteeSessionId)>,
 ) -> Result<impl IntoResponse, APIError> {
-    let mut conn = pool.acquire().await?;
+    let mut tx = pool.begin_immediate().await?;
 
     let committee_category =
-        committee_session_repo::get_committee_category(&mut conn, committee_session_id).await?;
+        committee_session_repo::get_committee_category(&mut tx, committee_session_id).await?;
     user.role().is_authorized(committee_category)?;
 
     let (election, committee_session) =
-        get_election_committee_session(&mut conn, election_id, committee_session_id).await?;
-    let files = get_files_csb_election(&pool, audit_service, committee_session.id).await?;
-    drop(conn);
+        get_election_committee_session(&mut tx, election_id, committee_session_id).await?;
+    let files = get_files_csb_election(&mut tx, audit_service, committee_session.id).await?;
+    tx.commit().await?;
 
     let created_at = files.created_at().with_timezone(&Local);
     let download_zip_filename = download_zip_filename("model-p22-2-bijlage", &election, created_at);
@@ -362,16 +362,16 @@ pub async fn election_download_zip_total_counts_csb(
     audit_service: AuditService,
     Path((election_id, committee_session_id)): Path<(ElectionId, CommitteeSessionId)>,
 ) -> Result<impl IntoResponse, APIError> {
-    let mut conn = pool.acquire().await?;
+    let mut tx = pool.begin_immediate().await?;
 
     let committee_category =
-        committee_session_repo::get_committee_category(&mut conn, committee_session_id).await?;
+        committee_session_repo::get_committee_category(&mut tx, committee_session_id).await?;
     user.role().is_authorized(committee_category)?;
 
     let (election, committee_session) =
-        get_election_committee_session(&mut conn, election_id, committee_session_id).await?;
-    let files = get_files_csb_election(&pool, audit_service, committee_session.id).await?;
-    drop(conn);
+        get_election_committee_session(&mut tx, election_id, committee_session_id).await?;
+    let files = get_files_csb_election(&mut tx, audit_service, committee_session.id).await?;
+    tx.commit().await?;
 
     let created_at = files.created_at().with_timezone(&Local);
     let download_zip_filename =

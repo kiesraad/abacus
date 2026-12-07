@@ -326,15 +326,9 @@ impl ElectionTreeDetails {
 
     /// Get all subcommittees belonging to the provided CommitteeDistrict
     /// Note that this includes NBSB
-    pub fn get_subcommittees(
-        &self,
-        committee_district: &CommitteeDistrict,
-    ) -> Vec<CommitteeDetails> {
-        let Some(region_key) = committee_district.region_details().map(|rd| Some(rd.key)) else {
-            return vec![];
-        };
+    pub fn get_subcommittees(&self, region_key: RegionKey) -> Vec<CommitteeDetails> {
         self.all_committees()
-            .filter(|c| c.responsible_region.superior_region_key == region_key)
+            .filter(|c| c.responsible_region.superior_region_key == Some(region_key))
             .cloned()
             .collect()
     }

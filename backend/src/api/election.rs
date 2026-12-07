@@ -790,9 +790,13 @@ async fn import_hsb_election(
         }
     }
 
-    let district = new_election.district.clone();
+    let region_key = new_election
+        .district
+        .region_details()
+        .ok_or(EMLImportError::MissingDistrict)?
+        .key;
     let sub_committees = election_tree_details
-        .get_subcommittees(&district)
+        .get_subcommittees(region_key)
         .into_iter()
         // Filter out NBSB, it is not entered by a HSB
         .filter(|r| r.responsible_region.key.number != Some(NBSB_REGION_NUMBER))

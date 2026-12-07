@@ -22,7 +22,7 @@ export function SelectCommitteeCategory() {
   }
 
   // Only TK HSB is supported
-  const hsbShown = state.election.category === "HouseOfRepresentatives";
+  const hsbHidden = state.election.category !== "HouseOfRepresentatives";
   // PS & TK CSB are not supported yet
   const csbDisabled = state.election.category === "Provincial" || state.election.category === "HouseOfRepresentatives";
 
@@ -33,7 +33,7 @@ export function SelectCommitteeCategory() {
     if (
       !isOneOf(committeeCategoryValues, committeeCategory) ||
       (committeeCategory === "CSB" && csbDisabled) ||
-      (committeeCategory === "HSB" && !hsbShown)
+      (committeeCategory === "HSB" && hsbHidden)
     ) {
       return;
     }
@@ -73,7 +73,7 @@ export function SelectCommitteeCategory() {
                 defaultValue={"GSB"}
                 defaultChecked={state.committeeCategory === "GSB" || !state.committeeCategory}
               ></ChoiceList.Radio>
-              {hsbShown && (
+              {!hsbHidden && (
                 <ChoiceList.Radio
                   id="hsb"
                   name={"committee_category"}

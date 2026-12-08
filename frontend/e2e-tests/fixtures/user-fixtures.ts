@@ -11,6 +11,12 @@ export type UserFixtures = {
   typistOneGSB: { page: Page; request: APIRequestContext };
   // page and request fixture for GSB typist two
   typistTwoGSB: { page: Page; request: APIRequestContext };
+  // page and request fixture for HSB coordinator
+  coordinatorOneHSB: { page: Page; request: APIRequestContext };
+  // page and request fixture for HSB typist one
+  typistOneHSB: { page: Page; request: APIRequestContext };
+  // page and request fixture for HSB typist two
+  typistTwoHSB: { page: Page; request: APIRequestContext };
   // page and request fixture for CSB coordinator
   coordinatorOneCSB: { page: Page; request: APIRequestContext };
   // page and request fixture for CSB typist one
@@ -44,6 +50,24 @@ export const userFixtures = base.extend<UserFixtures>({
   },
   typistTwoGSB: async ({ browser }, use) => {
     const context = await browser.newContext({ storageState: "e2e-tests/state/typist2-GSB.json" });
+    const page = await context.newPage();
+    await use({ page: page, request: context.request });
+    await context.close();
+  },
+  coordinatorOneHSB: async ({ browser }, use) => {
+    const context = await browser.newContext({ storageState: "e2e-tests/state/coordinator1-HSB.json" });
+    const page = await context.newPage();
+    await use({ page: page, request: context.request });
+    await context.close();
+  },
+  typistOneHSB: async ({ browser }, use) => {
+    const context = await browser.newContext({ storageState: "e2e-tests/state/typist1-HSB.json" });
+    const page = await context.newPage();
+    await use({ page: page, request: context.request });
+    await context.close();
+  },
+  typistTwoHSB: async ({ browser }, use) => {
+    const context = await browser.newContext({ storageState: "e2e-tests/state/typist2-HSB.json" });
     const page = await context.newPage();
     await use({ page: page, request: context.request });
     await context.close();

@@ -5,7 +5,7 @@ import { DataEntryImportCheckAndSavePgObj } from "e2e-tests/page-objects/data_en
 import { DataEntryImportHashCheckPgObj } from "e2e-tests/page-objects/data_entry_import/DataEntryImportHashCheckPgObj";
 import { DataEntryImportPgObj } from "e2e-tests/page-objects/data_entry_import/DataEntryImportPgObj";
 import { ElectionStatus } from "e2e-tests/page-objects/election/ElectionStatusPgObj";
-import { eml510b, eml510b_AB } from "e2e-tests/test-data/eml-files";
+import { eml510b, eml510b_AB, eml510b_TK } from "e2e-tests/test-data/eml-files";
 import { zipSync } from "fflate";
 
 const [emlData, signatureData] = await Promise.all([readFile(eml510b.emlPath), readFile(eml510b.signaturePath)]);
@@ -68,8 +68,8 @@ async function openImportPage(page: Page, electionId: number): Promise<DataEntry
   return dataEntryImportPage;
 }
 
-test.describe(`data entry import GSB 510b into CSB election`, () => {
-  test("imports a GSB count file, shows it as imported and refuses a second import", async ({
+test.describe(`data entry import GSB 510b`, () => {
+  test("imports a GSB count file into CSB election, shows it as imported and refuses a second import", async ({
     coordinatorOneCSB,
     electionCSBWSWithSubCommitteesCertificate,
   }) => {
@@ -140,6 +140,85 @@ test.describe(`data entry import GSB 510b into CSB election`, () => {
     // Upload same zip again (error `DataEntryAlreadyImported`).
     await dataEntryImportPage.uploadFile({
       name: eml510b_AB.zipFileName,
+      mimeType: "application/zip",
+      buffer: zipValid,
+    });
+    await expect(dataEntryImportPage.errorDataEntryAlreadyImported).toBeVisible();
+    await dataEntryImportPage.buttonAbort.click();
+    await expect(row).toContainText("Geïmporteerd");
+  });
+
+  test("imports a GSB count file into HSB election, shows it as imported and refuses a second import", async ({
+    coordinatorOneHSB,
+    electionHSBTKWithSubCommitteesCertificate,
+  }) => {
+    const { election, subCommittee } = electionHSBTKWithSubCommitteesCertificate;
+    const { page } = coordinatorOneHSB;
+    const dataEntryImportPage = await openImportPage(page, election.id);
+    const electionStatusPage = new ElectionStatus(page);
+    const [emlData, signatureData] = await Promise.all([
+      readFile(eml510b_TK.emlPath),
+      readFile(eml510b_TK.signaturePath),
+    ]);
+
+    // Create valid zip and upload.
+    const zipValid = Buffer.from(
+      zipSync({
+        "telling.eml.xml": emlData,
+        "telling.eml.xml.signature": signatureData,
+      }),
+    );
+    await dataEntryImportPage.uploadFile({
+      name: eml510b_TK.zipFileName,
+      mimeType: "application/zip",
+      buffer: zipValid,
+    });
+
+    // Hash check page.
+    await expect(dataEntryImportPage.main).toContainText(eml510b_TK.zipFileName);
+    await expect(dataEntryImportPage.main).toContainText("Tweede Kamer 2025");
+    await expect(dataEntryImportPage.main).toContainText("GSB 0126 - 's-Gravenveen");
+    await expect(dataEntryImportPage.main).toContainText("Digitale handtekening klopt");
+
+    // Incorrect hash.
+    const hashCheckPage = new DataEntryImportHashCheckPgObj(page);
+    await expect(hashCheckPage.header).toBeVisible();
+    await hashCheckPage.inputHash("1234", "abcd");
+    await expect(hashCheckPage.error).toBeVisible();
+
+    // Correct hash.
+    await hashCheckPage.hashInput1.click(); // Input needs focus again.
+    await hashCheckPage.inputHashFrom(eml510b_TK.fullHash);
+
+    // Check and save.
+    const dataEntryImportCheckAndSavePage = new DataEntryImportCheckAndSavePgObj(page);
+    await expect(dataEntryImportCheckAndSavePage.header).toBeVisible();
+    await expect(dataEntryImportCheckAndSavePage.description).toBeVisible();
+    await expect(dataEntryImportCheckAndSavePage.electionName).toContainText(election.name);
+    await expect(dataEntryImportCheckAndSavePage.committeeCategory).toContainText("Gemeentelijk stembureau");
+    await expect(dataEntryImportCheckAndSavePage.areaDesignation).toContainText(
+      `${subCommittee.authority_id} - ${subCommittee.authority_name}`,
+    );
+    await expect(dataEntryImportCheckAndSavePage.saveButton).toBeVisible();
+    await dataEntryImportCheckAndSavePage.saveButton.click();
+
+    // Back at the status page, import button should still be visible
+    await expect(electionStatusPage.buttonImportCount).toBeVisible();
+
+    // Confirmation alert.
+    await expect(electionStatusPage.alertDataEntryImportSuccess).toBeVisible();
+
+    // Table row.
+    const row = electionStatusPage.firstEntryFinished.getByRole("row", { name: subCommittee.name });
+    await expect(row).toContainText("Geïmporteerd");
+
+    // Start import flow again.
+    await electionStatusPage.buttonImportCount.click();
+    await expect(dataEntryImportPage.header).toBeVisible();
+
+    // Upload same zip again (error `DataEntryAlreadyImported`).
+    await dataEntryImportPage.uploadFile({
+      name: eml510b_TK.zipFileName,
       mimeType: "application/zip",
       buffer: zipValid,
     });

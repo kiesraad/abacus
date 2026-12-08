@@ -413,9 +413,9 @@ export const eml510b: Eml510b = {
 };
 
 export const eml510b_AB: Eml510b = {
-  emlPath: "e2e-tests/test-data/eml-files/eml510b_s-gravenveen.eml.xml",
-  signaturePath: "e2e-tests/test-data/eml-files/eml510b_s-gravenveen.eml.xml.signature",
-  certificatePath: "e2e-tests/test-data/certificates/0126_s-Gravenveen.crt",
+  emlPath: "e2e-tests/test-data/eml-files/eml510b_AB_s-gravenveen.eml.xml",
+  signaturePath: "e2e-tests/test-data/eml-files/eml510b_AB_s-gravenveen.eml.xml.signature",
+  certificatePath: "e2e-tests/test-data/certificates/0126_s-Gravenveen_AB.crt",
   zipFileName: "telling.eml.xml.zip",
   electionDate: "woensdag 15 maart 2023",
   fullHash: [
@@ -435,5 +435,31 @@ export const eml510b_AB: Eml510b = {
     "4f75",
     "4bd1",
     "f7c1",
+  ],
+};
+
+export const eml510b_TK: Eml510b = {
+  emlPath: "e2e-tests/test-data/eml-files/eml510b_TK_s-gravenveen.eml.xml",
+  signaturePath: "e2e-tests/test-data/eml-files/eml510b_TK_s-gravenveen.eml.xml.signature",
+  certificatePath: "e2e-tests/test-data/certificates/0126_s-Gravenveen_TK.crt",
+  zipFileName: "telling.eml.xml.zip",
+  electionDate: "woensdag 29 oktober 2025",
+  fullHash: [
+    "da3b",
+    "ef79",
+    "1b21",
+    "a26a",
+    "272b",
+    "f25c",
+    "c0b4",
+    "a57b",
+    "c8b3",
+    "bb3f",
+    "f260",
+    "733b",
+    "1738",
+    "411c",
+    "3dc6",
+    "670e",
   ],
 };

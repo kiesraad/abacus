@@ -285,12 +285,11 @@ mod tests {
             context: None,
         }];
 
-        let validation_results = validate(GSB, &[49, 30, 20], 100, 0, 0, 100)?;
-        assert_eq!(validation_results.errors, f202);
-
-        // Also applies for CSB
-        let validation_results = validate(CSB, &[49, 30, 20], 100, 0, 0, 100)?;
-        assert_eq!(validation_results.errors, f202);
+        // Applies for GSB, HSB and CSB
+        for category in [GSB, HSB, CSB] {
+            let validation_results = validate(category, &[49, 30, 20], 100, 0, 0, 100)?;
+            assert_eq!(validation_results.errors, f202);
+        }
 
         Ok(())
     }
@@ -312,12 +311,11 @@ mod tests {
             context: None,
         }];
 
-        let validation_results = validate(GSB, &[50, 30, 20], 100, 1, 2, 104)?;
-        assert_eq!(validation_results.errors, f203);
-
-        // Also applies for CSB
-        let validation_results = validate(CSB, &[50, 30, 20], 100, 1, 2, 104)?;
-        assert_eq!(validation_results.errors, f203);
+        // Applies for GSB, HSB and CSB
+        for category in [GSB, HSB, CSB] {
+            let validation_results = validate(category, &[50, 30, 20], 100, 1, 2, 104)?;
+            assert_eq!(validation_results.errors, f203);
+        }
 
         Ok(())
     }
@@ -335,14 +333,13 @@ mod tests {
             context: None,
         }];
 
+        // Applies for GSB, HSB and CSB
         // Error: sum of political group totals is 100, but total votes on candidates is 0
         // F.202/F.203 errors should not be triggered, since F.204 takes precedence
-        let validation_results = validate(GSB, &[50, 30, 20], 0, 1, 2, 103)?;
-        assert_eq!(validation_results.errors, f204);
-
-        // Also applies for CSB
-        let validation_results = validate(CSB, &[50, 30, 20], 0, 1, 2, 103)?;
-        assert_eq!(validation_results.errors, f204);
+        for category in [GSB, HSB, CSB] {
+            let validation_results = validate(category, &[50, 30, 20], 0, 1, 2, 103)?;
+            assert_eq!(validation_results.errors, f204);
+        }
 
         Ok(())
     }
@@ -376,9 +373,11 @@ mod tests {
             }],
         );
 
-        // Not applicable for CSB
-        let validation_results = validate(CSB, &[40, 20, 9], 96, 4, 0, 100)?;
-        assert!(validation_results.warnings.is_empty());
+        // Not applicable for HSB and CSB
+        for category in [HSB, CSB] {
+            let validation_results = validate(category, &[40, 20, 9], 96, 4, 0, 100)?;
+            assert!(validation_results.warnings.is_empty());
+        }
 
         Ok(())
     }
@@ -412,9 +411,11 @@ mod tests {
             }],
         );
 
-        // Not applicable for CSB
-        let validation_results = validate(CSB, &[40, 20, 9], 96, 0, 4, 100)?;
-        assert!(validation_results.warnings.is_empty());
+        // Not applicable for HSB and CSB
+        for category in [HSB, CSB] {
+            let validation_results = validate(category, &[40, 20, 9], 96, 0, 4, 100)?;
+            assert!(validation_results.warnings.is_empty());
+        }
 
         Ok(())
     }
@@ -434,9 +435,11 @@ mod tests {
         let validation_results = validate(GSB, &[0, 0, 0], 0, 0, 0, 0)?;
         assert_eq!(validation_results.warnings, w204);
 
-        // Also applies for CSB
-        let validation_results = validate(CSB, &[0, 0, 0], 0, 0, 0, 0)?;
-        assert_eq!(validation_results.warnings, w204);
+        // Also applies for HSB and CSB
+        for category in [HSB, CSB] {
+            let validation_results = validate(category, &[0, 0, 0], 0, 0, 0, 0)?;
+            assert_eq!(validation_results.warnings, w204);
+        }
 
         Ok(())
     }
@@ -489,17 +492,19 @@ mod tests {
             ],
         );
 
-        // CSB does not have W.201/W.202 warnings
-        let validation_results = validate(CSB, &[50, 30, 20], 99, 10, 10, 0)?;
-        assert_eq!(validation_results.errors, expect_errors);
-        assert_eq!(
-            validation_results.warnings,
-            [ValidationResult {
-                code: ValidationResultCode::W204,
-                fields: vec!["votes_counts.total_votes_cast_count".into()],
-                context: None,
-            }],
-        );
+        // HSB and CSB do not have W.201/W.202 warnings
+        for category in [HSB, CSB] {
+            let validation_results = validate(category, &[50, 30, 20], 99, 10, 10, 0)?;
+            assert_eq!(validation_results.errors, expect_errors);
+            assert_eq!(
+                validation_results.warnings,
+                [ValidationResult {
+                    code: ValidationResultCode::W204,
+                    fields: vec!["votes_counts.total_votes_cast_count".into()],
+                    context: None,
+                }],
+            );
+        }
 
         Ok(())
     }

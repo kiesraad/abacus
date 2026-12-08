@@ -8,10 +8,6 @@ use crate::domain::{
     election::{
         ElectionCategory, ElectionWithPoliticalGroups, InvalidElectionError, VoteCountingMethod,
     },
-    file::FileType::{
-        CsbAttachmentPdf, CsbCsvCounts, CsbResultsEml, CsbResultsPdf, CsbTotalCountsEml,
-        GsbCsvCounts, GsbOverviewPdf, GsbResultsEml, GsbResultsEmlSignature, GsbResultsPdf,
-    },
     filename::slugify,
     identifier::id,
 };
@@ -27,10 +23,20 @@ pub enum FileType {
     GsbResultsEml,
     /// Signature of the GSB results EML
     GsbResultsEmlSignature,
-    /// GSB results PDF (Model Na 31-2 for first session, Model Na 14-2 for next session)
+    /// GSB results PDF (Model Na 31-1 (DSO) or Na 31-2 (CSO) for first session, Model Na 14-2 for next session)
     GsbResultsPdf,
     /// GSB overview PDF for next session (Model P 2a)
     GsbOverviewPdf,
+    /// GSB CSV counts file
+    GsbCsvCounts,
+    /// HSB results EML (510c)
+    HsbResultsEml,
+    /// Signature of the HSB results EML
+    HsbResultsEmlSignature,
+    /// HSB results PDF (Model O 7)
+    HsbResultsPdf,
+    /// HSB CSV counts file
+    HsbCsvCounts,
     /// CSB results EML (520)
     CsbResultsEml,
     /// CSB total counts EML (510d)
@@ -41,8 +47,6 @@ pub enum FileType {
     CsbAttachmentPdf,
     /// CSB CSV counts file
     CsbCsvCounts,
-    /// GSB CSV counts file
-    GsbCsvCounts,
 }
 
 impl FileType {
@@ -50,18 +54,23 @@ impl FileType {
         use FileType::*;
 
         match self {
-            CsbCsvCounts | GsbCsvCounts => "text/csv",
-            GsbResultsEml | CsbResultsEml | CsbTotalCountsEml => "text/xml",
-            GsbResultsEmlSignature => "application/pkcs7-signature",
-            GsbResultsPdf | GsbOverviewPdf | CsbResultsPdf | CsbAttachmentPdf => "application/pdf",
+            CsbCsvCounts | HsbCsvCounts | GsbCsvCounts => "text/csv",
+            GsbResultsEml | HsbResultsEml | CsbResultsEml | CsbTotalCountsEml => "text/xml",
+            GsbResultsEmlSignature | HsbResultsEmlSignature => "application/pkcs7-signature",
+            GsbResultsPdf | GsbOverviewPdf | HsbResultsPdf | CsbResultsPdf | CsbAttachmentPdf => {
+                "application/pdf"
+            }
         }
     }
 
+    #[expect(clippy::too_many_lines, reason = "Match on enum takes many lines")]
     pub fn filename(
         &self,
         committee_session: &CommitteeSession,
         election: &ElectionWithPoliticalGroups,
     ) -> Result<String, InvalidElectionError> {
+        use FileType::*;
+
         let filename = match self {
             GsbResultsEml => {
                 format!(
@@ -93,6 +102,31 @@ impl FileType {
                 }
             }
             GsbOverviewPdf => "Leeg_Model_P2a.pdf".to_string(),
+            GsbCsvCounts => {
+                format!(
+                    "abacus_telling_{}_{}_{}.csv",
+                    election.election_id,
+                    election.region_category(),
+                    slugify(&election.authority_region)
+                )
+            }
+            HsbResultsEml => format!(
+                "Telling_{}_{}_{}.eml.xml",
+                election.election_id,
+                election.region_category(),
+                slugify(&election.authority_region)
+            ),
+            HsbResultsEmlSignature => format!(
+                "{}.signature",
+                HsbResultsEml.filename(committee_session, election)?
+            ),
+            HsbResultsPdf => "Model_O7.pdf".to_string(),
+            HsbCsvCounts => format!(
+                "abacus_telling_{}_{}_{}.csv",
+                election.election_id,
+                election.region_category(),
+                slugify(&election.authority_region)
+            ),
             CsbResultsEml => format!("Resultaat_{}.eml.xml", election.election_id),
             CsbTotalCountsEml => match election.category {
                 ElectionCategory::HouseOfRepresentatives => {
@@ -109,14 +143,6 @@ impl FileType {
             },
             CsbResultsPdf => "Model_P22-2.pdf".to_string(),
             CsbAttachmentPdf => "Model_P22-2_bijlage.pdf".to_string(),
-            GsbCsvCounts => {
-                format!(
-                    "abacus_telling_{}_{}_{}.csv",
-                    election.election_id,
-                    election.region_category(),
-                    slugify(&election.authority_region)
-                )
-            }
             CsbCsvCounts => {
                 format!("abacus_telling_{}.csv", election.election_id.to_lowercase())
             }

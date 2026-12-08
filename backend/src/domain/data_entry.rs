@@ -2708,21 +2708,6 @@ mod tests {
             })
         }
 
-        fn example_gsb_results_with_voter_card_count() -> Results {
-            let Results::CSOFirstSession(mut results) = example_results() else {
-                panic!("not CSOFirstSession results");
-            };
-            results.voters_counts.voter_card_count = Some(0);
-
-            Results::GSB(GSBResults {
-                number_of_voters: 1000,
-                voters_counts: results.voters_counts,
-                votes_counts: results.votes_counts,
-                differences_counts: GSBDifferencesCounts::default(),
-                political_group_votes: results.political_group_votes,
-            })
-        }
-
         /// Empty --> FirstEntryFinalised: import
         #[test]
         fn empty_to_first_entry_finalised_for_csb_election() {
@@ -2742,7 +2727,8 @@ mod tests {
         /// Empty --> FirstEntryFinalised: import
         #[test]
         fn empty_to_first_entry_finalised_for_hsb_election() {
-            let results = example_gsb_results_with_voter_card_count();
+            let mut results = example_gsb_results();
+            results.voters_counts_mut().voter_card_count = Some(0);
             let next = DataEntryStatus::Empty
                 .import_first_entry(&hsb_election(), results.clone())
                 .expect("should be Ok");

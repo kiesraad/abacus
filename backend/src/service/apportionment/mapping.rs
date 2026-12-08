@@ -130,11 +130,11 @@ mod tests {
 
     mod sort_candidates_alphabetically {
         use crate::{
-            api::apportionment::mapping::sort_candidates_alphabetically,
             domain::{
                 apportionment::ChosenCandidate,
                 election::{CandidateNumber, PGNumber},
             },
+            service::apportionment::mapping::sort_candidates_alphabetically,
         };
 
         fn create_candidates(names: &[(&str, Option<&str>, &str)]) -> Vec<ChosenCandidate> {

@@ -8,9 +8,12 @@ mod signing;
 mod sub_committee;
 
 pub use apportionment::{
-    ApportionmentResult, get_state as get_apportionment_state,
-    next_state as next_apportionment_state, process as process_apportionment,
-    update_state as update_apportionment_state,
+    mapping::{map_candidate_nomination, map_seat_assignment},
+    state::{
+        ApportionmentResult, get_state as get_apportionment_state,
+        next_state as next_apportionment_state, process as process_apportionment,
+        update_state as update_apportionment_state,
+    },
 };
 pub use committee_session::{
     CommitteeSessionAuditData, CommitteeSessionUpdatedAuditData, FileAuditData,

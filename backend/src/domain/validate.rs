@@ -92,13 +92,13 @@ pub enum ValidationResultCode {
     /// GSB DSO: 'Controles en correcties': Op verzoek van het centraal stembureau': 'controles en correcties aanwezig' = 'ja' EN ongeldig antwoord in eerste zitting (vraag is ingevuld)
     F135,
 
-    /// GSB CSO, GSB DSO, CSB: 'Aantal kiezers en stemmen': stempassen + volmachten + kiezerspassen <> totaal toegelaten kiezers
+    /// GSB CSO, GSB DSO, HSB, CSB: 'Aantal kiezers en stemmen': stempassen + volmachten + kiezerspassen <> totaal toegelaten kiezers
     F201,
-    /// GSB CSO, GSB DSO, CSB: 'Aantal kiezers en stemmen': (Als F.204 niet getoond wordt) E.1 t/m E.n tellen niet op naar E
+    /// GSB CSO, GSB DSO, HSB, CSB: 'Aantal kiezers en stemmen': (Als F.204 niet getoond wordt) E.1 t/m E.n tellen niet op naar E
     F202,
-    /// GSB CSO, GSB DSO, CSB: 'Aantal kiezers en stemmen': (Als F.204 niet getoond wordt) stemmen op kandidaten + blanco stemmen + ongeldige stemmen <> totaal aantal uitgebrachte stemmen
+    /// GSB CSO, GSB DSO, HSB, CSB: 'Aantal kiezers en stemmen': (Als F.204 niet getoond wordt) stemmen op kandidaten + blanco stemmen + ongeldige stemmen <> totaal aantal uitgebrachte stemmen
     F203,
-    /// GSB CSO, GSB DSO, CSB: 'Aantal kiezers en stemmen': De som van lijsttotalen (E.1 t/m E.n) is groter dan 0 en E = leeg of 0
+    /// GSB CSO, GSB DSO, HSB, CSB: 'Aantal kiezers en stemmen': De som van lijsttotalen (E.1 t/m E.n) is groter dan 0 en E = leeg of 0
     F204,
 
     /// GSB CSO, GSB DSO: "Vergelijk D&H": (Als checkbox D=H is aangevinkt) D<>H
@@ -123,21 +123,21 @@ pub enum ValidationResultCode {
     F310,
     /// GSB DSO: 2.3.2 Verklaring voor verschil = nee en 'vanwege een onverklaard verschil' in stap 'controles en correcties' is niet aangevinkt
     F311,
-    /// CSB: totaal aantal kiezers <> totaal aantal uitgebrachte stemmen - meer getelde stemmen + minder getelde stemmen
+    /// HSB, CSB: totaal aantal kiezers <> totaal aantal uitgebrachte stemmen - meer getelde stemmen + minder getelde stemmen
     F312,
     /// GSB CSO, GSB DSO: (Als D = H) Verklaring voor verschil 'ja' en/of 'nee' aangevinkt
     F313,
 
-    /// GSB CSO, GSB DSO, CSB: 'Kandidaten en lijsttotalen': Er zijn (stemmen op kandidaten of het lijsttotaal van corresponderende E.x is groter dan 0) en het totaal aantal stemmen op een lijst = leeg of 0
+    /// GSB CSO, GSB DSO, HSB, CSB: 'Kandidaten en lijsttotalen': Er zijn (stemmen op kandidaten of het lijsttotaal van corresponderende E.x is groter dan 0) en het totaal aantal stemmen op een lijst = leeg of 0
     F401,
-    /// GSB CSO, GSB DSO, CSB: 'Kandidaten en lijsttotalen': (Als F.401 niet getoond wordt) Totaal aantal stemmen op een lijst <> som van aantal stemmen op de kandidaten van die lijst
+    /// GSB CSO, GSB DSO, HSB, CSB: 'Kandidaten en lijsttotalen': (Als F.401 niet getoond wordt) Totaal aantal stemmen op een lijst <> som van aantal stemmen op de kandidaten van die lijst
     F402,
-    /// GSB CSO, GSB DSO, CSB: 'Kandidaten en lijsttotalen': (Als F.401 niet getoond wordt) Totaal aantal stemmen op een lijst komt niet overeen met het lijsttotaal van corresponderende E.x
+    /// GSB CSO, GSB DSO, HSB, CSB: 'Kandidaten en lijsttotalen': (Als F.401 niet getoond wordt) Totaal aantal stemmen op een lijst komt niet overeen met het lijsttotaal van corresponderende E.x
     F403,
 
-    /// GSB CSO, GSB DSO, CSB: (Bij tweede invoer) Niet alle ingevoerde waardes van de tweede invoer zijn gelijk aan die van de eerste invoer
+    /// GSB CSO, GSB DSO, HSB, CSB: (Bij tweede invoer) Niet alle ingevoerde waardes van de tweede invoer zijn gelijk aan die van de eerste invoer
     W001,
-    /// GSB CSO, GSB DSO, CSB: (Bij verschil met andere invoer) Een coördinator heeft beide invoeren vergeleken, en aangegeven dat in deze invoer fouten zijn gemaakt
+    /// GSB CSO, GSB DSO, HSB, CSB: (Bij verschil met andere invoer) Een coördinator heeft beide invoeren vergeleken, en aangegeven dat in deze invoer fouten zijn gemaakt
     /// This warning is triggered in the frontend, not in the backend.
     W002,
     /// GSB CSO, GSB DSO: 'Aantal kiezers en stemmen': Aantal blanco stemmen is groter dan of gelijk aan 3% van het totaal aantal uitgebrachte stemmen
@@ -146,11 +146,11 @@ pub enum ValidationResultCode {
     W202,
     /// GSB CSO, GSB DSO: 'Aantal kiezers en stemmen': Verschil tussen totaal aantal toegelaten kiezers en totaal aantal uitgebrachte stemmen is groter dan of gelijk aan 2% en groter dan of gelijk aan 15
     W203,
-    /// GSB CSO, GSB DSO, CSB: 'Aantal kiezers en stemmen': Totaal aantal uitgebrachte stemmen leeg of 0
+    /// GSB CSO, GSB DSO, HSB, CSB: 'Aantal kiezers en stemmen': Totaal aantal uitgebrachte stemmen leeg of 0
     W204,
-    /// CSB: 'Aantal kiezers en stemmen': Aantal kiesgerechtigden = leeg of 0
+    /// HSB, CSB: 'Aantal kiezers en stemmen': Aantal kiesgerechtigden = leeg of 0
     W205,
-    /// CSB: 'Aantal kiezers en stemmen': (Als W.205 niet getoond wordt) Aantal kiesgerechtigden is kleiner dan aantal stempassen
+    /// HSB, CSB: 'Aantal kiezers en stemmen': (Als W.205 niet getoond wordt) Aantal kiesgerechtigden is kleiner dan aantal stempassen
     W206,
 }
 

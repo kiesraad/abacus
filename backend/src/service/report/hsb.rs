@@ -222,7 +222,6 @@ mod tests {
         ));
 
         let csv_text = String::from_utf8(result.results_csv.unwrap().data).unwrap();
-        println!("{}", csv_text);
         assert!(csv_text.contains(r#""Nummer";;"HSB2""#));
         assert!(csv_text.contains(r#""Lijstnummer";"Aanduiding";"Volgnummer";"Naam kandidaat";"Totaal";"Middelgein";"'s-Gravenveen""#));
         assert!(csv_text.contains(r#""Gebiednummer";;;;;"0125";"0126""#));

@@ -51,7 +51,7 @@ describe("Data Entry cache behavior", () => {
           dataEntryId={pollingStationMockData[0]!.data_entry_id!}
           entryNumber={1}
         >
-          <DataEntrySection committeeCategory={electionMockData.committee_category} />
+          <DataEntrySection />
         </DataEntryProvider>
       </MessagesProvider>,
     );

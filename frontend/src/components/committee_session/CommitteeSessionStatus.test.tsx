@@ -48,32 +48,22 @@ describe.each(committeeCategoryValues)("HeaderCommitteeSessionStatusWithIcon %s"
           break;
       }
     }
-    if (committeeCategory === "GSB") {
-      expect(screen.getByRole("img", { hidden: true })).toHaveAttribute("data-icon", icon);
-    }
+    expect(screen.getByRole("img", { hidden: true })).toHaveAttribute("data-icon", icon);
   });
 });
 
-describe.each(committeeCategoryValues)("CommitteeSessionStatusWithIcon %s", (committeeCategory) => {
+describe("CommitteeSessionStatusWithIcon", () => {
   test.each(testScenarios)("Status with icon for %s with role %s", (state, role, icon, label) => {
-    render(<CommitteeSessionStatusWithIcon status={state} userRole={role} committeeCategory={committeeCategory} />);
+    render(<CommitteeSessionStatusWithIcon status={state} userRole={role} />);
     expect(screen.getByText(label)).toBeVisible();
-
-    if (committeeCategory === "GSB") {
-      expect(screen.getByRole("img", { hidden: true })).toHaveAttribute("data-icon", icon);
-    }
+    expect(screen.getByRole("img", { hidden: true })).toHaveAttribute("data-icon", icon);
   });
 });
 
-describe.each(committeeCategoryValues)("CommitteeSessionStatusWithRightIcon %s", (committeeCategory) => {
+describe("CommitteeSessionStatusWithRightIcon", () => {
   test.each(testScenarios)("Status with right icon for %s with role %s", (state, role, icon, label) => {
-    render(
-      <CommitteeSessionStatusWithRightIcon status={state} userRole={role} committeeCategory={committeeCategory} />,
-    );
+    render(<CommitteeSessionStatusWithRightIcon status={state} userRole={role} />);
     expect(screen.getByText(label)).toBeVisible();
-
-    if (committeeCategory === "GSB") {
-      expect(screen.getByRole("img", { hidden: true })).toHaveAttribute("data-icon", icon);
-    }
+    expect(screen.getByRole("img", { hidden: true })).toHaveAttribute("data-icon", icon);
   });
 });

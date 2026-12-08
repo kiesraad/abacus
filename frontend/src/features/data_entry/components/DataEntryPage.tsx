@@ -45,12 +45,7 @@ export function DataEntryPage() {
           <DataEntryProgress />
         </StickyNav>
         <article>
-          {sectionId &&
-            (sectionId === "save" ? (
-              <CheckAndSaveSection />
-            ) : (
-              <DataEntrySection key={sectionId} committeeCategory={election.committee_category} />
-            ))}
+          {sectionId && (sectionId === "save" ? <CheckAndSaveSection /> : <DataEntrySection key={sectionId} />)}
         </article>
       </main>
     </DataEntryProvider>

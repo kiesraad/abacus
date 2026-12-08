@@ -74,7 +74,7 @@ export function CheckAndSaveSection() {
       <DataEntryNavigation onSubmit={onSubmit} />
 
       {error instanceof FatalApiError && error.reference === "CommitteeSessionPaused" && (
-        <CommitteeSessionPausedModal showUnsavedChanges committeeCategory={election.committee_category} />
+        <CommitteeSessionPausedModal showUnsavedChanges />
       )}
       {error instanceof ApiError && <ErrorModal error={error} />}
 

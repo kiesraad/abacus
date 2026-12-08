@@ -37,7 +37,10 @@ export function HeaderCommitteeSessionStatusWithIcon({
   );
 }
 
-export function CommitteeSessionStatusWithIcon({ status, userRole }: CommitteeSessionStatusWithIconProps) {
+export function CommitteeSessionStatusWithIcon({
+  status,
+  userRole,
+}: Pick<CommitteeSessionStatusWithIconProps, "status" | "userRole">) {
   return (
     <div className={cls.committee_session_status}>
       {CommitteeSessionStatusIcon({ status, role: userRole })}
@@ -46,7 +49,10 @@ export function CommitteeSessionStatusWithIcon({ status, userRole }: CommitteeSe
   );
 }
 
-export function CommitteeSessionStatusWithRightIcon({ status, userRole }: CommitteeSessionStatusWithIconProps) {
+export function CommitteeSessionStatusWithRightIcon({
+  status,
+  userRole,
+}: Pick<CommitteeSessionStatusWithIconProps, "status" | "userRole">) {
   return (
     <div className={cls.committee_session_status}>
       <span>{CommitteeSessionStatusLabel(status, userRole)}</span>

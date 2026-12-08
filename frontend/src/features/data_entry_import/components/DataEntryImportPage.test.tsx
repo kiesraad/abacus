@@ -9,7 +9,7 @@ import { CSBStatusResponseMock } from "@/testing/api-mocks/ElectionStatusMockDat
 import { overrideOnce } from "@/testing/server";
 import { renderReturningRouter, screen, within } from "@/testing/test-utils";
 import type {
-  CSBDataEntryImportValidateResponse,
+  DataEntryImportValidateResponse,
   ErrorReference,
   ErrorResponse,
   RedactedEmlHash,
@@ -57,7 +57,7 @@ const redactedHash: RedactedEmlHash = {
   redacted_indexes: [5, 10],
 };
 
-const validateResponse: CSBDataEntryImportValidateResponse = {
+const validateResponse: DataEntryImportValidateResponse = {
   election_name: electionName,
   election_date: "2026-11-30",
   sub_committee: subCommittee,

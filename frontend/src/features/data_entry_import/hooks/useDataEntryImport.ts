@@ -7,8 +7,8 @@ import { useElection } from "@/hooks/election/useElection";
 import { useMessages } from "@/hooks/messages/useMessages";
 import { t, tx } from "@/i18n/translate";
 import type {
-  CSBDataEntryImportResponse,
-  CSBDataEntryImportValidateResponse,
+  DataEntryImportResponse,
+  DataEntryImportValidateResponse,
   ELECTION_DATA_ENTRY_IMPORT_REQUEST_PATH,
   ELECTION_DATA_ENTRY_IMPORT_VALIDATE_REQUEST_PATH,
   RedactedEmlHash,
@@ -147,10 +147,10 @@ export function useDataEntryImport(): UseDataEntryImport {
 
   const validatePath: ELECTION_DATA_ENTRY_IMPORT_VALIDATE_REQUEST_PATH = `/api/elections/${election.id}/data_entry/import/validate`;
   const importPath: ELECTION_DATA_ENTRY_IMPORT_REQUEST_PATH = `/api/elections/${election.id}/data_entry/import`;
-  const { create: postValidate, isLoading: isValidating } = useCrud<CSBDataEntryImportValidateResponse>({
+  const { create: postValidate, isLoading: isValidating } = useCrud<DataEntryImportValidateResponse>({
     createPath: validatePath,
   });
-  const { create: postImport, isLoading: isSaving } = useCrud<CSBDataEntryImportResponse>({ createPath: importPath });
+  const { create: postImport, isLoading: isSaving } = useCrud<DataEntryImportResponse>({ createPath: importPath });
 
   async function onFileChange(selectedFile: File | undefined) {
     if (selectedFile === undefined) {

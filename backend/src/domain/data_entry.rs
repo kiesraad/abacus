@@ -628,9 +628,10 @@ impl DataEntryStatus {
     ) -> Result<Self, DataEntryTransitionError> {
         match &self {
             DataEntryStatus::Empty => {
-                // Only CSB is allowed to import the first entry
-                if election.committee_category != CommitteeCategory::CSB {
-                    return Err(DataEntryTransitionError::Invalid);
+                // Only HSB and CSB are allowed to import the first entry
+                match election.committee_category {
+                    CommitteeCategory::GSB => return Err(DataEntryTransitionError::Invalid),
+                    CommitteeCategory::HSB | CommitteeCategory::CSB => {}
                 }
 
                 let validation_results = results.start_validate(election)?;

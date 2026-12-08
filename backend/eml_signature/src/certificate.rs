@@ -324,9 +324,8 @@ mod tests {
 
     #[test]
     fn rejects_unsupported_uid_prefix() {
-        // HSB subject, not supported by Abacus yet.
         assert!(matches!(
-            Certificate::from_der(&rejection_test_certificate(Some("HSB1"))),
+            Certificate::from_der(&rejection_test_certificate(Some("UNKNOWN1"))),
             Err(EmlSignatureError::InvalidSubject(_))
         ));
     }

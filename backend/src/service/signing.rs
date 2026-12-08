@@ -81,7 +81,7 @@ impl AsAuditEvent for SubCommitteeCertificateAddedAuditData {
     const EVENT_LEVEL: AuditEventLevel = AuditEventLevel::Success;
 }
 
-/// Add a certificate to the GSB sub committee it belongs to.
+/// Add a certificate to the GSB or HSB sub committee it belongs to.
 ///
 /// The sub committee is found by the `UID` in the certificate subject. A certificate whose public key was already
 /// added to that sub committee is rejected, even if the other certificate fields differ. An expired certificate is
@@ -103,7 +103,8 @@ pub async fn add_sub_committee_certificate(
         return Err(SubCommitteeCertificateError::WrongElection.into());
     }
 
-    let Committee::Gsb { authority_id, .. } = &subject.committee;
+    let (Committee::Gsb { authority_id, .. } | Committee::Hsb { authority_id, .. }) =
+        &subject.committee;
     let mut sub_committee = sub_committee_repo::list(conn, committee_session.id)
         .await?
         .into_iter()
@@ -338,7 +339,10 @@ async fn generate_keypair(
             authority_id: election.authority_id.clone(),
             authority_name: election.authority_name.clone(),
         },
-        CommitteeCategory::HSB => todo!("https://github.com/kiesraad/abacus/issues/3861"),
+        CommitteeCategory::HSB => Committee::Hsb {
+            authority_id: election.authority_id.clone(),
+            authority_name: election.authority_name.clone(),
+        },
         CommitteeCategory::CSB => Err(SigningServiceError::InvalidElectionError(format!(
             "Cannot generate keypair for {}",
             election.committee_category
@@ -440,12 +444,40 @@ mod tests {
     }
 
     #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_1"))))]
-    async fn get_election_certificate_generated(pool: SqlitePool) {
+    async fn get_election_certificate_generated_gsb(pool: SqlitePool) {
         let mut conn = pool.acquire().await.unwrap();
 
         let audit_service = get_audit_service();
 
         let election = election_fixture(ElectionCategory::Municipal, CommitteeCategory::GSB, &[]);
+
+        let cert = get_election_certificate(&mut conn, &audit_service, &election)
+            .await
+            .expect("should return certificate");
+
+        assert!(cert.to_pem().starts_with("-----BEGIN CERTIFICATE-----\n"));
+
+        assert_last_event(
+            &mut conn,
+            AuditEventType::SigningKeypairCreated,
+            AuditEventLevel::Success,
+            json!({"election_id": &election.id,"election_name": &election.name}),
+            None,
+        )
+        .await;
+    }
+
+    #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_1"))))]
+    async fn get_election_certificate_generated_hsb(pool: SqlitePool) {
+        let mut conn = pool.acquire().await.unwrap();
+
+        let audit_service = get_audit_service();
+
+        let election = election_fixture(
+            ElectionCategory::HouseOfRepresentatives,
+            CommitteeCategory::HSB,
+            &[],
+        );
 
         let cert = get_election_certificate(&mut conn, &audit_service, &election)
             .await

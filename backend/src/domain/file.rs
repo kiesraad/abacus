@@ -35,7 +35,7 @@ pub enum FileType {
     HsbResultsEmlSignature,
     /// HSB results PDF (Model O 7)
     HsbResultsPdf,
-    /// GSB CSV counts file
+    /// HSB CSV counts file
     HsbCsvCounts,
     /// CSB results EML (520)
     CsbResultsEml,

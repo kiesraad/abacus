@@ -80,7 +80,7 @@ impl Committee {
     pub fn uid(&self) -> String {
         match self {
             Self::Gsb { authority_id, .. } => format!("{GSB_UID_PREFIX}{authority_id}"),
-            Self::Hsb { authority_id, .. } => format!("{HSB_UID_PREFIX}{authority_id}"),
+            Self::Hsb { authority_id, .. } => authority_id.clone(),
         }
     }
 
@@ -154,5 +154,19 @@ mod tests {
         assert_eq!(subject.organizational_unit, "Abacus 1.1.0");
         assert_eq!(subject.common_name, "Gemeente Juinen");
         assert_eq!(subject.committee, gsb("Juinen"));
+    }
+
+    #[test]
+    fn hsb_uid() {
+        let subject = CertificateSubject::new(
+            "TK2029",
+            "1.1.0",
+            Committee::Hsb {
+                authority_id: "HSB1".to_owned(),
+                authority_name: "Juinen".to_owned(),
+            },
+        );
+        assert_eq!(subject.committee.uid(), "HSB1");
+        assert_eq!(subject.committee.common_name(), "Kieskring Juinen");
     }
 }

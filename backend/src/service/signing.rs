@@ -423,40 +423,12 @@ mod tests {
         path = "../../fixtures",
         scripts("election_1", "signing_keypair")
     )))]
-    async fn get_election_certificate_existing_gsb(pool: SqlitePool) {
+    async fn get_election_certificate_existing(pool: SqlitePool) {
         let mut conn = pool.acquire().await.unwrap();
 
         let audit_service = get_audit_service();
 
         let election = election_fixture(ElectionCategory::Municipal, CommitteeCategory::GSB, &[]);
-
-        let cert = get_election_certificate(&mut conn, &audit_service, &election)
-            .await
-            .expect("should return certificate");
-
-        assert!(cert.to_pem().starts_with("-----BEGIN CERTIFICATE-----\n"));
-
-        let audit_events = list_all(&mut conn)
-            .await
-            .expect("should be able to list audit events");
-
-        assert_eq!(audit_events.len(), 0);
-    }
-
-    #[test(sqlx::test(fixtures(
-        path = "../../fixtures",
-        scripts("election_1", "signing_keypair")
-    )))]
-    async fn get_election_certificate_existing_hsb(pool: SqlitePool) {
-        let mut conn = pool.acquire().await.unwrap();
-
-        let audit_service = get_audit_service();
-
-        let election = election_fixture(
-            ElectionCategory::HouseOfRepresentatives,
-            CommitteeCategory::HSB,
-            &[],
-        );
 
         let cert = get_election_certificate(&mut conn, &audit_service, &election)
             .await

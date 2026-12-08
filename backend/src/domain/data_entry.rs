@@ -2682,6 +2682,14 @@ mod tests {
             results::{gsb_differences_counts::GSBDifferencesCounts, gsb_results::GSBResults},
         };
 
+        fn hsb_election() -> ElectionWithPoliticalGroups {
+            election_fixture(
+                ElectionCategory::HouseOfRepresentatives,
+                CommitteeCategory::HSB,
+                &[2, 2],
+            )
+        }
+
         fn csb_election() -> ElectionWithPoliticalGroups {
             election_fixture(ElectionCategory::Municipal, CommitteeCategory::CSB, &[2, 2])
         }
@@ -2700,12 +2708,43 @@ mod tests {
             })
         }
 
+        fn example_gsb_results_with_voter_card_count() -> Results {
+            let Results::CSOFirstSession(mut results) = example_results() else {
+                panic!("not CSOFirstSession results");
+            };
+            results.voters_counts.voter_card_count = Some(0);
+
+            Results::GSB(GSBResults {
+                number_of_voters: 1000,
+                voters_counts: results.voters_counts,
+                votes_counts: results.votes_counts,
+                differences_counts: GSBDifferencesCounts::default(),
+                political_group_votes: results.political_group_votes,
+            })
+        }
+
         /// Empty --> FirstEntryFinalised: import
         #[test]
-        fn empty_to_first_entry_finalised() {
+        fn empty_to_first_entry_finalised_for_csb_election() {
             let results = example_gsb_results();
             let next = DataEntryStatus::Empty
                 .import_first_entry(&csb_election(), results.clone())
+                .expect("should be Ok");
+
+            let DataEntryStatus::FirstEntryFinalised(state) = &next else {
+                panic!("expected FirstEntryFinalised, got {next:?}");
+            };
+            assert_eq!(state.first_entry_origin, DataEntryOrigin::Import);
+            assert_eq!(state.finalised_first_entry, results);
+            assert!(!state.finalised_with_warnings);
+        }
+
+        /// Empty --> FirstEntryFinalised: import
+        #[test]
+        fn empty_to_first_entry_finalised_for_hsb_election() {
+            let results = example_gsb_results_with_voter_card_count();
+            let next = DataEntryStatus::Empty
+                .import_first_entry(&hsb_election(), results.clone())
                 .expect("should be Ok");
 
             let DataEntryStatus::FirstEntryFinalised(state) = &next else {
@@ -2743,7 +2782,7 @@ mod tests {
             );
         }
 
-        /// Only a CSB can import the first entry
+        /// Only HSB and CSB can import the first entry
         #[test]
         fn import_for_gsb_election_is_invalid() {
             assert_eq!(

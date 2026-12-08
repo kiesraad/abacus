@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect } from "@playwright/test";
-import { createHSBElection } from "e2e-tests//helpers-utils/api-helpers/election-api-helpers";
-import { eml110a_TK, eml230b_TK, eml510b_TK } from "e2e-tests//test-data/eml-files";
+import { createHSBElection } from "e2e-tests/helpers-utils/api-helpers/election-api-helpers";
+import { eml110a_TK, eml230b_TK, eml510b_TK } from "e2e-tests/test-data/eml-files";
 import type {
   AddSubCommitteeCertificateResponse,
   Election,

@@ -159,7 +159,7 @@ describe("DataEntryImportPage", () => {
       { status: 413, reference: "RequestPayloadTooLarge", title: "Het bestand is te groot" },
       { status: 422, reference: "ZipError", title: "Geen geldig ZIP-bestand" },
       { status: 422, reference: "InvalidCountType", title: "Geen tellingsbestand EML 510b" },
-      { status: 400, reference: "ElectionMismatch", title: "Tellingsbestand hoort niet bij dit CSB" },
+      { status: 400, reference: "ElectionMismatch", title: "Tellingsbestand hoort niet bij dit stembureau" },
       { status: 400, reference: "EmlImportError", title: "Tellingsbestand bevat fouten" },
       { status: 422, reference: "UnknownCommittee", title: "Tellingsbestand hoort niet bij dit CSB" },
       { status: 422, reference: "DataEntryAlreadyImported", title: "Telresultaten GSB al geïmporteerd" },

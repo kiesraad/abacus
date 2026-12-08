@@ -46,8 +46,8 @@ use crate::{
         data_entry::{DataEntrySource, DataEntrySourceNumber},
         election::{
             Candidate, CandidateGender, CandidateNumber, CommitteeCategory, CommitteeDistrict,
-            ElectionDomain, ElectionWithPoliticalGroups, NewElection, PGNumber, RegionKey,
-            RegisteredPoliticalGroup, VoteCountingMethod,
+            ElectionCategory, ElectionDomain, ElectionWithPoliticalGroups, NewElection, PGNumber,
+            RegionKey, RegisteredPoliticalGroup, VoteCountingMethod,
         },
         report::input::ResultsInputData,
         results::political_group_candidate_votes::PoliticalGroupCandidateVotes,
@@ -261,7 +261,7 @@ impl NewElection {
             Self {
                 name: format_election_name(&identifier.name, category),
                 official_name: identifier.name.to_string(),
-                committee_category: CommitteeCategory::GSB,
+                committee_category: selected_committee.category,
                 counting_method: None,
                 election_id: identifier.id.raw().into_owned(),
                 location: selected_committee.location(),
@@ -360,6 +360,24 @@ impl NewElection {
             })
             .collect::<Result<Vec<RegisteredPoliticalGroup>, EMLImportError>>()?;
         Ok(())
+    }
+
+    pub fn is_supported_by_committee_category(
+        &self,
+        committee_category: CommitteeCategory,
+    ) -> bool {
+        match committee_category {
+            CommitteeCategory::GSB => true,
+            CommitteeCategory::HSB => {
+                // PS should be added here once supported
+                matches!(self.category, ElectionCategory::HouseOfRepresentatives)
+            }
+            // PS & TK CSB support will be implemented later
+            CommitteeCategory::CSB => matches!(
+                self.category,
+                ElectionCategory::Municipal | ElectionCategory::WaterAuthority,
+            ),
+        }
     }
 }
 

@@ -8757,6 +8757,27 @@
           {
             "allOf": [
               {
+                "$ref": "#/components/schemas/HSBElectionCreationValidateRequest"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "committee_category"
+                ],
+                "properties": {
+                  "committee_category": {
+                    "type": "string",
+                    "enum": [
+                      "HSB"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
                 "$ref": "#/components/schemas/CSBElectionCreationValidateRequest"
               },
               {
@@ -8794,6 +8815,27 @@
                     "type": "string",
                     "enum": [
                       "GSB"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HSBElectionDefinitionValidateResponse"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "committee_category"
+                ],
+                "properties": {
+                  "committee_category": {
+                    "type": "string",
+                    "enum": [
+                      "HSB"
                     ]
                   }
                 }
@@ -9395,6 +9437,12 @@
           "hash": {
             "$ref": "#/components/schemas/RedactedEmlHash"
           },
+          "hsb_list": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RegionDetails"
+            }
+          },
           "number_of_voters": {
             "type": "integer",
             "format": "int32",
@@ -9622,6 +9670,55 @@
             "items": {
               "type": "string"
             }
+          },
+          "selected_region": {
+            "$ref": "#/components/schemas/RegionKey"
+          }
+        },
+        "additionalProperties": false
+      },
+      "HSBElectionCreationValidateRequest": {
+        "type": "object",
+        "required": [
+          "election_data"
+        ],
+        "properties": {
+          "candidate_data": {
+            "type": "string"
+          },
+          "candidate_hash": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "election_data": {
+            "type": "string"
+          },
+          "election_hash": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "selected_region": {
+            "$ref": "#/components/schemas/RegionKey"
+          }
+        },
+        "additionalProperties": false
+      },
+      "HSBElectionDefinitionValidateResponse": {
+        "type": "object",
+        "required": [
+          "hash",
+          "election"
+        ],
+        "properties": {
+          "election": {
+            "$ref": "#/components/schemas/NewElection"
+          },
+          "hash": {
+            "$ref": "#/components/schemas/RedactedEmlHash"
           }
         },
         "additionalProperties": false
@@ -10906,6 +11003,10 @@
           "roman_numerals": {
             "type": "boolean",
             "description": "Whether this region uses roman numerals for its contest id."
+          },
+          "superior_region_key": {
+            "$ref": "#/components/schemas/RegionKey",
+            "description": "The region this region operates under, e.g. it's superior HSB"
           }
         }
       },

@@ -24,6 +24,7 @@ pub enum EMLImportError {
     MismatchNumberOfSeats,
     MismatchPreferenceThreshold,
     MissingCommitteeNumber,
+    MissingDistrict,
     MissingElectionDomain,
     MissingFileName,
     MissingManagingAuthority,

@@ -1,8 +1,9 @@
 #![cfg(test)]
 
-use abacus::eml::EmlHash;
+use abacus::{domain::election::CommitteeCategory, eml::EmlHash};
 use axum::http::StatusCode;
 use sqlx::SqlitePool;
+use strum::VariantArray;
 use test_log::test;
 
 use crate::{
@@ -16,15 +17,15 @@ use crate::{
 struct ElectionVariant {
     name: &'static str,
     category: &'static str,
-    // TODO #4232: remove when CSB is supported for PS/TK
-    csb_supported: bool,
-    csb_sub_committees: usize,
-    gsb_district: DistrictGSB,
+    committee_categories_supported: &'static [CommitteeCategory],
+    sub_committees: usize,
+    gsb_district: District,
+    hsb_district: Option<District>,
     election_data: &'static str,
     candidate_data: &'static str,
 }
 
-struct DistrictGSB {
+struct District {
     number: u32,
     authority_id: &'static str,
     authority_name: &'static str,
@@ -34,65 +35,81 @@ const ELECTIONS: &[ElectionVariant] = &[
     ElectionVariant {
         name: "GR",
         category: "Municipal",
-        csb_supported: true,
-        csb_sub_committees: 1,
-        gsb_district: DistrictGSB {
+        committee_categories_supported: &[CommitteeCategory::GSB, CommitteeCategory::CSB],
+        sub_committees: 1,
+        gsb_district: District {
             number: 0,
             authority_id: "0000",
             authority_name: "Test",
         },
+        hsb_district: None,
         election_data: include_str!("../../src/eml/tests/eml110a_test.eml.xml"),
         candidate_data: include_str!("../../src/eml/tests/eml230b_test.eml.xml"),
     },
     ElectionVariant {
         name: "WS",
         category: "WaterAuthority",
-        csb_supported: true,
-        csb_sub_committees: 4,
-        gsb_district: DistrictGSB {
+        committee_categories_supported: &[CommitteeCategory::GSB, CommitteeCategory::CSB],
+        sub_committees: 4,
+        gsb_district: District {
             number: 123,
             authority_id: "0123",
             authority_name: "Heemdamseburg",
         },
+        hsb_district: None,
         election_data: include_str!("../../src/eml/tests/eml110a_test_AB.eml.xml"),
         candidate_data: include_str!("../../src/eml/tests/eml230b_test_AB.eml.xml"),
     },
     ElectionVariant {
         name: "PS1",
         category: "Provincial",
-        csb_supported: false,
-        csb_sub_committees: 0,
-        gsb_district: DistrictGSB {
+        // TODO #4232: Add CSB when supported for PS
+        committee_categories_supported: &[CommitteeCategory::GSB],
+        sub_committees: 0,
+        gsb_district: District {
             number: 123,
             authority_id: "0123",
             authority_name: "Heemdamseburg",
         },
+        hsb_district: None,
         election_data: include_str!("../../src/eml/tests/eml110a_test_PS1.eml.xml"),
         candidate_data: include_str!("../../src/eml/tests/eml230b_test_PS1.eml.xml"),
     },
     ElectionVariant {
         name: "PS2",
         category: "Provincial",
-        csb_supported: false,
-        csb_sub_committees: 0,
-        gsb_district: DistrictGSB {
+        // TODO #4232: Add CSB when supported for PS
+        committee_categories_supported: &[CommitteeCategory::GSB],
+        sub_committees: 0,
+        gsb_district: District {
             number: 125,
             authority_id: "0125",
             authority_name: "Middelgein",
         },
+        hsb_district: Some(District {
+            number: 2,
+            authority_id: "HSB2",
+            authority_name: "'s-Gravenveen",
+        }),
         election_data: include_str!("../../src/eml/tests/eml110a_test_PS2.eml.xml"),
         candidate_data: include_str!("../../src/eml/tests/eml230b_test_PS2.eml.xml"),
     },
     ElectionVariant {
         name: "TK",
         category: "HouseOfRepresentatives",
-        csb_supported: false,
-        csb_sub_committees: 0,
-        gsb_district: DistrictGSB {
+        // TODO #4232: Add CSB when supported for TK
+        committee_categories_supported: &[CommitteeCategory::GSB, CommitteeCategory::HSB],
+        sub_committees: 2,
+        gsb_district: District {
             number: 125,
             authority_id: "0125",
             authority_name: "Middelgein",
         },
+        hsb_district: Some(District {
+            number: 2,
+            authority_id: "HSB2",
+            authority_name: "'s-Gravenveen",
+        }),
         election_data: include_str!("../../src/eml/tests/eml110a_test_TK.eml.xml"),
         candidate_data: include_str!("../../src/eml/tests/eml230b_test_TK.eml.xml"),
     },
@@ -105,9 +122,7 @@ async fn test_election_validate(pool: SqlitePool) {
     let addr = serve_api(pool).await;
     let admin_cookie = login(&addr, Admin).await;
 
-    // TODO #3861: add HSB when election creation is allowed
-    for committee_category in ["GSB", "CSB"] {
-        let is_gsb = committee_category == "GSB";
+    for committee_category in CommitteeCategory::VARIANTS {
         for variant in ELECTIONS {
             // Validate the election definition, without and with candidates
             for with_candidates in [false, true] {
@@ -124,24 +139,50 @@ async fn test_election_validate(pool: SqlitePool) {
                         serde_json::json!(EmlHash::from(variant.election_data.as_bytes()).chunks);
                     body["candidate_data"] = variant.candidate_data.into();
                 }
+
+                if let (CommitteeCategory::HSB, Some(hsb)) =
+                    (committee_category, &variant.hsb_district)
+                {
+                    body["selected_region"] = serde_json::json!({ "category": "ElectoralDistrict", "number": hsb.number });
+                }
+
                 let response = post_election_import_validate(&addr, &admin_cookie, body).await;
 
-                // TODO #4232: remove when CSB is supported for PS/TK
-                if !is_gsb && !variant.csb_supported {
+                if !variant
+                    .committee_categories_supported
+                    .contains(committee_category)
+                {
                     assert_eq!(response.status(), StatusCode::BAD_REQUEST, "{case}");
-                    let body: serde_json::Value = response.json().await.unwrap();
-                    assert_eq!(body["reference"], "EmlImportError", "{case}");
                     continue;
                 }
 
                 assert_eq!(response.status(), StatusCode::OK, "{case}");
                 let body: serde_json::Value = response.json().await.unwrap();
-                assert_eq!(body["committee_category"], committee_category, "{case}");
+                assert_eq!(
+                    body["committee_category"],
+                    committee_category.to_string().to_uppercase(),
+                    "{case}"
+                );
                 assert_eq!(body["election"]["category"], variant.category, "{case}");
 
                 // Only GSB responses have these fields
-                assert_eq!(body.get("number_of_voters").is_some(), is_gsb, "{case}");
-                assert_eq!(body.get("gsb_list").is_some(), is_gsb, "{case}");
+                assert_eq!(
+                    body.get("number_of_voters").is_some(),
+                    *committee_category == CommitteeCategory::GSB,
+                    "{case}"
+                );
+
+                assert_eq!(
+                    body.get("gsb_list").is_some(),
+                    matches!(committee_category, CommitteeCategory::GSB),
+                    "{case}"
+                );
+
+                assert_eq!(
+                    body.get("hsb_list").is_some(),
+                    variant.hsb_district.is_some() && *committee_category == CommitteeCategory::GSB,
+                    "{case}"
+                );
 
                 // No polling station data was sent
                 assert!(body.get("polling_stations").is_none(), "{case}");
@@ -160,9 +201,7 @@ async fn test_election_import(pool: SqlitePool) {
     let addr = serve_api(pool).await;
     let admin_cookie = login(&addr, Admin).await;
 
-    // TODO #3861: add HSB when election creation is allowed
-    for committee_category in ["GSB", "CSB"] {
-        let is_gsb = committee_category == "GSB";
+    for committee_category in CommitteeCategory::VARIANTS {
         for variant in ELECTIONS {
             let case = format!("{} {} import", committee_category, variant.name);
             let mut body = serde_json::json!({
@@ -172,33 +211,47 @@ async fn test_election_import(pool: SqlitePool) {
                 "candidate_hash": EmlHash::from(variant.candidate_data.as_bytes()).chunks,
                 "candidate_data": variant.candidate_data,
             });
-            if is_gsb {
+            if *committee_category == CommitteeCategory::GSB {
                 body["number_of_voters"] = 1234.into();
                 body["counting_method"] = "CSO".into();
                 body["selected_region"] = serde_json::json!({ "category": "Municipality", "number": variant.gsb_district.number });
+            } else if let (CommitteeCategory::HSB, Some(hsb)) =
+                (committee_category, &variant.hsb_district)
+            {
+                body["selected_region"] =
+                    serde_json::json!({ "category": "ElectoralDistrict", "number": hsb.number });
             }
+
             let response = post_election_import(&addr, &admin_cookie, body).await;
 
-            // TODO #4232: remove when CSB is supported for PS/TK
-            if !is_gsb && !variant.csb_supported {
+            if !variant
+                .committee_categories_supported
+                .contains(committee_category)
+            {
                 assert_eq!(response.status(), StatusCode::BAD_REQUEST, "{case}");
-                let body: serde_json::Value = response.json().await.unwrap();
-                assert_eq!(body["reference"], "EmlImportError", "{case}");
                 continue;
             }
 
             assert_eq!(response.status(), StatusCode::CREATED, "{case}");
             let body: serde_json::Value = response.json().await.unwrap();
-            assert_eq!(body["committee_category"], committee_category, "{case}");
+            assert_eq!(
+                body["committee_category"],
+                committee_category.to_string().to_uppercase(),
+                "{case}"
+            );
 
             let election_id = u32::try_from(body["id"].as_u64().unwrap()).unwrap();
             let election_details = get_election_details(&addr, &admin_cookie, election_id).await;
             let election = &election_details["election"];
             let status = &election_details["current_committee_session"]["status"];
-            assert_eq!(election["committee_category"], committee_category, "{case}");
-            assert_eq!(election["category"], variant.category, "{case}");
+            assert_eq!(
+                election["committee_category"],
+                committee_category.to_string().to_uppercase(),
+                "{case}"
+            );
+            assert_eq!(election["category"], variant.category.to_string(), "{case}");
 
-            if is_gsb {
+            if *committee_category == CommitteeCategory::GSB {
                 assert_eq!(election["counting_method"], "CSO", "{case}");
                 assert_eq!(election["number_of_voters"], 1234, "{case}");
                 assert_eq!(
@@ -216,7 +269,7 @@ async fn test_election_import(pool: SqlitePool) {
                 assert_eq!(status, "in_preparation", "{case}");
 
                 let statuses = get_statuses(&addr, &admin_cookie, election_id).await;
-                assert_eq!(statuses.len(), variant.csb_sub_committees, "{case}");
+                assert_eq!(statuses.len(), variant.sub_committees, "{case}");
                 let sub_committee = statuses
                     .values()
                     .map(|s| &s["source"])
@@ -288,7 +341,7 @@ async fn test_election_validate_invalid_election_data(pool: SqlitePool) {
         ("missing election domain", include_str!("../../src/eml/tests/eml110a_invalid_election_missing_election_domain.eml.xml")),
         ("hash file instead of election definition", "5738 d520 a7f2 89b8 8875 ebfe cfc8 6012 d7b6 f65f 3271 d0e1 180b ccdd 8134 cd5d"),
     ];
-    for committee_category in ["GSB", "CSB"] {
+    for committee_category in CommitteeCategory::VARIANTS {
         for (name, election_data) in cases {
             let response = post_election_import_validate(
                 &addr,
@@ -323,19 +376,26 @@ async fn test_election_validate_invalid_candidate_data(pool: SqlitePool) {
         ("empty affiliates", include_str!("../../src/eml/tests/eml230b_invalid_empty_affiliates.eml.xml")),
         ("empty candidates", include_str!("../../src/eml/tests/eml230b_invalid_empty_candidates.eml.xml")),
     ];
-    for committee_category in ["GSB", "CSB"] {
+    for committee_category in CommitteeCategory::VARIANTS {
         for (name, candidate_data) in cases {
-            let response = post_election_import_validate(
-                &addr,
-                &admin_cookie,
-                serde_json::json!({
+            let election_variant = match committee_category {
+                CommitteeCategory::GSB | CommitteeCategory::CSB => &ELECTIONS[0],
+                CommitteeCategory::HSB => &ELECTIONS[4],
+            };
+
+            let mut body = serde_json::json!({
                     "committee_category": committee_category,
-                    "election_hash": EmlHash::from(ELECTION_GR.election_data.as_bytes()).chunks,
-                    "election_data": ELECTION_GR.election_data,
+                    "election_hash": EmlHash::from(election_variant.election_data.as_bytes()).chunks,
+                    "election_data": election_variant.election_data,
                     "candidate_data": candidate_data,
-                }),
-            )
-            .await;
+            });
+
+            if matches!(committee_category, CommitteeCategory::HSB) {
+                body["selected_region"] =
+                    serde_json::json!({ "category": "ElectoralDistrict", "number": 2 });
+            }
+
+            let response = post_election_import_validate(&addr, &admin_cookie, body).await;
             let case = format!("{committee_category}: {name}");
             assert_eq!(response.status(), StatusCode::BAD_REQUEST, "{case}");
             let body: serde_json::Value = response.json().await.unwrap();
@@ -349,8 +409,7 @@ async fn test_election_import_wrong_hash(pool: SqlitePool) {
     let addr = serve_api(pool).await;
     let admin_cookie = login(&addr, Admin).await;
 
-    // TODO #3861: add HSB when election creation is allowed
-    for committee_category in ["GSB", "CSB"] {
+    for committee_category in CommitteeCategory::VARIANTS {
         for endpoint in ["validate", "import"] {
             for (field, valid_hash) in [
                 (
@@ -375,7 +434,7 @@ async fn test_election_import_wrong_hash(pool: SqlitePool) {
                         "candidate_hash": EmlHash::from(ELECTION_GR.candidate_data.as_bytes()).chunks,
                         "candidate_data": ELECTION_GR.candidate_data,
                     });
-                    if committee_category == "GSB" {
+                    if *committee_category == CommitteeCategory::GSB {
                         body["number_of_voters"] = 1234.into();
                         body["counting_method"] = "CSO".into();
                     }

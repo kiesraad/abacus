@@ -51,7 +51,10 @@
     "description": "Het bestand <file>filename</file> bevat geen geldige lijst met stembureaus. Kies een ander bestand.",
     "title": "Ongeldig stembureaubestand"
   },
-  "invalid_committee_category": "Ongeldig type stembureau",
+  "invalid_committee_category": {
+    "description": "Kies een ander type stembureau.",
+    "title": "Ongeldig type stembureau"
+  },
   "location": "Gebied",
   "manage": "Verkiezingen beheren",
   "message": {

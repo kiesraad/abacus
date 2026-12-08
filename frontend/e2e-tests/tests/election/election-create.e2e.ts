@@ -1,4 +1,3 @@
-/* eslint-disable playwright/no-conditional-in-test, playwright/no-conditional-expect */
 import { expect } from "@playwright/test";
 import {
   uploadCandidatesAndInputHash,
@@ -35,22 +34,24 @@ import {
   eml230b_AB,
   eml230b_TK,
 } from "e2e-tests/test-data/eml-files";
-import type { VoteCountingMethod } from "@/types/generated/openapi";
 import { test } from "../../fixtures";
 
 type GsbVariant = {
   name: string;
-  countingMethod: VoteCountingMethod;
+  radio: "dso" | "cso";
+  label: string;
 };
 
 const gsbVariants: GsbVariant[] = [
   {
     name: "GSB CSO",
-    countingMethod: "CSO",
+    radio: "cso",
+    label: "Centrale stemopneming",
   },
   {
     name: "GSB DSO",
-    countingMethod: "DSO",
+    radio: "dso",
+    label: "Decentrale stemopneming",
   },
 ];
 
@@ -81,14 +82,7 @@ for (const variant of gsbVariants) {
       await expect(countingMethodPage.getHeader("Test")).toBeVisible();
       await expect(countingMethodPage.cso).not.toBeChecked();
       await expect(countingMethodPage.dso).not.toBeChecked();
-      switch (variant.countingMethod) {
-        case "DSO":
-          await countingMethodPage.dso.check();
-          break;
-        case "CSO":
-          await countingMethodPage.cso.check();
-          break;
-      }
+      await countingMethodPage[variant.radio].check();
       await countingMethodPage.next.click();
 
       // Number of voters page
@@ -106,14 +100,7 @@ for (const variant of gsbVariants) {
       await expect(checkAndSavePage.electionLocation).toContainText("Gebiedsaanduiding: Test");
       await expect(checkAndSavePage.numberOfListsAndCandidates).toContainText("3 lijsten en 18 kandidaten");
       await expect(checkAndSavePage.numberOfPollingStations).toContainText("420 stembureaus");
-      switch (variant.countingMethod) {
-        case "DSO":
-          await expect(checkAndSavePage.countingMethod).toContainText("Decentrale stemopneming");
-          break;
-        case "CSO":
-          await expect(checkAndSavePage.countingMethod).toContainText("Centrale stemopneming");
-          break;
-      }
+      await expect(checkAndSavePage.countingMethod).toContainText(variant.label);
       await expect(checkAndSavePage.numberOfVoters).toContainText("612.694 kiesgerechtigden");
 
       // Now go back and fill the number of voters with a custom value
@@ -174,14 +161,7 @@ for (const variant of gsbVariants) {
       // Counting method page
       const countingMethodPage = new CountingMethodTypePgObj(page);
       await expect(countingMethodPage.getHeader("Test")).toBeVisible();
-      switch (variant.countingMethod) {
-        case "DSO":
-          await countingMethodPage.dso.check();
-          break;
-        case "CSO":
-          await countingMethodPage.cso.check();
-          break;
-      }
+      await countingMethodPage[variant.radio].check();
       await countingMethodPage.next.click();
 
       // Number of voters page
@@ -203,14 +183,7 @@ for (const variant of gsbVariants) {
       await expect(checkAndSavePage.electionLocation).toContainText("Gebiedsaanduiding: Test");
       await expect(checkAndSavePage.numberOfListsAndCandidates).toContainText("3 lijsten en 18 kandidaten");
       await expect(checkAndSavePage.numberOfPollingStations).toBeHidden();
-      switch (variant.countingMethod) {
-        case "DSO":
-          await expect(checkAndSavePage.countingMethod).toContainText("Decentrale stemopneming");
-          break;
-        case "CSO":
-          await expect(checkAndSavePage.countingMethod).toContainText("Centrale stemopneming");
-          break;
-      }
+      await expect(checkAndSavePage.countingMethod).toContainText(variant.label);
       await expect(checkAndSavePage.numberOfVoters).toContainText("1.234 kiesgerechtigden");
 
       await checkAndSavePage.saveElection();

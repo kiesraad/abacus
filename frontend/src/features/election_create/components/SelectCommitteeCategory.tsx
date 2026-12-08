@@ -14,7 +14,7 @@ import { useElectionCreateContext } from "../hooks/useElectionCreateContext";
 export function SelectCommitteeCategory() {
   const { state, dispatch } = useElectionCreateContext();
   const navigate = useNavigate();
-  const [error] = useState<ReactNode | undefined>();
+  const [error, setError] = useState<ReactNode | undefined>();
 
   // if no election data was stored, navigate back to beginning
   if (!state.election) {
@@ -35,6 +35,7 @@ export function SelectCommitteeCategory() {
       (committeeCategory === "CSB" && csbDisabled) ||
       (committeeCategory === "HSB" && hsbHidden)
     ) {
+      setError(t("election.invalid_committee_category.description"));
       return;
     }
 
@@ -57,7 +58,7 @@ export function SelectCommitteeCategory() {
         <FormLayout>
           <FormLayout.Section>
             {error && (
-              <Alert type="error" title={t("election.invalid_committee_category")} inline>
+              <Alert type="error" title={t("election.invalid_committee_category.title")} inline>
                 <p>{error}</p>
               </Alert>
             )}

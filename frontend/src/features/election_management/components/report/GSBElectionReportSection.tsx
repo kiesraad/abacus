@@ -1,20 +1,14 @@
 import { DownloadButton } from "@/components/ui/DownloadButton/DownloadButton";
 import { Loader } from "@/components/ui/Loader/Loader";
 import { t, tx } from "@/i18n/translate";
-import type { CommitteeSession, Election } from "@/types/generated/openapi";
 import { cn } from "@/utils/classnames";
 import { formatDateTimeFull } from "@/utils/dateTime";
 
 import { useCommitteeSessionInvestigationListRequest } from "../../hooks/useCommitteeSessionInvestigationListRequest";
 import cls from "../ElectionManagement.module.css";
+import type { ElectionReportSectionProps } from "./utils";
 
-interface GSBElectionReportSectionProps {
-  election: Election;
-  committeeSession: CommitteeSession;
-  sessionLabel: string;
-}
-
-export function GSBElectionReportSection({ election, committeeSession, sessionLabel }: GSBElectionReportSectionProps) {
+export function GSBElectionReportSection({ election, committeeSession, sessionLabel }: ElectionReportSectionProps) {
   const { requestState } = useCommitteeSessionInvestigationListRequest(election.id, committeeSession.id);
 
   if (requestState.status === "loading") {

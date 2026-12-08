@@ -6,7 +6,7 @@ import { ElectionProvider } from "@/hooks/election/ElectionProvider";
 import { ElectionStatusProvider } from "@/hooks/election/ElectionStatusProvider";
 import * as useElectionStatus from "@/hooks/election/useElectionStatus";
 import * as useUser from "@/hooks/user/useUser";
-import { electionStatusesMock, statusResponseMock } from "@/testing/api-mocks/ElectionStatusMockData";
+import { electionStatusesPollingStationsMock, statusResponseMock } from "@/testing/api-mocks/ElectionStatusMockData";
 import { pollingStationMockData } from "@/testing/api-mocks/PollingStationMockData";
 import { ElectionRequestHandler, ElectionStatusRequestHandler } from "@/testing/api-mocks/RequestHandlers";
 import { overrideOnce, server } from "@/testing/server";
@@ -17,7 +17,7 @@ import { DataEntryPicker } from "./DataEntryPicker";
 const typist = getTypistUser();
 
 async function renderPicker() {
-  const entries = getDataEntryWithStatusList({ statuses: electionStatusesMock, user: typist });
+  const entries = getDataEntryWithStatusList({ statuses: electionStatusesPollingStationsMock, user: typist });
 
   render(
     <ElectionProvider electionId={1}>

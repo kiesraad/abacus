@@ -3,17 +3,12 @@ import { DownloadButton } from "@/components/ui/DownloadButton/DownloadButton";
 import { Loader } from "@/components/ui/Loader/Loader";
 import { useApportionmentStateRequest } from "@/hooks/apportionment/useApportionmentStateRequest";
 import { t, tx } from "@/i18n/translate";
-import type { CommitteeSession, Election } from "@/types/generated/openapi";
 import { cn } from "@/utils/classnames";
 import { formatDateTimeFull } from "@/utils/dateTime";
 import cls from "../ElectionManagement.module.css";
+import type { ElectionReportSectionProps } from "./utils";
 
-interface CSBElectionReportSectionProps {
-  election: Election;
-  committeeSession: CommitteeSession;
-}
-
-export function CSBElectionReportSection({ election, committeeSession }: CSBElectionReportSectionProps) {
+export function CSBElectionReportSection({ election, committeeSession, sessionLabel }: ElectionReportSectionProps) {
   const { requestState } = useApportionmentStateRequest(election.id);
 
   if ("error" in requestState) {
@@ -55,7 +50,7 @@ export function CSBElectionReportSection({ election, committeeSession }: CSBElec
         <DownloadButton
           icon="download"
           href={`/api/elections/${election.id}/committee_sessions/${committeeSession.id}/download_zip_total_counts_csb`}
-          title={t("election_management.CSB.download_definitive_documents")}
+          title={t("election_management.CSB.download_definitive_documents", { sessionLabel: sessionLabel })}
           subtitle={t("election_management.zip_file")}
         />
       </div>
@@ -76,7 +71,7 @@ export function CSBElectionReportSection({ election, committeeSession }: CSBElec
             <strong>{t("election_management.CSB.definitive_documents.download")}</strong>
           </p>
           <ul>{tx("election_management.CSB.definitive_documents.explanation_text")}</ul>
-          <p>{t("election_management.CSB.upload_the_zip")}</p>
+          <p>{t(`election_management.upload_explanation`)}</p>
         </section>
       </section>
     </>

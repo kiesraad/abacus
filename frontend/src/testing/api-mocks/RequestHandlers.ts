@@ -166,9 +166,10 @@ import {
   electionImportMockResponse,
   electionImportValidateMockResponse,
   electionListMockResponse,
+  hsbElectionDetailsMockResponse,
   investigationListMockResponse,
 } from "./ElectionMockData";
-import { statusResponseMock } from "./ElectionStatusMockData";
+import { CSBStatusResponseMock, HSBStatusResponseMock, statusResponseMock } from "./ElectionStatusMockData";
 import { logMockResponse } from "./LogMockData";
 import { pollingStationMockData } from "./PollingStationMockData";
 import { addCertificateResponse, subCommitteesMockData } from "./SubCommitteeMockData";
@@ -236,7 +237,7 @@ export const CommitteeSessionStatusChangeRequestHandler = http.put<
 export const HSBCommitteeSessionStatusChangeRequestHandler = http.put<
   ParamsToString<COMMITTEE_SESSION_STATUS_CHANGE_REQUEST_PARAMS>,
   COMMITTEE_SESSION_STATUS_CHANGE_REQUEST_BODY
->("/api/elections/6/committee_sessions/3/status" satisfies COMMITTEE_SESSION_STATUS_CHANGE_REQUEST_PATH, () =>
+>("/api/elections/7/committee_sessions/3/status" satisfies COMMITTEE_SESSION_STATUS_CHANGE_REQUEST_PATH, () =>
   HttpResponse.json(null, { status: 200 }),
 );
 
@@ -372,6 +373,15 @@ export const DismissPublicKeyUploadReminderRequestHandler = http.put<
 );
 
 // get election details handler
+export const HSBElectionRequestHandler = http.get<
+  ParamsToString<ELECTION_DETAILS_REQUEST_PARAMS>,
+  null,
+  ElectionDetailsResponse | ErrorResponse
+>("/api/elections/7" satisfies ELECTION_DETAILS_REQUEST_PATH, () =>
+  HttpResponse.json(hsbElectionDetailsMockResponse, { status: 200 }),
+);
+
+// get election details handler
 export const CSBElectionRequestHandler = http.get<
   ParamsToString<ELECTION_DETAILS_REQUEST_PARAMS>,
   null,
@@ -406,12 +416,21 @@ export const ElectionStatusRequestHandler = http.get<
 );
 
 // get election status handler
+export const HSBElectionStatusRequestHandler = http.get<
+  ParamsToString<ELECTION_STATUS_REQUEST_PARAMS>,
+  null,
+  ElectionStatusResponse
+>("/api/elections/7/status" satisfies ELECTION_STATUS_REQUEST_PATH, () =>
+  HttpResponse.json(HSBStatusResponseMock, { status: 200 }),
+);
+
+// get election status handler
 export const CSBElectionStatusRequestHandler = http.get<
   ParamsToString<ELECTION_STATUS_REQUEST_PARAMS>,
   null,
   ElectionStatusResponse
 >("/api/elections/2/status" satisfies ELECTION_STATUS_REQUEST_PATH, () =>
-  HttpResponse.json(statusResponseMock, { status: 200 }),
+  HttpResponse.json(CSBStatusResponseMock, { status: 200 }),
 );
 
 export const GSBABElectionImportRequestHandler = http.post<
@@ -768,12 +787,14 @@ export const handlers: HttpHandler[] = [
   PollingStationInvestigationUpdateHandler,
   ElectionListRequestHandler,
   ElectionRequestHandler,
-  ElectionStatusRequestHandler,
   ElectionCertificateDetailsRequestHandler,
   DismissPublicKeyUploadReminderRequestHandler,
+  HSBElectionRequestHandler,
   CSBElectionRequestHandler,
   CSBSubCommitteeCertificatesRequestHandler,
   CSBSubCommitteeCertificateAddRequestHandler,
+  ElectionStatusRequestHandler,
+  HSBElectionStatusRequestHandler,
   CSBElectionStatusRequestHandler,
   GSBABElectionImportRequestHandler,
   GSBGRElectionImportRequestHandler,

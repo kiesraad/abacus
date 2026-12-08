@@ -36,10 +36,14 @@ export function FinishDataEntryPage() {
 
     // Redirect to report download if committee session data entry phase is already finished
     if (currentCommitteeSession.status === "completed") {
-      if (election.committee_category === "GSB") {
-        void navigate(`/elections/${election.id}/report/committee-session/${currentCommitteeSession.id}/download`);
-      } else {
-        void navigate(`/elections/${election.id}/apportionment`);
+      switch (election.committee_category) {
+        case "GSB":
+        case "HSB":
+          void navigate(`/elections/${election.id}/report/committee-session/${currentCommitteeSession.id}/download`);
+          break;
+        case "CSB":
+          void navigate(`/elections/${election.id}/apportionment`);
+          break;
       }
     }
   }, [currentCommitteeSession, election, incompleteInvestigations, navigate]);
@@ -56,12 +60,7 @@ export function FinishDataEntryPage() {
       <PageTitle title={`${t("election.title.finish_data_entry")} - Abacus`} />
       <header>
         <section>
-          <h1>
-            {t("election_management.data_entry")}{" "}
-            {election.committee_category === "GSB" &&
-              committeeSessionLabel(election.committee_category, currentCommitteeSession.number, false, true)}{" "}
-            {t("complete").toLowerCase()}
-          </h1>
+          <h1>{committeeSessionLabel(election.committee_category, currentCommitteeSession.number)}</h1>
         </section>
       </header>
       <main>

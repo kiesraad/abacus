@@ -10,7 +10,11 @@ import { ErrorBoundary } from "@/components/error/ErrorBoundary";
 import { electionManagementRoutes } from "@/features/election_management/routes";
 import { ElectionProvider } from "@/hooks/election/ElectionProvider";
 import { ElectionStatusProvider } from "@/hooks/election/ElectionStatusProvider";
-import { getCSBElectionMockData, getElectionMockData } from "@/testing/api-mocks/ElectionMockData";
+import {
+  getCSBElectionMockData,
+  getElectionMockData,
+  getHSBElectionMockData,
+} from "@/testing/api-mocks/ElectionMockData";
 import { pollingStationMockData } from "@/testing/api-mocks/PollingStationMockData";
 import {
   CommitteeSessionStatusChangeRequestHandler,
@@ -19,6 +23,9 @@ import {
   CSBElectionStatusRequestHandler,
   ElectionRequestHandler,
   ElectionStatusRequestHandler,
+  HSBCommitteeSessionStatusChangeRequestHandler,
+  HSBElectionRequestHandler,
+  HSBElectionStatusRequestHandler,
 } from "@/testing/api-mocks/RequestHandlers";
 import { getRouter, type Router } from "@/testing/router";
 import { overrideOnce, server } from "@/testing/server";
@@ -50,20 +57,24 @@ const renderPage = async (sessionNumber: number, electionId: number, committeeCa
       </ElectionStatusProvider>
     </ElectionProvider>,
   );
-  if (committeeCategory === "GSB") {
-    expect(
-      await screen.findByRole("heading", {
-        level: 1,
-        name: `Invoer ${sessionNumber === 1 ? "eerste" : "tweede"} zitting afronden`,
-      }),
-    ).toBeVisible();
-  } else {
-    expect(
-      await screen.findByRole("heading", {
-        level: 1,
-        name: "Invoer afronden",
-      }),
-    ).toBeVisible();
+  switch (committeeCategory) {
+    case "GSB":
+      expect(
+        await screen.findByRole("heading", {
+          level: 1,
+          name: `${sessionNumber === 1 ? "Eerste" : "Tweede"} zitting`,
+        }),
+      ).toBeVisible();
+      break;
+    case "HSB":
+    case "CSB":
+      expect(
+        await screen.findByRole("heading", {
+          level: 1,
+          name: `Zitting ${committeeCategory}`,
+        }),
+      ).toBeVisible();
+      break;
   }
 
   return router;
@@ -160,7 +171,7 @@ describe("FinishDataEntryPage", () => {
     rtlRender(<Providers router={router} />);
 
     // Wait for the page to be loaded
-    expect(await screen.findByRole("heading", { level: 1, name: "Invoer eerste zitting afronden" })).toBeVisible();
+    expect(await screen.findByRole("heading", { level: 1, name: "Eerste zitting" })).toBeVisible();
     expect(await screen.findByRole("heading", { level: 2, name: "Invoerfase afronden?" })).toBeVisible();
     expect(await screen.findByRole("link", { name: "In invoerfase blijven" })).toBeVisible();
 
@@ -259,6 +270,41 @@ describe("FinishDataEntryPage", () => {
 
     await waitFor(() => {
       expect(navigate).toHaveBeenCalledWith("/elections/1/report/committee-session/1/download");
+    });
+  });
+
+  describe("HSB", () => {
+    test("Shows page and click on finish data entry phase", async () => {
+      const user = userEvent.setup();
+      const statusChange = spyOnHandler(HSBCommitteeSessionStatusChangeRequestHandler);
+      server.use(
+        HSBCommitteeSessionStatusChangeRequestHandler,
+        HSBElectionRequestHandler,
+        HSBElectionStatusRequestHandler,
+      );
+      overrideOnce("get", "/api/elections/7", 200, getHSBElectionMockData({}, { status: "data_entry" }));
+
+      await renderPage(1, 7, "HSB");
+
+      // Wait for the page to be loaded
+      expect(await screen.findByRole("heading", { level: 2, name: "Invoerfase afronden?" })).toBeVisible();
+      expect(
+        await screen.findByText(
+          "In de volgende stap kan je het proces-verbaal voor de zitting van het hoofdstembureau opmaken en de officiële bestanden downloaden.",
+        ),
+      ).toBeVisible();
+      expect(await screen.findByRole("link", { name: "In invoerfase blijven" })).toBeVisible();
+
+      overrideOnce("get", "/api/elections/7", 200, getHSBElectionMockData({}, { status: "completed" }));
+
+      const finishButton = screen.getByRole("button", { name: "Invoerfase afronden" });
+      expect(finishButton).toBeVisible();
+      await user.click(finishButton);
+
+      expect(statusChange).toHaveBeenCalledWith({ status: "completed" });
+      await waitFor(() => {
+        expect(navigate).toHaveBeenCalledWith("/elections/7/report/committee-session/3/download");
+      });
     });
   });
 

@@ -97,7 +97,7 @@ describe("GSBElectionReportSection", () => {
         "EML- en CSV-bestanden met digitale telresultaten, en een digitale handtekening van het EML-bestand.",
       ),
     ).toBeInTheDocument();
-    expect(await screen.findByRole("link", { name: /Download definitieve documenten eerste zitting/ })).toBeVisible();
+    expect(await screen.findByRole("link", { name: /Definitieve documenten eerste zitting/ })).toBeVisible();
   });
 
   test("If there is an investigation with corrections, page refers to three documents in the zip", async () => {
@@ -141,7 +141,7 @@ describe("GSBElectionReportSection", () => {
       "Het corrigendum van het gemeentelijk stembureau (Na 14-2). Dit is een PDF-document. Bevat de gecorrigeerde telresultaten van de gemeente.",
       "EML- en CSV-bestanden met digitale telresultaten, en een digitale handtekening van het EML-bestand.",
     ]);
-    expect(await screen.findByRole("link", { name: /Download definitieve documenten tweede zitting/ })).toBeVisible();
+    expect(await screen.findByRole("link", { name: /Definitieve documenten tweede zitting/ })).toBeVisible();
   });
 
   test("If there is an investigation without corrections, page refers to one document in the zip", async () => {
@@ -183,6 +183,6 @@ describe("GSBElectionReportSection", () => {
     expect(documents.map((item) => item.textContent)).toEqual([
       "Het proces-verbaal van het gemeentelijk stembureau (P 2a). Dit is een PDF-document. Dit wordt tijdens de zitting van het gemeentelijk stembureau vastgesteld en ondertekend.",
     ]);
-    expect(await screen.findByRole("link", { name: /Download definitieve documenten tweede zitting/ })).toBeVisible();
+    expect(await screen.findByRole("link", { name: /Definitieve documenten tweede zitting/ })).toBeVisible();
   });
 });

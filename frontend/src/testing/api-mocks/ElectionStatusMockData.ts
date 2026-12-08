@@ -7,7 +7,7 @@ earlier.setHours(today.getHours(), today.getMinutes() - 10);
 const later = new Date(today);
 later.setHours(today.getHours(), today.getMinutes() + 10);
 
-export const electionStatusesMock: ElectionStatusResponseEntry[] = [
+export const electionStatusesPollingStationsMock: ElectionStatusResponseEntry[] = [
   {
     data_entry_id: 1,
     source: {
@@ -164,7 +164,7 @@ export const electionStatusesMock: ElectionStatusResponseEntry[] = [
   },
 ];
 
-export const extendedElectionStatusesMock: ElectionStatusResponseEntry[] = [
+export const extendedElectionStatusesPollingStationsMock: ElectionStatusResponseEntry[] = [
   {
     data_entry_id: 0,
     source: {
@@ -182,7 +182,7 @@ export const extendedElectionStatusesMock: ElectionStatusResponseEntry[] = [
     status: "empty",
     updated_at: later.toISOString(),
   },
-  ...electionStatusesMock,
+  ...electionStatusesPollingStationsMock,
   {
     data_entry_id: 9,
     source: {
@@ -322,7 +322,7 @@ export const extendedElectionStatusesMock: ElectionStatusResponseEntry[] = [
   },
 ];
 
-export const electionStatusesCSBMock: ElectionStatusResponseEntry[] = [
+export const electionStatusesGSBSubCommitteesMock: ElectionStatusResponseEntry[] = [
   {
     data_entry_id: 1203,
     source: {
@@ -443,7 +443,7 @@ export const electionStatusesCSBMock: ElectionStatusResponseEntry[] = [
   },
 ];
 
-export const extendedElectionStatusesCSBMock: ElectionStatusResponseEntry[] = [
+export const extendedElectionStatusesGSBSubCommitteesMock: ElectionStatusResponseEntry[] = [
   {
     data_entry_id: 1200,
     source: {
@@ -501,7 +501,7 @@ export const extendedElectionStatusesCSBMock: ElectionStatusResponseEntry[] = [
     second_entry_user_id: 2,
     data_entry_progress: 95,
   },
-  ...electionStatusesCSBMock,
+  ...electionStatusesGSBSubCommitteesMock,
 ];
 
 /**
@@ -512,7 +512,7 @@ export const getElectionStatusMockData = (
   statuses: (Partial<ElectionStatusResponseEntry> & { status: ElectionStatusResponseEntry["status"] })[],
 ): ElectionStatusResponse => ({
   statuses: statuses.map((status, i) => {
-    const { data_entry_id, source, updated_at } = electionStatusesMock[i]!;
+    const { data_entry_id, source, updated_at } = electionStatusesPollingStationsMock[i]!;
     return {
       data_entry_id,
       source,
@@ -523,9 +523,13 @@ export const getElectionStatusMockData = (
 });
 
 export const statusResponseMock: ElectionStatusResponse = {
-  statuses: electionStatusesMock,
+  statuses: electionStatusesPollingStationsMock,
+};
+
+export const HSBStatusResponseMock: ElectionStatusResponse = {
+  statuses: electionStatusesGSBSubCommitteesMock,
 };
 
 export const CSBStatusResponseMock: ElectionStatusResponse = {
-  statuses: electionStatusesCSBMock,
+  statuses: electionStatusesGSBSubCommitteesMock,
 };

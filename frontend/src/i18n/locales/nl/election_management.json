@@ -38,7 +38,7 @@
     }
   },
   "GSB": {
-    "download_definitive_documents": "Download definitieve documenten {sessionLabel}",
+    "download_definitive_documents": "Definitieve documenten {sessionLabel}",
     "download_definitive_files": "Download de definitieve bestanden.",
     "first_session": {
       "documents": "<li><strong>PDF-document met het proces-verbaal.</strong> Dit wordt tijdens de zitting van het gemeentelijk stembureau vastgesteld en ondertekend.</li><li><strong>EML- en CSV-bestanden met digitale telresultaten, en een digitale handtekening van het EML-bestand.</strong></li>"
@@ -53,8 +53,13 @@
     },
     "upload_the_zip": "Upload het volledige ZIP-bestand naar het overdrachtsplatform."
   },
+  "HSB": {
+    "documents": "<li><strong>PDF-document met het proces-verbaal.</strong> Dit wordt tijdens de zitting van het hoofdstembureau vastgesteld en ondertekend.</li><li><strong>EML- en CSV-bestanden met digitale telresultaten, en een digitale handtekening van het EML-bestand.</strong></li>",
+    "download_definitive_documents": "Definitieve documenten {sessionLabel}",
+    "save_files": "Sla de bestanden op"
+  },
   "CSB": {
-    "download_definitive_documents": "Definitieve documenten",
+    "download_definitive_documents": "Definitieve documenten {sessionLabel}",
     "download_definitive_files": "Download de ZIP-bestanden.",
     "download_explanation": "Hierin zitten de volgende documenten:",
     "determination_election_results": {
@@ -68,8 +73,7 @@
     "definitive_documents": {
       "download": "Definitieve documenten",
       "explanation_text": "<li>EML_NL-tellingsbestand 510d met totaaltelling van de gemeente</li><li>CSV met totaaltelling</li>"
-    },
-    "upload_the_zip": "Upload alle ZIP-bestanden naar het overdrachtsplatform."
+    }
   },
   "empty_document_description": {
     "singular": "Onderstaand model is relevant voor de huidige zitting van het gemeentelijk stembureau. Overige modellen zijn te downloaden via de toolkit van de Kiesraad.",
@@ -120,6 +124,7 @@
   "time_error": "Vul de tijd in als: uu:mm",
   "time_hint": "uu:mm, bijvoorbeeld 09:34",
   "to_report": "Naar proces-verbaal",
+  "upload_explanation": "In de toolkit van de Kiesraad en in de Abacus handleiding staat uitgelegd welke bestanden op het overdrachtsplatform moeten worden gezet.",
   "view_data_entry": "Invoer bekijken",
   "view_investigations": "Bekijk onderzoeken",
   "what_now": "Wat nu",

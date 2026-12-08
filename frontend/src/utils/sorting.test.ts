@@ -1,37 +1,42 @@
 import { describe, expect, it } from "vitest";
 import { gsbListMockData, hsbListMockData } from "../testing/api-mocks/ElectionMockData";
-import { electionStatusesCSBMock, electionStatusesMock } from "../testing/api-mocks/ElectionStatusMockData";
+import {
+  electionStatusesGSBSubCommitteesMock,
+  electionStatusesPollingStationsMock,
+} from "../testing/api-mocks/ElectionStatusMockData";
 import type { ElectionStatusResponseEntry, RegionDetails } from "../types/generated/openapi";
 import { sortHSBList, sortList } from "./sorting";
 
 describe("Sort list", () => {
   it("Sorts ElectionStatusResponseEntry polling station data entry source list correctly by number", () => {
     const unsortedList: ElectionStatusResponseEntry[] = [
-      electionStatusesMock[0]!,
-      electionStatusesMock[6]!,
-      electionStatusesMock[1]!,
-      electionStatusesMock[3]!,
-      electionStatusesMock[4]!,
-      electionStatusesMock[2]!,
-      electionStatusesMock[5]!,
-      electionStatusesMock[7]!,
+      electionStatusesPollingStationsMock[0]!,
+      electionStatusesPollingStationsMock[6]!,
+      electionStatusesPollingStationsMock[1]!,
+      electionStatusesPollingStationsMock[3]!,
+      electionStatusesPollingStationsMock[4]!,
+      electionStatusesPollingStationsMock[2]!,
+      electionStatusesPollingStationsMock[5]!,
+      electionStatusesPollingStationsMock[7]!,
     ];
-    expect(unsortedList).not.toStrictEqual(electionStatusesMock);
-    expect(sortList(unsortedList, (statuses) => statuses.source)).toStrictEqual(electionStatusesMock);
+    expect(unsortedList).not.toStrictEqual(electionStatusesPollingStationsMock);
+    expect(sortList(unsortedList, (statuses) => statuses.source)).toStrictEqual(electionStatusesPollingStationsMock);
   });
 
   it("Sorts ElectionStatusResponseEntry subcommittee data entry source list correctly by name", () => {
     const expectedSortedList: ElectionStatusResponseEntry[] = [
-      electionStatusesCSBMock[4]!,
-      electionStatusesCSBMock[5]!,
-      electionStatusesCSBMock[2]!,
-      electionStatusesCSBMock[1]!,
-      electionStatusesCSBMock[6]!,
-      electionStatusesCSBMock[3]!,
-      electionStatusesCSBMock[0]!,
+      electionStatusesGSBSubCommitteesMock[4]!,
+      electionStatusesGSBSubCommitteesMock[5]!,
+      electionStatusesGSBSubCommitteesMock[2]!,
+      electionStatusesGSBSubCommitteesMock[1]!,
+      electionStatusesGSBSubCommitteesMock[6]!,
+      electionStatusesGSBSubCommitteesMock[3]!,
+      electionStatusesGSBSubCommitteesMock[0]!,
     ];
-    expect(electionStatusesCSBMock).not.toStrictEqual(expectedSortedList);
-    expect(sortList(electionStatusesCSBMock, (statuses) => statuses.source)).toStrictEqual(expectedSortedList);
+    expect(electionStatusesGSBSubCommitteesMock).not.toStrictEqual(expectedSortedList);
+    expect(sortList(electionStatusesGSBSubCommitteesMock, (statuses) => statuses.source)).toStrictEqual(
+      expectedSortedList,
+    );
   });
 
   it("Sorts region details correctly by name", () => {

@@ -432,11 +432,8 @@ mod tests {
             context: None,
         }];
 
-        let validation_results = validate(GSB, &[0, 0, 0], 0, 0, 0, 0)?;
-        assert_eq!(validation_results.warnings, w204);
-
-        // Also applies for HSB and CSB
-        for category in [HSB, CSB] {
+        // Applies for GSB, HSB and CSB
+        for category in [GSB, HSB, CSB] {
             let validation_results = validate(category, &[0, 0, 0], 0, 0, 0, 0)?;
             assert_eq!(validation_results.warnings, w204);
         }

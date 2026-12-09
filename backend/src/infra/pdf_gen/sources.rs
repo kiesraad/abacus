@@ -45,6 +45,7 @@ pub(super) fn load_sources() -> &'static [SourceFile] {
         include_source!("model-na-31-2.typ"),
         include_source!("model-na-31-2-bijlage-1.typ"),
         include_source!("model-na-31-2-inlegvel.typ"),
+        include_source!("model-o-7.typ"),
         include_source!("model-p-2a.typ"),
         include_source!("model-p-22-2.typ"),
         include_source!("model-p-22-2-bijlage-1.typ"),

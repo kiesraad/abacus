@@ -1,6 +1,7 @@
 use chrono::{DateTime, Local};
 use eml_nl::io::EMLWrite;
 use eml_signature::SigningKeyPair;
+use pdf_gen::generate_pdf;
 use sqlx::SqliteConnection;
 
 use crate::{
@@ -10,11 +11,14 @@ use crate::{
         committee_session_status::CommitteeSessionStatus,
         election::CommitteeCategory,
         file::FileType,
+        models::{ModelO7Input, PdfFileModel, ToPdfFileModel, votes_table::VotesTables},
         report::{
+            DEFAULT_DATE_TIME_FORMAT,
             hsb::{HsbFiles, HsbGeneratedResultsFiles},
             input::ResultsInputData,
         },
     },
+    eml::EmlHash,
     infra::audit_log::AuditService,
     repository::{
         committee_session_repo, data_entry_repo::are_results_complete_for_committee_session,
@@ -50,7 +54,7 @@ async fn generate_and_save_files_hsb_election(
     files.results_eml = Some(saver.save(generated_files.results_eml).await?);
     files.results_eml_signature = Some(saver.save(generated_files.results_eml_signature).await?);
     files.results_csv = Some(saver.save(generated_files.results_csv).await?);
-    //files.results_pdf = Some(saver.save(generated_files.results_pdf).await?);
+    files.results_pdf = Some(saver.save(generated_files.results_pdf).await?);
 
     Ok(files)
 }
@@ -129,10 +133,6 @@ impl ResultsInputHSB {
         Ok(Self { data })
     }
 
-    #[expect(
-        clippy::unused_async,
-        reason = "Will be needed when PDF gen is added back in"
-    )]
     pub async fn generate_hsb_results_files(
         &self,
         keypair: &SigningKeyPair,
@@ -153,12 +153,32 @@ impl ResultsInputHSB {
             data.generated_file(FileType::HsbResultsEmlSignature, signature.to_der())?;
         let results_csv = data.generated_file(FileType::HsbCsvCounts, csv_string.into_bytes())?;
 
+        let results_pdf_model = self.get_o_7_model(EmlHash::from(xml_bytes).into())?;
+        let results_pdf_content = generate_pdf(results_pdf_model).await?.buffer;
+        let results_pdf = data.generated_file(FileType::HsbResultsPdf, results_pdf_content)?;
+
         Ok(HsbGeneratedResultsFiles {
             results_eml,
             results_eml_signature,
-            //results_pdf: todo!(),
+            results_pdf,
             results_csv,
         })
+    }
+
+    fn get_o_7_model(&self, hash: String) -> Result<PdfFileModel, APIError> {
+        let data = &self.data;
+        let creation_date_time = data.created_at.format(DEFAULT_DATE_TIME_FORMAT).to_string();
+
+        let pdf_input = ModelO7Input {
+            committee_session: data.committee_session.clone(),
+            election: data.election.clone().into(),
+            summary: (&data.totals).into(),
+            hash,
+            creation_date_time,
+            votes_tables: VotesTables::new(&data.election, &data.totals)?,
+        };
+        let filename = FileType::HsbResultsPdf.filename(&data.committee_session, &data.election)?;
+        Ok(pdf_input.to_pdf_file_model(filename))
     }
 }
 
@@ -169,20 +189,24 @@ mod tests {
     use test_log::test;
 
     use super::*;
-    use crate::{error::assert_delegated, repository::committee_session_repo::change_status};
+    use crate::{
+        error::assert_delegated, infra::audit_log::list_event_names,
+        repository::committee_session_repo::change_status,
+        service::report::test_helpers::complete_committee_session,
+    };
 
     #[test(sqlx::test(fixtures(
         path = "../../../fixtures",
         scripts("election_15_hsb_tk_with_results", "signing_keypair")
     )))]
-    async fn test_get_files_hsb_election_not_completed(pool: SqlitePool) {
+    async fn test_invalid_committee_session_status(pool: SqlitePool) {
         let mut conn = pool.acquire().await.unwrap();
         let audit_service = AuditService::new(None, None);
         let committee_session_id = CommitteeSessionId::from(1501);
 
         let error = get_files_hsb_election(&mut conn, audit_service.clone(), committee_session_id)
             .await
-            .expect_err("Should have failed");
+            .expect_err("Should fail when not completed");
         assert_delegated(error, &CommitteeSessionError::InvalidCommitteeSessionStatus);
 
         // Change committee session status to completed
@@ -196,7 +220,7 @@ mod tests {
 
         let error = get_files_hsb_election(&mut conn, audit_service.clone(), committee_session_id)
             .await
-            .expect_err("Should have failed");
+            .expect_err("Should fail without committee session details");
         assert_delegated(error, &CommitteeSessionError::InvalidCommitteeSessionStatus);
 
         // Change committee session details
@@ -208,6 +232,21 @@ mod tests {
         )
         .await
         .unwrap();
+
+        get_files_hsb_election(&mut conn, audit_service.clone(), committee_session_id)
+            .await
+            .expect("Should now succeed");
+    }
+
+    #[test(sqlx::test(fixtures(
+        path = "../../../fixtures",
+        scripts("election_15_hsb_tk_with_results", "signing_keypair")
+    )))]
+    async fn test_files(pool: SqlitePool) {
+        let mut conn = pool.acquire().await.unwrap();
+        let audit_service = AuditService::new(None, None);
+        let committee_session_id = CommitteeSessionId::from(1501);
+        complete_committee_session(&mut conn, committee_session_id).await;
 
         let result = get_files_hsb_election(&mut conn, audit_service.clone(), committee_session_id)
             .await
@@ -226,5 +265,13 @@ mod tests {
         assert!(csv_text.contains(r#""Lijstnummer";"Aanduiding";"Volgnummer";"Naam kandidaat";"Totaal";"Middelgein";"'s-Gravenveen""#));
         assert!(csv_text.contains(r#""Gebiednummer";;;;;"0125";"0126""#));
         assert!(csv_text.contains(r#";"opgeroepenen";;;"200";"100";"100""#));
+
+        let pdf = result.results_pdf.expect("should have generated pdf");
+        assert_eq!(pdf.name, "Model_O7.pdf");
+
+        assert_eq!(
+            list_event_names(&mut conn).await.unwrap(),
+            ["FileCreated"; 4]
+        );
     }
 }

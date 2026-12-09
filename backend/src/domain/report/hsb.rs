@@ -5,7 +5,7 @@ use crate::domain::file::{File, GeneratedFile};
 pub struct HsbGeneratedResultsFiles {
     pub results_eml: GeneratedFile,
     pub results_eml_signature: GeneratedFile,
-    // pub results_pdf: GeneratedFile,
+    pub results_pdf: GeneratedFile,
     pub results_csv: GeneratedFile,
 }
 

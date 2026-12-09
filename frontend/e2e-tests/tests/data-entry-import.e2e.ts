@@ -146,7 +146,7 @@ async function importCountFileAndVerify(
   await expect(row).toContainText("Geïmporteerd");
 }
 
-test.describe(`data entry import GSB 510b`, () => {
+test.describe("data entry import GSB 510b", () => {
   // eslint-disable-next-line playwright/expect-expect
   test("imports a GSB count file into CSB election, shows it as imported and refuses a second import", async ({
     coordinatorOneCSB,

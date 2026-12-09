@@ -44,7 +44,7 @@
   },
   "HSB": {
     "documents": "<li><strong>PDF-document met het proces-verbaal.</strong> Dit wordt tijdens de zitting van het hoofdstembureau vastgesteld en ondertekend.</li><li><strong>EML- en CSV-bestanden met digitale telresultaten, en een digitale handtekening van het EML-bestand.</strong></li>",
-    "save_files": "Sla de bestanden op"
+    "save_files": "Sla de bestanden op."
   },
   "report": "Proces-verbaal",
   "resume_data_entry_modal": {

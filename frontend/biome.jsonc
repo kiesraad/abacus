@@ -74,6 +74,7 @@
       },
       "style": {
         "noUnusedTemplateLiteral": "on",
+        "useConsistentCurlyBraces": "on",
         "useComponentExportOnlyModules": {
           "level": "on",
           "options": {

@@ -156,7 +156,7 @@ export function GenerateTestElectionForm() {
                 <ChoiceList.Radio
                   id={committeeCategory}
                   key={committeeCategory}
-                  name={"committee_category"}
+                  name="committee_category"
                   defaultChecked={index === 0}
                   defaultValue={committeeCategory}
                   label={t(`committee_category.${committeeCategory}.full`)}
@@ -172,7 +172,7 @@ export function GenerateTestElectionForm() {
                     <ChoiceList.Radio
                       id={countingMethod}
                       key={countingMethod}
-                      name={"counting_method"}
+                      name="counting_method"
                       defaultChecked={index === 0}
                       defaultValue={countingMethod}
                       label={`${t(countingMethod)} (${countingMethod})`}
@@ -188,7 +188,7 @@ export function GenerateTestElectionForm() {
                 <ChoiceList.Radio
                   id={electionCategory}
                   key={electionCategory}
-                  name={"election_category"}
+                  name="election_category"
                   defaultChecked={index === 0}
                   defaultValue={electionCategory}
                   label={t(`election_category.${electionCategory}`)}

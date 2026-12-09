@@ -59,7 +59,7 @@ export function CountingMethodType() {
                   <ChoiceList.Radio
                     id={countingMethod}
                     key={countingMethod}
-                    name={"counting_method"}
+                    name="counting_method"
                     label={t(`election.voting_method_type.${countingMethod}`)}
                     defaultValue={countingMethod}
                     defaultChecked={state.countingMethod === countingMethod}

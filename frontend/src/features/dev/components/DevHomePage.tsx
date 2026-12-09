@@ -76,7 +76,7 @@ function TypistLinks({ electionList }: LinksProps) {
       <strong>{t(role)}</strong>
       <ul>
         <li>
-          <Link to={"/elections"}>{t("election.title.plural")}</Link>
+          <Link to="/elections">{t("election.title.plural")}</Link>
         </li>
         <ul>
           {electionList.map((election) => (
@@ -99,7 +99,7 @@ function AdministratorCoordinatorLinks({ electionList, committeeSessions }: Link
       <strong>{t(role)}</strong>
       <ul>
         <li>
-          <Link to={"/elections"}>{isAdministrator ? t("election.manage") : t("election.title.plural")}</Link>
+          <Link to="/elections">{isAdministrator ? t("election.manage") : t("election.title.plural")}</Link>
         </li>
         <ul>
           {electionList.map((election) => {
@@ -131,13 +131,13 @@ function AdministratorCoordinatorLinks({ electionList, committeeSessions }: Link
           })}
         </ul>
         <li>
-          <Link to={"/users"}>{t("users.manage")}</Link>
+          <Link to="/users">{t("users.manage")}</Link>
         </li>
         <li>
-          <Link to={"/logs"}>{t("activity_log")}</Link>
+          <Link to="/logs">{t("activity_log")}</Link>
         </li>
         <li>
-          <Link to={"/backups"}>{t("backups.title")}</Link>
+          <Link to="/backups">{t("backups.title")}</Link>
         </li>
       </ul>
     </>
@@ -184,13 +184,13 @@ function DevLinks() {
       <strong>{t("general")}</strong>
       <ul>
         <li>
-          <Link to={"/account"}>{t("account.account")}</Link>
+          <Link to="/account">{t("account.account")}</Link>
           <ul>
             <li>
-              <Link to={"/account/login"}>{t("account.login")}</Link>
+              <Link to="/account/login">{t("account.login")}</Link>
             </li>
             <li>
-              <Link to={"/account/setup"}>{t("account.account_setup")}</Link>
+              <Link to="/account/setup">{t("account.account_setup")}</Link>
             </li>
           </ul>
         </li>

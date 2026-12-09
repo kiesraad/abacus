@@ -252,8 +252,8 @@ export const GridWithPreviousValues: StoryObj<Props> = {
             id="input1"
             field="A"
             title="Input field 1"
-            previousValue={"1111"}
-            value={""}
+            previousValue="1111"
+            value=""
             errorsAndWarnings={errorsAndWarnings}
           />
           <InputGridRow
@@ -261,8 +261,8 @@ export const GridWithPreviousValues: StoryObj<Props> = {
             id="input2"
             field="B"
             title="Input field 2 (Error)"
-            previousValue={"12"}
-            value={"0"}
+            previousValue="12"
+            value="0"
             errorsAndWarnings={errorsAndWarnings}
             addSeparator={addSeparator}
           />
@@ -271,8 +271,8 @@ export const GridWithPreviousValues: StoryObj<Props> = {
             id="input3"
             field="C"
             title="Input field 3 (Warning)"
-            previousValue={"13"}
-            value={"1010"}
+            previousValue="13"
+            value="1010"
             errorsAndWarnings={errorsAndWarnings}
           />
           <InputGridRow
@@ -280,8 +280,8 @@ export const GridWithPreviousValues: StoryObj<Props> = {
             id="total"
             field="D"
             title="Total of all inputs"
-            previousValue={"36"}
-            value={""}
+            previousValue="36"
+            value=""
             isTotal={isTotal}
             errorsAndWarnings={errorsAndWarnings}
           />

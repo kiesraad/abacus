@@ -85,7 +85,7 @@ export function AddDeceasedCandidatePage() {
                         <ProgressList.Item
                           key={group.number}
                           id={`list-item-group-${group.number}`}
-                          status={"idle"}
+                          status="idle"
                           active={group.number === selectedList?.number}
                         >
                           <button

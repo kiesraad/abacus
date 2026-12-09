@@ -82,7 +82,7 @@ export function ElectionReportPage() {
               onClose={() => {
                 setShowModal(false);
               }}
-              to={"../../status"}
+              to="../../status"
             />
           )}
         </article>

@@ -137,7 +137,7 @@ export function AddInvestigationLayout() {
         </StickyNav>
         <article className="md">
           <Outlet />
-          {showModal && <StartDataEntryModal onClose={closeModal} to={"./findings"} />}
+          {showModal && <StartDataEntryModal onClose={closeModal} to="./findings" />}
         </article>
       </main>
     </>

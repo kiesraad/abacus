@@ -234,19 +234,24 @@ mod tests {
     }
 
     fn validate(data: &GSBResults) -> Result<ValidationResults, DataError> {
-        data.validate(
-            // Adjust election political group list to the given test data
-            &election_fixture(
-                ElectionCategory::Municipal,
-                CommitteeCategory::GSB,
-                &data
-                    .political_group_votes
-                    .iter()
-                    .map(|pg| u32::try_from(pg.candidate_votes.len()).unwrap())
-                    .collect::<Vec<_>>(),
-            ),
-            &"data".into(),
-        )
+        // Run for both HSB/CSB and check if the validation result is equal before returning HSB
+        let [hsb, csb] = [CommitteeCategory::HSB, CommitteeCategory::CSB].map(|category| {
+            data.validate(
+                // Adjust election political group list to the given test data
+                &election_fixture(
+                    ElectionCategory::Municipal,
+                    category,
+                    &data
+                        .political_group_votes
+                        .iter()
+                        .map(|pg| u32::try_from(pg.candidate_votes.len()).unwrap())
+                        .collect::<Vec<_>>(),
+                ),
+                &"data".into(),
+            )
+        });
+        assert_eq!(hsb, csb);
+        hsb
     }
 
     #[test]

@@ -257,12 +257,12 @@ mod tests {
             context: None,
         }];
 
-        let validation_results = validate(GSB, ElectionCategory::Municipal, 100, 150, None, 151)?;
-        assert_eq!(validation_results.errors, f201);
-
-        // Also applies for CSB
-        let validation_results = validate(CSB, ElectionCategory::Municipal, 100, 150, None, 151)?;
-        assert_eq!(validation_results.errors, f201);
+        // Applies for GSB, HSB and CSB
+        for category in [GSB, HSB, CSB] {
+            let validation_results =
+                validate(category, ElectionCategory::Municipal, 100, 150, None, 151)?;
+            assert_eq!(validation_results.errors, f201);
+        }
 
         Ok(())
     }

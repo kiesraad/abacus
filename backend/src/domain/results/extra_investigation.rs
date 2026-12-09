@@ -144,6 +144,7 @@ pub mod tests {
             (GSB, YesNo::yes(), YesNo::no(), false),
             (GSB, YesNo::yes(), YesNo::default(), false),
             (GSB, YesNo::default(), YesNo::no(), true),
+            (HSB, YesNo::default(), YesNo::no(), false), // Not applicable for HSB
             (CSB, YesNo::default(), YesNo::no(), false), // Not applicable for CSB
         ];
 
@@ -176,6 +177,7 @@ pub mod tests {
             (GSB, YesNo::yes(), YesNo::yes(), false),
             (GSB, YesNo::no(), YesNo::default(), false),
             (GSB, YesNo::default(), YesNo::default(), false),
+            (HSB, YesNo::yes(), YesNo::default(), false), // Not applicable for HSB
             (CSB, YesNo::yes(), YesNo::default(), false), // Not applicable for CSB
         ];
 
@@ -208,6 +210,7 @@ pub mod tests {
             (GSB, YesNo::no(), YesNo::no(), true),
             (GSB, YesNo::yes(), YesNo::yes(), false),
             (GSB, YesNo::default(), YesNo::yes(), false),
+            (HSB, YesNo::no(), YesNo::yes(), false), // Not applicable for HSB
             (CSB, YesNo::no(), YesNo::yes(), false), // Not applicable for CSB
         ];
 
@@ -241,6 +244,7 @@ pub mod tests {
             (GSB, YesNo::both(), YesNo::default(), true),
             (GSB, YesNo::default(), YesNo::both(), true),
             (GSB, YesNo::both(), YesNo::both(), true),
+            (HSB, YesNo::default(), YesNo::both(), false), // Not applicable for HSB
             (CSB, YesNo::default(), YesNo::both(), false), // Not applicable for CSB
         ];
 

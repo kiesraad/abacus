@@ -131,6 +131,7 @@ mod tests {
             (GSB, YesNo::default(), YesNo::no(), true),
             (GSB, YesNo::yes(), YesNo::default(), true),
             (GSB, YesNo::default(), YesNo::default(), true),
+            (HSB, YesNo::default(), YesNo::no(), false), // Not applicable for HSB
             (CSB, YesNo::default(), YesNo::no(), false), // Not applicable for CSB
         ];
 
@@ -163,6 +164,7 @@ mod tests {
             (GSB, YesNo::both(), YesNo::no(), true),
             (GSB, YesNo::yes(), YesNo::both(), true),
             (GSB, YesNo::both(), YesNo::both(), true),
+            (HSB, YesNo::both(), YesNo::no(), false), // Not applicable for HSB
             (CSB, YesNo::both(), YesNo::no(), false), // Not applicable for CSB
         ];
 

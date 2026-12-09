@@ -34,8 +34,8 @@
       "description": "Er zijn al telresultaten van dit GSB ingevoerd. Wil je de ingevoerde telresultaten vervangen? Verwijder dan eerst de ingevoerde resultaten."
     },
     "election_mismatch": {
-      "title": "Tellingsbestand hoort niet bij dit CSB",
-      "description": "Dit tellingsbestand is afkomstig van een GSB dat niet bij dit CSB hoort, of van een andere verkiezing dan {electionName}."
+      "title": "Tellingsbestand hoort niet bij dit stembureau",
+      "description": "Dit tellingsbestand is afkomstig van een GSB dat niet bij dit stembureau hoort, of van een andere verkiezing dan {electionName}."
     },
     "contains_errors": {
       "title": "Tellingsbestand bevat fouten",

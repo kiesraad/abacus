@@ -3268,7 +3268,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/CSBDataEntryImportRequest"
+                "$ref": "#/components/schemas/DataEntryImportRequest"
               }
             }
           },
@@ -3280,7 +3280,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CSBDataEntryImportResponse"
+                  "$ref": "#/components/schemas/DataEntryImportResponse"
                 }
               }
             }
@@ -3385,7 +3385,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/CSBDataEntryImportValidateRequest"
+                "$ref": "#/components/schemas/DataEntryImportValidateRequest"
               }
             }
           },
@@ -3397,7 +3397,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CSBDataEntryImportValidateResponse"
+                  "$ref": "#/components/schemas/DataEntryImportValidateResponse"
                 }
               }
             }
@@ -7104,89 +7104,6 @@
         },
         "additionalProperties": false
       },
-      "CSBDataEntryImportRequest": {
-        "type": "object",
-        "required": [
-          "hash",
-          "data"
-        ],
-        "properties": {
-          "data": {
-            "type": "string",
-            "format": "binary"
-          },
-          "hash": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "CSBDataEntryImportResponse": {
-        "type": "object",
-        "required": [
-          "election_name",
-          "election_date",
-          "sub_committee"
-        ],
-        "properties": {
-          "election_date": {
-            "type": "string",
-            "format": "date"
-          },
-          "election_name": {
-            "type": "string"
-          },
-          "sub_committee": {
-            "$ref": "#/components/schemas/SubCommitteeFirstSession"
-          }
-        },
-        "additionalProperties": false
-      },
-      "CSBDataEntryImportValidateRequest": {
-        "type": "object",
-        "required": [
-          "data"
-        ],
-        "properties": {
-          "data": {
-            "type": "string",
-            "format": "binary"
-          },
-          "hash": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "CSBDataEntryImportValidateResponse": {
-        "type": "object",
-        "required": [
-          "hash",
-          "election_name",
-          "election_date",
-          "sub_committee"
-        ],
-        "properties": {
-          "election_date": {
-            "type": "string",
-            "format": "date"
-          },
-          "election_name": {
-            "type": "string"
-          },
-          "hash": {
-            "$ref": "#/components/schemas/RedactedEmlHash"
-          },
-          "sub_committee": {
-            "$ref": "#/components/schemas/SubCommitteeFirstSession"
-          }
-        },
-        "additionalProperties": false
-      },
       "CSBElectionCreationRequest": {
         "type": "object",
         "required": [
@@ -8215,6 +8132,89 @@
         "type": "integer",
         "format": "int32",
         "minimum": 0
+      },
+      "DataEntryImportRequest": {
+        "type": "object",
+        "required": [
+          "hash",
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "string",
+            "format": "binary"
+          },
+          "hash": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DataEntryImportResponse": {
+        "type": "object",
+        "required": [
+          "election_name",
+          "election_date",
+          "sub_committee"
+        ],
+        "properties": {
+          "election_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "election_name": {
+            "type": "string"
+          },
+          "sub_committee": {
+            "$ref": "#/components/schemas/SubCommitteeFirstSession"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DataEntryImportValidateRequest": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "string",
+            "format": "binary"
+          },
+          "hash": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DataEntryImportValidateResponse": {
+        "type": "object",
+        "required": [
+          "hash",
+          "election_name",
+          "election_date",
+          "sub_committee"
+        ],
+        "properties": {
+          "election_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "election_name": {
+            "type": "string"
+          },
+          "hash": {
+            "$ref": "#/components/schemas/RedactedEmlHash"
+          },
+          "sub_committee": {
+            "$ref": "#/components/schemas/SubCommitteeFirstSession"
+          }
+        },
+        "additionalProperties": false
       },
       "DataEntryOrigin": {
         "oneOf": [

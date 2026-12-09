@@ -664,29 +664,6 @@ export interface BasePollingStation {
   postal_code: string;
 }
 
-export interface CSBDataEntryImportRequest {
-  data: string;
-  hash: string[];
-}
-
-export interface CSBDataEntryImportResponse {
-  election_date: string;
-  election_name: string;
-  sub_committee: SubCommitteeFirstSession;
-}
-
-export interface CSBDataEntryImportValidateRequest {
-  data: string;
-  hash?: string[];
-}
-
-export interface CSBDataEntryImportValidateResponse {
-  election_date: string;
-  election_name: string;
-  hash: RedactedEmlHash;
-  sub_committee: SubCommitteeFirstSession;
-}
-
 export interface CSBElectionCreationRequest {
   candidate_data: string;
   candidate_hash: string[];
@@ -1058,6 +1035,29 @@ export interface DataEntryGetResponse {
 }
 
 export type DataEntryId = number;
+
+export interface DataEntryImportRequest {
+  data: string;
+  hash: string[];
+}
+
+export interface DataEntryImportResponse {
+  election_date: string;
+  election_name: string;
+  sub_committee: SubCommitteeFirstSession;
+}
+
+export interface DataEntryImportValidateRequest {
+  data: string;
+  hash?: string[];
+}
+
+export interface DataEntryImportValidateResponse {
+  election_date: string;
+  election_name: string;
+  hash: RedactedEmlHash;
+  sub_committee: SubCommitteeFirstSession;
+}
 
 export type DataEntryOrigin = { type: "Import" } | { type: "Typist"; user_id: UserId };
 

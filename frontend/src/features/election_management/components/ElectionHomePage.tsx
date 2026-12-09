@@ -357,16 +357,7 @@ function DeleteCommitteeSessionModal() {
   if (investigations.length > 0) {
     return (
       <Modal title={t("election_management.delete_investigations_first")} onClose={closeDeleteModal}>
-        <p>
-          {t("election_management.delete_investigations_first_are_you_sure", {
-            sessionLabel: committeeSessionLabel(
-              election.committee_category,
-              currentCommitteeSession.number,
-              true,
-              true,
-            ),
-          })}
-        </p>
+        <p>{t("election_management.delete_investigations_first_are_you_sure")}</p>
         <nav>
           <Button variant="primary" size="xl" onClick={() => void navigate("investigations")}>
             {t("election_management.view_investigations")}

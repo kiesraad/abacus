@@ -11,10 +11,9 @@ import cls from "../ElectionManagement.module.css";
 interface CSBElectionReportSectionProps {
   election: Election;
   committeeSession: CommitteeSession;
-  sessionLabel: string;
 }
 
-export function CSBElectionReportSection({ election, committeeSession, sessionLabel }: CSBElectionReportSectionProps) {
+export function CSBElectionReportSection({ election, committeeSession }: CSBElectionReportSectionProps) {
   const { requestState } = useApportionmentStateRequest(election.id);
 
   if ("error" in requestState) {
@@ -56,9 +55,7 @@ export function CSBElectionReportSection({ election, committeeSession, sessionLa
         <DownloadButton
           icon="download"
           href={`/api/elections/${election.id}/committee_sessions/${committeeSession.id}/download_zip_total_counts_csb`}
-          title={t(`election_management.CSB.download_definitive_documents`, {
-            sessionLabel: sessionLabel.toLowerCase(),
-          })}
+          title={t("election_management.CSB.download_definitive_documents")}
           subtitle={t("election_management.zip_file")}
         />
       </div>
@@ -68,21 +65,15 @@ export function CSBElectionReportSection({ election, committeeSession, sessionLa
         <section className="sm">
           <p className="mb-md">{t("election_management.CSB.download_explanation")}</p>
           <p>
-            <strong>
-              {t("election_management.CSB.determination_election_results.download", {
-                electionName: election.name,
-              })}
-            </strong>
+            <strong>{t("election_management.CSB.determination_election_results.download")}</strong>
           </p>
           <ul>{tx("election_management.CSB.determination_election_results.explanation_text")}</ul>
           <p>
-            <strong>{t("election_management.CSB.p_22_2_attachment.download", { electionName: election.name })}</strong>
+            <strong>{t("election_management.CSB.p_22_2_attachment.download")}</strong>
           </p>
           <ul>{tx("election_management.CSB.p_22_2_attachment.explanation_text")}</ul>
           <p>
-            <strong>
-              {t("election_management.CSB.definitive_documents.download", { electionName: election.name })}
-            </strong>
+            <strong>{t("election_management.CSB.definitive_documents.download")}</strong>
           </p>
           <ul>{tx("election_management.CSB.definitive_documents.explanation_text")}</ul>
           <p>{t(`election_management.CSB.upload_the_zip`)}</p>

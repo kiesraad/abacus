@@ -14,19 +14,14 @@ import { Form } from "@/components/ui/Form/Form";
 import { KeyboardKeys } from "@/components/ui/KeyboardKeys/KeyboardKeys";
 import { useUser } from "@/hooks/user/useUser";
 import { t } from "@/i18n/translate";
-import type { CommitteeCategory } from "@/types/generated/openapi";
 import { KeyboardKey } from "@/types/ui";
 import { getTranslations } from "@/utils/ValidationResults";
 import { useDataEntryFormSection } from "../hooks/useDataEntryFormSection";
 import { DataEntryNavigation } from "./DataEntryNavigation";
 import cls from "./DataEntrySection.module.css";
 
-export interface DataEntryProps {
-  committeeCategory: CommitteeCategory;
-}
-
 // biome-ignore lint/complexity/noExcessiveLinesPerFunction: TODO function should be refactored
-export function DataEntrySection({ committeeCategory }: DataEntryProps) {
+export function DataEntrySection() {
   const user = useUser();
   const {
     currentValues,
@@ -92,7 +87,7 @@ export function DataEntrySection({ committeeCategory }: DataEntryProps) {
       <DataEntryNavigation onSubmit={onSubmit} currentValues={currentValues} />
       <div className={cls.formContainer}>
         {error instanceof FatalApiError && error.reference === "CommitteeSessionPaused" && (
-          <CommitteeSessionPausedModal showUnsavedChanges committeeCategory={committeeCategory} />
+          <CommitteeSessionPausedModal showUnsavedChanges />
         )}
         {error instanceof ApiError && <ErrorModal error={error} />}
         {formSection.isSaved && memoizedErrors.length > 0 && (
@@ -154,7 +149,7 @@ export function DataEntrySection({ committeeCategory }: DataEntryProps) {
         {showAcceptErrorsAndWarnings && (
           <BottomBar.Row>
             <Checkbox
-              id={"acceptWarningsCheckbox"}
+              id="acceptWarningsCheckbox"
               ref={acceptCheckboxRef}
               checked={formSection.acceptErrorsAndWarnings}
               hasError={formSection.acceptErrorsAndWarningsError}

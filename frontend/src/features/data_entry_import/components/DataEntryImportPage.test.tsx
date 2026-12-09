@@ -9,7 +9,7 @@ import { CSBStatusResponseMock } from "@/testing/api-mocks/ElectionStatusMockDat
 import { overrideOnce } from "@/testing/server";
 import { renderReturningRouter, screen, within } from "@/testing/test-utils";
 import type {
-  CSBDataEntryImportValidateResponse,
+  DataEntryImportValidateResponse,
   ErrorReference,
   ErrorResponse,
   RedactedEmlHash,
@@ -57,7 +57,7 @@ const redactedHash: RedactedEmlHash = {
   redacted_indexes: [5, 10],
 };
 
-const validateResponse: CSBDataEntryImportValidateResponse = {
+const validateResponse: DataEntryImportValidateResponse = {
   election_name: electionName,
   election_date: "2026-11-30",
   sub_committee: subCommittee,
@@ -151,7 +151,7 @@ describe("DataEntryImportPage", () => {
     const link = await screen.findByRole("link", { name: "Naar statusoverzicht steminvoer" });
     expect(link).toBeVisible();
     await user.click(link);
-    expect(router.state.location.pathname).toEqual(`/status`);
+    expect(router.state.location.pathname).toEqual("/status");
   });
 
   describe("import validation errors", () => {
@@ -159,9 +159,9 @@ describe("DataEntryImportPage", () => {
       { status: 413, reference: "RequestPayloadTooLarge", title: "Het bestand is te groot" },
       { status: 422, reference: "ZipError", title: "Geen geldig ZIP-bestand" },
       { status: 422, reference: "InvalidCountType", title: "Geen tellingsbestand EML 510b" },
-      { status: 400, reference: "ElectionMismatch", title: "Tellingsbestand hoort niet bij dit CSB" },
+      { status: 400, reference: "ElectionMismatch", title: "Tellingsbestand hoort niet bij dit stembureau" },
       { status: 400, reference: "EmlImportError", title: "Tellingsbestand bevat fouten" },
-      { status: 422, reference: "UnknownCommittee", title: "Tellingsbestand hoort niet bij dit CSB" },
+      { status: 422, reference: "UnknownCommittee", title: "Tellingsbestand hoort niet bij dit stembureau" },
       { status: 422, reference: "DataEntryAlreadyImported", title: "Telresultaten GSB al geïmporteerd" },
       { status: 422, reference: "DataEntryNotAllowed", title: "GSB al ingevoerd" },
       { status: 422, reference: "DataEntryValidationErrors", title: "Tellingsbestand bevat fouten" },

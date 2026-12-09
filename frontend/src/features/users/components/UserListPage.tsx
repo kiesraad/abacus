@@ -48,7 +48,7 @@ export function UserListPage() {
       <main>
         <article>
           <Toolbar>
-            <Button.Link variant="secondary" size="sm" to={"./create"}>
+            <Button.Link variant="secondary" size="sm" to="./create">
               <IconPlus /> {t("users.add")}
             </Button.Link>
           </Toolbar>

@@ -9,7 +9,7 @@ import cls from "./ResolveDifferences.module.css";
 const tableHeaders = ["Code", "First", "Second", "Description"];
 
 function renderTable(rows: DifferencesRow[], correctEntry?: CorrectEntry) {
-  render(<DifferencesTable title={"Differences"} headers={tableHeaders} rows={rows} correctEntry={correctEntry} />);
+  render(<DifferencesTable title="Differences" headers={tableHeaders} rows={rows} correctEntry={correctEntry} />);
 }
 
 describe("DifferencesTable", () => {

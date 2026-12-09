@@ -48,7 +48,7 @@ export function Footnotes({ seatAssignment, state }: FootnotesProps) {
           );
         })}
       {absoluteMajorityDrawingLots && (
-        <li id={`absolute-majority-reassignment-drawing-lots-information`}>
+        <li id="absolute-majority-reassignment-drawing-lots-information">
           {t("apportionment.footnotes.absolute_majority_reassignment.text", {
             list_assigned_seat: state.drawing_lots_required.assign_to,
           })}{" "}
@@ -58,7 +58,7 @@ export function Footnotes({ seatAssignment, state }: FootnotesProps) {
         </li>
       )}
       {absoluteMajorityStep && (
-        <li id={`absolute-majority-reassignment-information`}>
+        <li id="absolute-majority-reassignment-information">
           {t("apportionment.footnotes.absolute_majority_reassignment.text", {
             list_assigned_seat: absoluteMajorityStep.change.list_assigned_seat,
           })}{" "}

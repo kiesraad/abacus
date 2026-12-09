@@ -62,7 +62,7 @@ const renderGSBPage = async (userRole: Role) => {
 
 const renderCSBPage = async () => {
   render(
-    <TestUserProvider userRole={"coordinator_csb"}>
+    <TestUserProvider userRole="coordinator_csb">
       <ElectionProvider electionId={2}>
         <ElectionStatusProvider electionId={2}>
           <MessagesProvider>

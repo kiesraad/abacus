@@ -69,7 +69,7 @@ impl AsAuditEvent for DataEntryImportedAuditData {
 }
 
 #[derive(Debug, ToSchema)]
-pub struct CSBDataEntryImportValidateRequest {
+pub struct DataEntryImportValidateRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[schema(value_type = Option<Vec<String>>, nullable = false)]
     pub hash: Option<[String; crate::eml::hash::CHUNK_COUNT]>,
@@ -77,7 +77,7 @@ pub struct CSBDataEntryImportValidateRequest {
     pub data: Vec<u8>,
 }
 
-impl<S: Send + Sync> FromRequest<S> for CSBDataEntryImportValidateRequest {
+impl<S: Send + Sync> FromRequest<S> for DataEntryImportValidateRequest {
     type Rejection = APIError;
 
     async fn from_request(request: Request, state: &S) -> Result<Self, Self::Rejection> {
@@ -87,13 +87,13 @@ impl<S: Send + Sync> FromRequest<S> for CSBDataEntryImportValidateRequest {
 }
 
 #[derive(Debug, ToSchema)]
-pub struct CSBDataEntryImportRequest {
+pub struct DataEntryImportRequest {
     pub hash: [String; crate::eml::hash::CHUNK_COUNT],
     #[schema(value_type = String, format = Binary)]
     pub data: Vec<u8>,
 }
 
-impl<S: Send + Sync> FromRequest<S> for CSBDataEntryImportRequest {
+impl<S: Send + Sync> FromRequest<S> for DataEntryImportRequest {
     type Rejection = APIError;
 
     async fn from_request(request: Request, state: &S) -> Result<Self, Self::Rejection> {
@@ -150,7 +150,7 @@ fn invalid_form_data(message: impl Into<String>) -> APIError {
 
 #[derive(Debug, Deserialize, Serialize, Clone, ToSchema)]
 #[serde(deny_unknown_fields)]
-pub struct CSBDataEntryImportValidateResponse {
+pub struct DataEntryImportValidateResponse {
     hash: RedactedEmlHash,
     election_name: String,
     #[schema(value_type = String, format = "date")]
@@ -162,9 +162,9 @@ pub struct CSBDataEntryImportValidateResponse {
 #[utoipa::path(
     post,
     path = "/api/elections/{election_id}/data_entry/import/validate",
-    request_body(content = CSBDataEntryImportValidateRequest, content_type = "multipart/form-data"),
+    request_body(content = DataEntryImportValidateRequest, content_type = "multipart/form-data"),
     responses(
-        (status = 200, description = "Election count validated", body = CSBDataEntryImportValidateResponse),
+        (status = 200, description = "Election count validated", body = DataEntryImportValidateResponse),
         (status = 400, description = "Bad request", body = ErrorResponse),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
         (status = 403, description = "Forbidden", body = ErrorResponse),
@@ -181,13 +181,13 @@ pub async fn election_data_entry_import_validate(
     user: User,
     State(pool): State<SqlitePool>,
     Path(election_id): Path<ElectionId>,
-    request: CSBDataEntryImportValidateRequest,
-) -> Result<Json<CSBDataEntryImportValidateResponse>, APIError> {
+    request: DataEntryImportValidateRequest,
+) -> Result<Json<DataEntryImportValidateResponse>, APIError> {
     let mut conn = pool.acquire().await?;
     let hash = request.hash.as_ref();
     let import = validate_import(&mut conn, &user, election_id, request.data, hash).await?;
 
-    Ok(Json(CSBDataEntryImportValidateResponse {
+    Ok(Json(DataEntryImportValidateResponse {
         hash: import.hash,
         election_name: import.election.name,
         election_date: import.election.election_date,
@@ -197,7 +197,7 @@ pub async fn election_data_entry_import_validate(
 
 #[derive(Debug, Deserialize, Serialize, Clone, ToSchema)]
 #[serde(deny_unknown_fields)]
-pub struct CSBDataEntryImportResponse {
+pub struct DataEntryImportResponse {
     election_name: String,
     #[schema(value_type = String, format = "date")]
     election_date: NaiveDate,
@@ -208,9 +208,9 @@ pub struct CSBDataEntryImportResponse {
 #[utoipa::path(
     post,
     path = "/api/elections/{election_id}/data_entry/import",
-    request_body(content = CSBDataEntryImportRequest, content_type = "multipart/form-data"),
+    request_body(content = DataEntryImportRequest, content_type = "multipart/form-data"),
     responses(
-        (status = 200, description = "Election count imported", body = CSBDataEntryImportResponse),
+        (status = 200, description = "Election count imported", body = DataEntryImportResponse),
         (status = 400, description = "Bad request", body = ErrorResponse),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
         (status = 403, description = "Forbidden", body = ErrorResponse),
@@ -228,8 +228,8 @@ pub async fn election_data_entry_import(
     State(pool): State<SqlitePool>,
     Path(election_id): Path<ElectionId>,
     audit_service: AuditService,
-    request: CSBDataEntryImportRequest,
-) -> Result<Json<CSBDataEntryImportResponse>, APIError> {
+    request: DataEntryImportRequest,
+) -> Result<Json<DataEntryImportResponse>, APIError> {
     let mut tx = pool.begin_immediate().await?;
     let hash = Some(&request.hash);
     let import = validate_import(&mut tx, &user, election_id, request.data, hash).await?;
@@ -259,7 +259,7 @@ pub async fn election_data_entry_import(
 
     tx.commit().await?;
 
-    Ok(Json(CSBDataEntryImportResponse {
+    Ok(Json(DataEntryImportResponse {
         election_name: import.election.name,
         election_date: import.election.election_date,
         sub_committee: import.sub_committee,
@@ -367,7 +367,7 @@ async fn validate_import(
     })
 }
 
-/// Find the sub committee based on the managing authority
+/// Find the subcommittee based on the managing authority
 async fn find_sub_committee(
     conn: &mut SqliteConnection,
     committee_session_id: CommitteeSessionId,
@@ -535,7 +535,7 @@ mod tests {
         async fn test_from_request() {
             // Repeat abcd to fill all chunks
             let hash = serde_json::to_vec(&vec!["abcd"; crate::eml::hash::CHUNK_COUNT]).unwrap();
-            let request = CSBDataEntryImportValidateRequest::from_request(
+            let request = DataEntryImportValidateRequest::from_request(
                 multipart_request(&[("hash", &hash), ("data", b"zip")]),
                 &(),
             )
@@ -551,7 +551,7 @@ mod tests {
 
         #[test(tokio::test)]
         async fn test_from_request_without_hash() {
-            let request = CSBDataEntryImportValidateRequest::from_request(
+            let request = DataEntryImportValidateRequest::from_request(
                 multipart_request(&[("data", b"zip")]),
                 &(),
             )
@@ -566,7 +566,7 @@ mod tests {
             let request = multipart_request(&[("data", b"zip")]);
 
             assert_matches!(
-                CSBDataEntryImportRequest::from_request(request, &()).await,
+                DataEntryImportRequest::from_request(request, &()).await,
                 Err(APIError::BadRequest(message, ErrorReference::InvalidData))
                     if message == "Missing hash"
             );
@@ -578,7 +578,7 @@ mod tests {
             let request = multipart_request(&[("hash", &hash), ("hash", &hash), ("data", b"zip")]);
 
             assert_matches!(
-                CSBDataEntryImportRequest::from_request(request, &()).await,
+                DataEntryImportRequest::from_request(request, &()).await,
                 Err(APIError::BadRequest(message, ErrorReference::InvalidData))
                     if message == "Duplicate hash field"
             );
@@ -590,7 +590,7 @@ mod tests {
             let request = multipart_request(&[("hash", br#"["abcd"]"#), ("data", b"zip")]);
 
             assert_matches!(
-                CSBDataEntryImportValidateRequest::from_request(request, &()).await,
+                DataEntryImportValidateRequest::from_request(request, &()).await,
                 Err(APIError::BadRequest(message, ErrorReference::InvalidData))
                     if message.starts_with("Invalid hash")
             );
@@ -601,7 +601,7 @@ mod tests {
             let request = multipart_request(&[]);
 
             assert_matches!(
-                CSBDataEntryImportValidateRequest::from_request(request, &()).await,
+                DataEntryImportValidateRequest::from_request(request, &()).await,
                 Err(APIError::BadRequest(message, ErrorReference::InvalidData))
                     if message.starts_with("Invalid form data:")
             );
@@ -612,7 +612,7 @@ mod tests {
             let request = multipart_request(&[("data", b"zip"), ("data", b"zip")]);
 
             assert_matches!(
-                CSBDataEntryImportValidateRequest::from_request(request, &()).await,
+                DataEntryImportValidateRequest::from_request(request, &()).await,
                 Err(APIError::BadRequest(message, ErrorReference::InvalidData))
                     if message == "Duplicate data field"
             );
@@ -623,7 +623,7 @@ mod tests {
             let request = multipart_request(&[("data", b"zip"), ("other", b"value")]);
 
             assert_matches!(
-                CSBDataEntryImportValidateRequest::from_request(request, &()).await,
+                DataEntryImportValidateRequest::from_request(request, &()).await,
                 Err(APIError::BadRequest(message, ErrorReference::InvalidData))
                     if message == "Unexpected field \"other\""
             );
@@ -1026,7 +1026,7 @@ mod tests {
                 .ok()
                 .unwrap();
 
-            // An authority that is not a sub committee of the CSB election
+            // An authority that is not a subcommittee of the CSB election
             count.managing_authority.authority_identifier =
                 AuthorityIdentifier::new(AuthorityId::new("0001").unwrap());
             let eml = String::try_from(count).unwrap();
@@ -1317,7 +1317,7 @@ mod tests {
         async fn import_count(
             pool: SqlitePool,
             eml: &str,
-        ) -> Result<Json<CSBDataEntryImportResponse>, APIError> {
+        ) -> Result<Json<DataEntryImportResponse>, APIError> {
             let user = User::test_user(Role::CoordinatorCSB, UserId::from(1));
             let audit_service = AuditService::new(Some(user.clone()), None);
             let hash = EmlHash::from(eml.as_bytes()).chunks;
@@ -1338,7 +1338,7 @@ mod tests {
                 State(pool),
                 Path(ElectionId::from(8)),
                 audit_service,
-                CSBDataEntryImportRequest { hash, data: zip },
+                DataEntryImportRequest { hash, data: zip },
             )
             .await
         }

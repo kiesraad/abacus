@@ -10,7 +10,7 @@ const fileErrorCases: Record<FileErrorCase, string> = {
   invalid_zip: "Geen geldig ZIP-bestand",
   data_entry_already_imported: "Telresultaten GSB al geïmporteerd",
   data_entry_already_started: "GSB al ingevoerd",
-  election_mismatch: "Tellingsbestand hoort niet bij dit CSB",
+  election_mismatch: "Tellingsbestand hoort niet bij dit stembureau",
   contains_errors: "Tellingsbestand bevat fouten",
   signature_missing: "Digitale handtekening ontbreekt",
   signature_unknown: "Onbekende digitale handtekening",

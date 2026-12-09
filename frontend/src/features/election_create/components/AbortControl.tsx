@@ -7,7 +7,7 @@ export function AbortControl() {
   const navigate = useNavigate();
 
   function triggerAbortModal() {
-    void navigate(`/elections`);
+    void navigate("/elections");
   }
 
   return (

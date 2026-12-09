@@ -81,7 +81,7 @@ export function ImportFileForm({ error, onFileChange, isLoading }: ImportFileFor
           <h2>{t("data_entry_import.all_files_imported.title")}</h2>
           <p className={cls.all_files_imported}>
             <span>{t("data_entry_import.all_files_imported.description")}</span>
-            <Button.Link size="md" to={`../../status`}>
+            <Button.Link size="md" to="../../status">
               {t("data_entry_import.all_files_imported.to_status_overview")}
             </Button.Link>
           </p>

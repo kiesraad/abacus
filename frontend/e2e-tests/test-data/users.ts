@@ -40,6 +40,29 @@ export const testUsers: TestUser[] = [
   },
 ];
 
+export const testUsersHSB: TestUser[] = [
+  {
+    username: "coordinator1-HSB",
+    fullname: "Rolien Aaftink",
+    role: "coordinator_hsb",
+  },
+  {
+    username: "coordinator2-HSB",
+    fullname: "Stefan Borger",
+    role: "coordinator_hsb",
+  },
+  {
+    username: "typist1-HSB",
+    fullname: "Guust te Kiefte",
+    role: "typist_hsb",
+  },
+  {
+    username: "typist2-HSB",
+    fullname: "Trees Hensbergen",
+    role: "typist_hsb",
+  },
+];
+
 export const testUsersCSB: TestUser[] = [
   {
     username: "coordinator1-CSB",

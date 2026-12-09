@@ -13,7 +13,7 @@ interface StoryProps {
 
 export const VisibleForCoordinatorCSB: StoryObj<StoryProps> = {
   render: (args) => (
-    <TestUserProvider userRole={"coordinator_csb"}>
+    <TestUserProvider userRole="coordinator_csb">
       <DataEntryImportButton
         election={csbElectionMockData}
         committeeSession={getCSBCommitteeSessionMockData()}

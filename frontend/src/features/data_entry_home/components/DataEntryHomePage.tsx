@@ -33,9 +33,7 @@ export function DataEntryHomePage() {
           <h1>{election.name}</h1>
         </section>
       </header>
-      {currentCommitteeSession.status === "paused" && (
-        <CommitteeSessionPausedModal committeeCategory={election.committee_category} />
-      )}
+      {currentCommitteeSession.status === "paused" && <CommitteeSessionPausedModal />}
       <Messages autoCloseTimeout={300_000} /> {/* auto close success alerts after 5 minutes */}
       {statuses.length > 0 && statuses.every((s) => s.status === "definitive") && (
         <Alert type="success">

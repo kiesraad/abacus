@@ -27,7 +27,7 @@ export function OverviewPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { requestState: getElections, refetch: refetchElections } = useInitialApiGet<ElectionListResponse>(
-    `/api/elections` satisfies ELECTION_LIST_REQUEST_PATH,
+    "/api/elections" satisfies ELECTION_LIST_REQUEST_PATH,
   );
   const { isTypist, isAdministrator, isCoordinator } = useUserRole();
 
@@ -89,7 +89,6 @@ export function OverviewPage() {
       committeeSessionStatus = (
         <CommitteeSessionStatusWithIcon
           status={committeeSession.status}
-          committeeCategory={election.committee_category}
           userRole={isAdminOrCoordinator ? "coordinator" : "typist"}
         />
       );
@@ -141,7 +140,7 @@ export function OverviewPage() {
             <>
               {isAdministrator && (
                 <Toolbar>
-                  <Button.Link variant="secondary" size="sm" to={"./create"}>
+                  <Button.Link variant="secondary" size="sm" to="./create">
                     <IconPlus /> {t("election.create")}
                   </Button.Link>
                 </Toolbar>

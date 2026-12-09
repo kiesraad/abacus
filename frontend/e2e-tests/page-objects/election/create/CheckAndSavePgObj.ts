@@ -28,7 +28,7 @@ export class CheckAndSavePgObj {
   }
 
   async saveElection(): Promise<Election> {
-    const responsePromise = this.page.waitForResponse(`/api/elections/import`);
+    const responsePromise = this.page.waitForResponse("/api/elections/import");
     await this.save.click();
 
     const response = await responsePromise;

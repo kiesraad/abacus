@@ -89,7 +89,6 @@ export function OverviewPage() {
       committeeSessionStatus = (
         <CommitteeSessionStatusWithIcon
           status={committeeSession.status}
-          committeeCategory={election.committee_category}
           userRole={isAdminOrCoordinator ? "coordinator" : "typist"}
         />
       );

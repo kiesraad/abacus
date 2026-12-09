@@ -11,18 +11,20 @@ function CommitteeSessionStatusLabel(status: CommitteeSessionStatus, role: "coor
 
 export interface CommitteeSessionStatusWithIconProps {
   status: CommitteeSessionStatus;
-  committeeCategory: CommitteeCategory;
   userRole: "coordinator" | "typist";
+}
+
+export interface HeaderCommitteeSessionStatusWithIconProps extends CommitteeSessionStatusWithIconProps {
+  committeeCategory: CommitteeCategory;
+  committeeSessionNumber: number;
 }
 
 export function HeaderCommitteeSessionStatusWithIcon({
   status,
-  committeeCategory,
   userRole,
+  committeeCategory,
   committeeSessionNumber,
-}: CommitteeSessionStatusWithIconProps & {
-  committeeSessionNumber: number;
-}) {
+}: HeaderCommitteeSessionStatusWithIconProps) {
   let sessionLabel: string | undefined;
   if (status === "completed" && userRole === "coordinator") {
     sessionLabel = `(${committeeSessionLabel(committeeCategory, committeeSessionNumber, false, true)})`;

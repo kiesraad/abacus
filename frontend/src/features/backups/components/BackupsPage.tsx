@@ -7,7 +7,7 @@ import type { BackupResponse, CREATE_BACKUP_REQUEST_PATH } from "@/types/generat
 import { BackupsPageContent } from "./BackupsPageContent";
 
 const MIN_LOADING_MS = 1000; // Time the loading state should at least remain visible
-const BACKUP_PATH: CREATE_BACKUP_REQUEST_PATH = `/api/backup`;
+const BACKUP_PATH: CREATE_BACKUP_REQUEST_PATH = "/api/backup";
 
 export function BackupsPage() {
   const client = useApiClient();

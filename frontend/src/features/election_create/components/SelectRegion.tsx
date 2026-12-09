@@ -23,7 +23,7 @@ export function SelectRegion() {
   const { state, dispatch } = useElectionCreateContext();
   const navigate = useNavigate();
   const [error, setError] = useState<ReactNode | undefined>();
-  const createPath: ELECTION_IMPORT_VALIDATE_REQUEST_PATH = `/api/elections/import/validate`;
+  const createPath: ELECTION_IMPORT_VALIDATE_REQUEST_PATH = "/api/elections/import/validate";
   const { create } = useCrud<ElectionDefinitionValidateResponse>({ createPath });
 
   if (

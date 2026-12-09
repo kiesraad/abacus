@@ -29,10 +29,10 @@ export function NavBar({ location, empty }: NavBarProps) {
           <>
             <strong id="navbar-user-name">{user.fullname || user.username}</strong>
             <span id="navbar-role">({t(user.role)})</span>
-            <Link to={`/account/logout`}>{t("account.logout")}</Link>
+            <Link to={"/account/logout"}>{t("account.logout")}</Link>
           </>
         ) : (
-          <Link to={`/account/login`}>{t("account.login")}</Link>
+          <Link to={"/account/login"}>{t("account.login")}</Link>
         )}
       </div>
     </nav>

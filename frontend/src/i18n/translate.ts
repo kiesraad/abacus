@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import { DEFAULT_ALLOWED_TAGS, parse, renderAst } from "./format";
+import { DEFAULT_ALLOWED_TAGS, interpolate, interpolateAst, parse, renderAst } from "./format";
 import { locale, translations } from "./i18n";
 import type { RenderFunction, TranslationPath } from "./i18n.types";
 
@@ -69,11 +69,7 @@ export function translateOrWarn(path: string): string {
  * );
  */
 export function t(k: TranslationPath, vars?: Record<string, string | number>): string {
-  if (vars) {
-    return Object.entries(vars).reduce((acc, [key, value]) => acc.replace(`{${key}}`, String(value)), translate(k));
-  }
-
-  return translate(k);
+  return vars ? interpolate(translate(k), vars) : translate(k);
 }
 
 // get translation for a given key, return fallback if not found
@@ -88,6 +84,9 @@ export function tOrDefault<T>(k: string, vars: Record<string, string | number> |
  * @param elements React elements to interpolate
  * @param vars variables to interpolate
  * @returns a ReactElement with translation
+ *
+ * Variables are substituted after parsing, so their values are always rendered as plain text.
+ *
  * @example
  *
  * return (
@@ -102,11 +101,11 @@ export function tx(
   elements?: Record<string, RenderFunction>,
   vars?: Record<string, string | number>,
 ): ReactElement {
-  const text = vars ? t(k, vars) : translate(k);
-
   const allowed = elements ? [...DEFAULT_ALLOWED_TAGS, ...Object.keys(elements)] : DEFAULT_ALLOWED_TAGS;
 
-  return renderAst(parse(text, allowed), elements);
+  const ast = parse(translate(k), allowed);
+
+  return renderAst(vars ? interpolateAst(ast, vars) : ast, elements);
 }
 
 // get ReactElement with translation for a given key, return fallback if not found

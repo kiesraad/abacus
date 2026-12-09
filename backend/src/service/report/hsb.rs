@@ -76,7 +76,6 @@ async fn get_existing_hsb_files(
     })
 }
 
-#[cfg_attr(not(test), expect(dead_code, reason = "Will be exposed through API"))]
 pub async fn get_files_hsb_election(
     conn: &mut SqliteConnection,
     audit_service: AuditService,

@@ -2769,7 +2769,7 @@
     },
     "/api/elections/{election_id}/committee_sessions/{committee_session_id}/download_zip_results": {
       "get": {
-        "summary": "Download a zip containing a PDF for the PV and the EML with GSB election results (coordinator_gsb)",
+        "summary": "Download a zip containing a PDF for the PV, the signed EML and the CSV with GSB election results, plus the overview PDF (Model P 2a) for next sessions (coordinator_gsb)",
         "operationId": "election_download_zip_results_gsb",
         "parameters": [
           {
@@ -2965,9 +2965,108 @@
         ]
       }
     },
+    "/api/elections/{election_id}/committee_sessions/{committee_session_id}/download_zip_results_hsb": {
+      "get": {
+        "summary": "Download a zip containing a PDF for the PV, the signed EML and the CSV with HSB election results (coordinator_hsb)",
+        "operationId": "election_download_zip_results_hsb",
+        "parameters": [
+          {
+            "name": "election_id",
+            "in": "path",
+            "description": "Election database id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ElectionId"
+            }
+          },
+          {
+            "name": "committee_session_id",
+            "in": "path",
+            "description": "Committee session database id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/CommitteeSessionId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ZIP",
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "attachment; filename=\"filename.zip\""
+              }
+            },
+            "content": {
+              "application/zip": {}
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request cannot be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie_auth": [
+              "coordinator_hsb"
+            ]
+          }
+        ]
+      }
+    },
     "/api/elections/{election_id}/committee_sessions/{committee_session_id}/download_zip_total_counts_csb": {
       "get": {
-        "summary": "Download a zip containing a zip with the EML with CSB total counts (coordinator_csb)",
+        "summary": "Download a zip containing the CSV and a zip with the EML with CSB total counts (coordinator_csb)",
         "operationId": "election_download_zip_total_counts_csb",
         "parameters": [
           {

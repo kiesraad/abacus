@@ -302,6 +302,63 @@ async fn test_gsb_election_zip_download_invalid_committee_session_state(pool: Sq
 
 #[test(sqlx::test(fixtures(
     path = "../../fixtures",
+    scripts("election_15_hsb_tk_with_results", "signing_keypair", "users")
+)))]
+async fn test_hsb_election_zip_download_works(pool: SqlitePool) {
+    let addr = serve_api(pool).await;
+    let cookie = login(&addr, CoordinatorHSB).await;
+    let election_id = 15;
+    let committee_session_id = 1501;
+    complete_committee_session(&addr, &cookie, election_id, committee_session_id).await;
+    update_committee_session_details(
+        &addr,
+        &cookie,
+        election_id,
+        committee_session_id,
+        "'s-Gravenveen",
+        "2025-10-30",
+        "10:45",
+    )
+    .await;
+
+    let url = format!(
+        "http://{addr}/api/elections/{election_id}/committee_sessions/{committee_session_id}/download_zip_results_hsb"
+    );
+    let prefix = "definitieve-documenten_tk2025_kieskring_s-gravenveen-";
+
+    let bytes = download_zip_assert(&cookie, &url, prefix).await;
+    let files = get_files(bytes.clone()).await;
+    assert_eq!(
+        filenames(&files),
+        [
+            "Model_O7.pdf",
+            "Telling_TK2025_kieskring_s-Gravenveen.zip",
+            "Telling_TK2025_kieskring_s-Gravenveen.zip/Telling_TK2025_kieskring_s-Gravenveen.eml.xml",
+            "Telling_TK2025_kieskring_s-Gravenveen.zip/Telling_TK2025_kieskring_s-Gravenveen.eml.xml.signature",
+            "abacus_telling_TK2025_kieskring_s-Gravenveen.csv",
+        ]
+    );
+
+    let bytes2 = download_zip_assert(&cookie, &url, prefix).await;
+    let files2 = get_files(bytes2).await;
+    assert_eq!(files, files2);
+
+    // The signature verifies against the certificate the administrator downloads
+    let archive = ZipFileReader::new(bytes).await.unwrap();
+    let xml_zip = read_zip_entry(&archive, 1, "Telling_TK2025_kieskring_s-Gravenveen.zip").await;
+    let (eml, signature) =
+        read_signed_eml(xml_zip, "Telling_TK2025_kieskring_s-Gravenveen.eml.xml").await;
+    let admin_cookie = login(&addr, Admin).await;
+    let certificate = download_certificate(&addr, &admin_cookie, election_id).await;
+    let signature = Signature::from_der(&signature).unwrap();
+    certificate
+        .public_key()
+        .verify(&eml, &signature)
+        .expect("signature should verify");
+}
+
+#[test(sqlx::test(fixtures(
+    path = "../../fixtures",
     scripts("election_8_csb_with_results", "users")
 )))]
 async fn test_csb_election_zip_download_results_works(pool: SqlitePool) {

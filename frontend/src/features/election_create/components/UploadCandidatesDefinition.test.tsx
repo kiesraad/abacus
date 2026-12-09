@@ -1,9 +1,8 @@
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
 import {
-  csbElectionMockData,
+  electionImportMockResponse,
   electionImportValidateMockResponse,
-  electionMockData,
   getNewElectionMockData,
 } from "@/testing/api-mocks/ElectionMockData";
 import { overrideOnce } from "@/testing/server";
@@ -39,7 +38,16 @@ const file = new File(["foo"], filename, { type: "text/plain" });
 
 describe("UploadCandidatesDefinition component", () => {
   test("Navigates to election create page when no electionDefinitionData", () => {
-    const state = { election, numberOfVoters: 0 };
+    const state = { election, committeeCategory: "GSB" as CommitteeCategory, numberOfVoters: 0 };
+    const dispatch = vi.fn();
+    vi.spyOn(useElectionCreateContext, "useElectionCreateContext").mockReturnValue({ state, dispatch });
+    const router = renderReturningRouter(<UploadCandidatesDefinition />);
+
+    expect(router.state.location.pathname).toEqual("/elections/create");
+  });
+
+  test("Navigates to election create page when no committeeCategory", () => {
+    const state = { election, numberOfVoters: 0, electionDefinitionData: "mocked" };
     const dispatch = vi.fn();
     vi.spyOn(useElectionCreateContext, "useElectionCreateContext").mockReturnValue({ state, dispatch });
     const router = renderReturningRouter(<UploadCandidatesDefinition />);
@@ -48,7 +56,12 @@ describe("UploadCandidatesDefinition component", () => {
   });
 
   test("Shows an error when uploading invalid candidates list file", async () => {
-    const state = { election, numberOfVoters: 0, electionDefinitionData: "mocked" };
+    const state = {
+      election,
+      committeeCategory: "GSB" as CommitteeCategory,
+      numberOfVoters: 0,
+      electionDefinitionData: "mocked",
+    };
     const dispatch = vi.fn();
     vi.spyOn(useElectionCreateContext, "useElectionCreateContext").mockReturnValue({ state, dispatch });
     overrideOnce("post", "/api/elections/import/validate", 400, {
@@ -70,7 +83,12 @@ describe("UploadCandidatesDefinition component", () => {
   });
 
   test("Shows an error when uploading wrong candidates list file for district of GSB", async () => {
-    const state = { election, numberOfVoters: 0, electionDefinitionData: "mocked" };
+    const state = {
+      election,
+      committeeCategory: "GSB" as CommitteeCategory,
+      numberOfVoters: 0,
+      electionDefinitionData: "mocked",
+    };
     const dispatch = vi.fn();
     vi.spyOn(useElectionCreateContext, "useElectionCreateContext").mockReturnValue({ state, dispatch });
     overrideOnce("post", "/api/elections/import/validate", 400, {
@@ -92,7 +110,12 @@ describe("UploadCandidatesDefinition component", () => {
   });
 
   test("Shows error when frontend determines candidates list file is too large", async () => {
-    const state = { election, numberOfVoters: 0, electionDefinitionData: "mocked" };
+    const state = {
+      election,
+      committeeCategory: "GSB" as CommitteeCategory,
+      numberOfVoters: 0,
+      electionDefinitionData: "mocked",
+    };
     const dispatch = vi.fn();
     vi.spyOn(useElectionCreateContext, "useElectionCreateContext").mockReturnValue({ state, dispatch });
     vi.spyOn(uploadFileSize, "isFileTooLarge").mockResolvedValueOnce(true);
@@ -135,6 +158,7 @@ describe("UploadCandidatesDefinition component", () => {
 
     test.each<[CommitteeCategory, string]>([
       ["CSB", "/elections/create/check-and-save"],
+      ["HSB", "/elections/create/check-and-save"],
       ["GSB", "/elections/create/polling-stations"],
     ])("%s", async (committeeCategory, expected) => {
       const state = {
@@ -150,7 +174,7 @@ describe("UploadCandidatesDefinition component", () => {
         "/api/elections/import/validate",
         200,
         electionImportValidateMockResponse({
-          election: committeeCategory === "CSB" ? csbElectionMockData : electionMockData,
+          election: electionImportMockResponse({ committeeCategory: committeeCategory }),
         }),
       );
 
@@ -194,7 +218,12 @@ describe("UploadCandidatesDefinition component", () => {
   });
 
   test("Shows error when backend determines candidates list file is too large", async () => {
-    const state = { election, numberOfVoters: 0, electionDefinitionData: "mocked" };
+    const state = {
+      election,
+      numberOfVoters: 0,
+      committeeCategory: "GSB" as CommitteeCategory,
+      electionDefinitionData: "mocked",
+    };
     const dispatch = vi.fn();
     vi.spyOn(useElectionCreateContext, "useElectionCreateContext").mockReturnValue({ state, dispatch });
     overrideOnce("post", "/api/elections/import/validate", 413, {

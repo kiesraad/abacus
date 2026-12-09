@@ -48,7 +48,7 @@ describe("Election util", () => {
     number: number | undefined;
     roman_numerals: boolean;
     expected: number | string;
-  }>)(`Election getDistrictNumber for key.number: $number and roman_numerals $roman_numerals as $expected`, ({
+  }>)("Election getDistrictNumber for key.number: $number and roman_numerals $roman_numerals as $expected", ({
     number,
     roman_numerals,
     expected,
@@ -108,7 +108,7 @@ describe("Election util", () => {
     roman_numerals: boolean;
     withDistrictPrefix: boolean;
     expected: string;
-  }>)(`Election getDistrictLabel for key.number: $number and roman_numerals $roman_numerals and withDistrictPrefix: $withDistrictPrefix as $expected`, ({
+  }>)("Election getDistrictLabel for key.number: $number and roman_numerals $roman_numerals and withDistrictPrefix: $withDistrictPrefix as $expected", ({
     number,
     roman_numerals,
     withDistrictPrefix,

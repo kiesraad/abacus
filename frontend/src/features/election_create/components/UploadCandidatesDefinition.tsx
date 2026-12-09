@@ -40,7 +40,7 @@ export function UploadCandidatesDefinition() {
   const navigate = useNavigate();
   const [error, setError] = useState<{ title: string; message: ReactNode } | undefined>();
   const [file, setFile] = useState<File | undefined>();
-  const createPath: ELECTION_IMPORT_VALIDATE_REQUEST_PATH = `/api/elections/import/validate`;
+  const createPath: ELECTION_IMPORT_VALIDATE_REQUEST_PATH = "/api/elections/import/validate";
   const { create } = useCrud<ElectionDefinitionValidateResponse>({ createPath });
   const defaultErrorTitle = t("election.invalid_candidates_definition.title");
 

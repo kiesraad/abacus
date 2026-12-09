@@ -56,7 +56,7 @@ export function CSBElectionReportSection({ election, committeeSession, sessionLa
         <DownloadButton
           icon="download"
           href={`/api/elections/${election.id}/committee_sessions/${committeeSession.id}/download_zip_total_counts_csb`}
-          title={t(`election_management.CSB.download_definitive_documents`, {
+          title={t("election_management.CSB.download_definitive_documents", {
             sessionLabel: sessionLabel.toLowerCase(),
           })}
           subtitle={t("election_management.zip_file")}
@@ -64,7 +64,7 @@ export function CSBElectionReportSection({ election, committeeSession, sessionLa
       </div>
       <section className={cn(cls.reportInfoSection, "sm")}>
         <h3>{t("election_management.what_now")}?</h3>
-        <p>{t(`election_management.CSB.download_definitive_files`)}</p>
+        <p>{t("election_management.CSB.download_definitive_files")}</p>
         <section className="sm">
           <p className="mb-md">{t("election_management.CSB.download_explanation")}</p>
           <p>
@@ -85,7 +85,7 @@ export function CSBElectionReportSection({ election, committeeSession, sessionLa
             </strong>
           </p>
           <ul>{tx("election_management.CSB.definitive_documents.explanation_text")}</ul>
-          <p>{t(`election_management.CSB.upload_the_zip`)}</p>
+          <p>{t("election_management.CSB.upload_the_zip")}</p>
         </section>
       </section>
     </>

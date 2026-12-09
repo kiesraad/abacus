@@ -33,7 +33,7 @@ function renderChoiceListRadio(option: { value: number; label: string }) {
     <ChoiceList.Radio
       id={`${option.value}`}
       key={option.value}
-      name={"option_drawn"}
+      name="option_drawn"
       defaultChecked={false}
       defaultValue={option.value}
       label={option.label}

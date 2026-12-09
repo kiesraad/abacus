@@ -30,7 +30,7 @@ function DataEntryLinks({ location }: NavBarLinksProps) {
 
   return (
     <>
-      <Link to={"/elections"}>{t("election.title.plural")}</Link>
+      <Link to="/elections">{t("election.title.plural")}</Link>
       <IconChevronRight />
       {location.pathname.includes("/data-entry/") ? (
         // Within the data entry, link back to the polling station choice page
@@ -106,10 +106,10 @@ function ElectionManagementLinks({ location }: NavBarLinksProps) {
 function TopLevelManagementLinks() {
   return (
     <>
-      <NavLink to={"/elections"}>{t("election.title.plural")}</NavLink>
-      <NavLink to={"/users"}>{t("users.users")}</NavLink>
-      <NavLink to={"/logs"}>{t("logs")}</NavLink>
-      <NavLink to={"/backups"}>{t("backups.backups")}</NavLink>
+      <NavLink to="/elections">{t("election.title.plural")}</NavLink>
+      <NavLink to="/users">{t("users.users")}</NavLink>
+      <NavLink to="/logs">{t("logs")}</NavLink>
+      <NavLink to="/backups">{t("backups.backups")}</NavLink>
     </>
   );
 }

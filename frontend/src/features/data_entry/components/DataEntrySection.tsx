@@ -154,7 +154,7 @@ export function DataEntrySection({ committeeCategory }: DataEntryProps) {
         {showAcceptErrorsAndWarnings && (
           <BottomBar.Row>
             <Checkbox
-              id={"acceptWarningsCheckbox"}
+              id="acceptWarningsCheckbox"
               ref={acceptCheckboxRef}
               checked={formSection.acceptErrorsAndWarnings}
               hasError={formSection.acceptErrorsAndWarningsError}

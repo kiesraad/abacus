@@ -10,19 +10,19 @@ import cls from "./NavBar.module.css";
 export function NavBarMenu() {
   return (
     <div className={cls.navBarMenu}>
-      <NavLink to={"/elections"}>
+      <NavLink to="/elections">
         <IconCompass />
         {t("election.title.plural")}
       </NavLink>
-      <NavLink to={"/users"}>
+      <NavLink to="/users">
         <IconUsers />
         {t("users.users")}
       </NavLink>
-      <NavLink to={"/logs"}>
+      <NavLink to="/logs">
         <IconLogs />
         {t("logs")}
       </NavLink>
-      <NavLink to={"/backups"}>
+      <NavLink to="/backups">
         <IconFolderCheck />
         {t("backups.backups")}
       </NavLink>

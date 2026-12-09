@@ -39,7 +39,7 @@ export function ErrorsAndWarningsOverview({ structure, election, validationResul
                 key={validationResult.code}
                 election={election}
                 validationResult={validationResult}
-                status={"error"}
+                status="error"
               />
             ))}
             {warnings.getAll().map((validationResult) => (
@@ -47,7 +47,7 @@ export function ErrorsAndWarningsOverview({ structure, election, validationResul
                 key={validationResult.code}
                 election={election}
                 validationResult={validationResult}
-                status={"warning"}
+                status="warning"
               />
             ))}
           </StatusList>

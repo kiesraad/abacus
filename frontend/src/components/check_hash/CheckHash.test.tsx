@@ -28,13 +28,13 @@ const hashChunks = [
 function renderPage(error = false, redactedIndexes = [4, 11], chunks = hashChunks) {
   render(
     <CheckHash
-      title={"Gemeenteraad Test 2022"}
+      title="Gemeenteraad Test 2022"
       subtitle={formatDateFull(new Date("2022-03-16"))}
-      header={"Controleer bestand"}
-      description={"Het bestand <naam bestand> is geïmporteerd etc etc"}
-      instructions={"Vul ter controle de afgeschermde delen in."}
-      errorTitle={"Onjuiste vingerafdruk"}
-      errorDescription={"De ingevoerde vingerafdruk klopt niet. Controleer de vingerafdruk en probeer het opnieuw."}
+      header="Controleer bestand"
+      description="Het bestand <naam bestand> is geïmporteerd etc etc"
+      instructions="Vul ter controle de afgeschermde delen in."
+      errorTitle="Onjuiste vingerafdruk"
+      errorDescription="De ingevoerde vingerafdruk klopt niet. Controleer de vingerafdruk en probeer het opnieuw."
       redactedHash={{
         chunks,
         redacted_indexes: redactedIndexes,

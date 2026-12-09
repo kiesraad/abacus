@@ -16,7 +16,7 @@ export type LogFilterOptions = Array<
 >;
 
 export function useLogFilterOptions(): LogFilterOptions {
-  const path: AUDIT_LOG_LIST_USERS_REQUEST_PATH = `/api/log-users`;
+  const path: AUDIT_LOG_LIST_USERS_REQUEST_PATH = "/api/log-users";
   const { requestState: usersRequestState } = useInitialApiGet<AuditLogUser[]>(path);
   const source = translations[locale].log;
 

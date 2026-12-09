@@ -23,7 +23,7 @@ export function UploadElectionDefinition() {
   const navigate = useNavigate();
   const [error, setError] = useState<ReactNode | undefined>();
   const [file, setFile] = useState<File | undefined>();
-  const createPath: ELECTION_IMPORT_VALIDATE_REQUEST_PATH = `/api/elections/import/validate`;
+  const createPath: ELECTION_IMPORT_VALIDATE_REQUEST_PATH = "/api/elections/import/validate";
   const { create } = useCrud<ElectionDefinitionValidateResponse>({ createPath });
 
   // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: TODO function should be refactored

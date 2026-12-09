@@ -18,7 +18,7 @@ export function committeeSessionLabel(
   const numberTranslation = `committee_session_status.number.${sessionNumber}`;
   let label: string;
   if (hasTranslation(numberTranslation)) {
-    label = `${addArticle ? `${t("committee_session_status.the")} ` : ""}${t(numberTranslation)} ${t(`committee_session_status.session.title`).toLowerCase()}`;
+    label = `${addArticle ? `${t("committee_session_status.the")} ` : ""}${t(numberTranslation)} ${t("committee_session_status.session.title").toLowerCase()}`;
   } else {
     label = `${t("committee_session_status.session.title")} ${sessionNumber}`;
   }

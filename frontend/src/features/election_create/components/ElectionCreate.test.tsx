@@ -501,7 +501,7 @@ describe("Election create pages", () => {
       await user.click(screen.getByRole("button", { name: "Opslaan" }));
 
       await waitFor(() => {
-        expect(router.state.location.pathname).toEqual(`/elections/1`);
+        expect(router.state.location.pathname).toEqual("/elections/1");
         expect(pushMessage).toHaveBeenCalledWith({
           title: `Verkiezing ${election.committee_category} ${election.name} toegevoegd`,
         });

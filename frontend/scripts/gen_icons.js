@@ -32,7 +32,7 @@ listing.forEach((file) => {
 const s = result.join("\n");
 
 fs.writeFileSync("./src/components/generated/icons.tsx", s);
-execSync(`npx @biomejs/biome format --write ./src/components/generated/icons.tsx`);
+execSync("npx @biomejs/biome format --write ./src/components/generated/icons.tsx");
 
 function ucfirst(s) {
   return s.charAt(0).toUpperCase() + s.slice(1);

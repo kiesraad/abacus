@@ -141,28 +141,28 @@ export function PollingStationForm({ electionId, pollingStation, onSaved, onCanc
                 </ChoiceList.Error>
               )}
               <ChoiceList.Radio
-                id={`polling_station_type-FixedLocation`}
+                id={"polling_station_type-FixedLocation"}
                 name={"polling_station_type"}
                 defaultValue={"FixedLocation"}
                 defaultChecked={pollingStation?.polling_station_type === "FixedLocation"}
                 label={t("polling_station.type.FixedLocation")}
               />
               <ChoiceList.Radio
-                id={`polling_station_type-Special`}
+                id={"polling_station_type-Special"}
                 name={"polling_station_type"}
                 defaultValue={"Special"}
                 defaultChecked={pollingStation?.polling_station_type === "Special"}
                 label={t("polling_station.type.SpecialExplanation")}
               />
               <ChoiceList.Radio
-                id={`polling_station_type-Mobile`}
+                id={"polling_station_type-Mobile"}
                 name={"polling_station_type"}
                 defaultValue={"Mobile"}
                 defaultChecked={pollingStation?.polling_station_type === "Mobile"}
                 label={t("polling_station.type.Mobile")}
               />
               <ChoiceList.Radio
-                id={`polling_station_type-Undefined`}
+                id={"polling_station_type-Undefined"}
                 name={"polling_station_type"}
                 defaultValue={"Undefined"}
                 defaultChecked={pollingStation?.polling_station_type === undefined}

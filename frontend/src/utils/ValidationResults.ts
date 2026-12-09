@@ -173,7 +173,7 @@ export function getTranslations(
   result: ValidationResult,
   role: "coordinator" | "typist",
 ): ValidationResultTranslations {
-  const defaultTitle = role === "typist" ? t(`feedback.typist_title`) : "";
+  const defaultTitle = role === "typist" ? t("feedback.typist_title") : "";
 
   const basePath = `feedback_${election.committee_category}.${result.code}.${role}`;
   let title = tOrDefault(`${basePath}.title`, { ...result.context }, defaultTitle);

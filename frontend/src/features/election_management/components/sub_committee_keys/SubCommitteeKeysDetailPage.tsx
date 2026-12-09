@@ -76,13 +76,13 @@ export function SubCommitteeKeysDetailPage() {
           </div>
           <div>
             <h2 className="form_title">
-              {t(`sub_committee_keys.public_keys_for`, {
+              {t("sub_committee_keys.public_keys_for", {
                 authority_name: subCommittee.authority_name,
               })}
             </h2>
             <section className={cn("sm", "flex-column", cls.certificateDetailSection)}>
               <p>
-                {t(`sub_committee_keys.public_keys_explanation`, {
+                {t("sub_committee_keys.public_keys_explanation", {
                   authority_name: subCommittee.authority_name,
                 })}
               </p>

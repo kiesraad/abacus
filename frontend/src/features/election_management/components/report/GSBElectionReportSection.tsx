@@ -53,7 +53,7 @@ export function GSBElectionReportSection({ election, committeeSession, sessionLa
         <DownloadButton
           icon="download"
           href={`/api/elections/${election.id}/committee_sessions/${committeeSession.id}/download_zip_results`}
-          title={t(`election_management.GSB.download_definitive_documents`, {
+          title={t("election_management.GSB.download_definitive_documents", {
             sessionLabel: sessionLabel.toLowerCase(),
           })}
           subtitle={t("election_management.zip_file")}
@@ -61,7 +61,7 @@ export function GSBElectionReportSection({ election, committeeSession, sessionLa
       </div>
       <section className={cn(cls.reportInfoSection, "sm")}>
         <h3>{t("election_management.what_now")}?</h3>
-        <p>{t(`election_management.GSB.download_definitive_files`)}</p>
+        <p>{t("election_management.GSB.download_definitive_files")}</p>
         <section className="sm">
           <p>{t("election_management.zip_file_explanation")}</p>
           <ol>
@@ -73,7 +73,7 @@ export function GSBElectionReportSection({ election, committeeSession, sessionLa
                   : "election_management.GSB.next_session.without_corrections.documents",
             )}
           </ol>
-          <p>{t(`election_management.GSB.upload_the_zip`)}</p>
+          <p>{t("election_management.GSB.upload_the_zip")}</p>
         </section>
       </section>
     </>

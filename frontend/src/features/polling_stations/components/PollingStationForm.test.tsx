@@ -156,7 +156,7 @@ describe("PollingStationForm", () => {
       const user = userEvent.setup();
       await fillForm(user, testObj);
 
-      overrideOnce("post", `/api/elections/1/polling_stations`, 409, {
+      overrideOnce("post", "/api/elections/1/polling_stations", 409, {
         error: "Polling station already exists",
         fatal: false,
         reference: "EntryNotUnique",
@@ -242,7 +242,7 @@ describe("PollingStationForm", () => {
     const user = userEvent.setup();
 
     // generate server error
-    overrideOnce("post", `/api/elections/1/polling_stations`, 409, {
+    overrideOnce("post", "/api/elections/1/polling_stations", 409, {
       error: "Polling station already exists",
       fatal: false,
       reference: "EntryNotUnique",

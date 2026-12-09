@@ -68,7 +68,7 @@ async function openImportPage(page: Page, electionId: number): Promise<DataEntry
   return dataEntryImportPage;
 }
 
-test.describe(`data entry import GSB 510b into CSB election`, () => {
+test.describe("data entry import GSB 510b into CSB election", () => {
   test("imports a GSB count file, shows it as imported and refuses a second import", async ({
     coordinatorOneCSB,
     electionCSBWSWithSubCommitteesCertificate,

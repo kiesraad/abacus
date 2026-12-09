@@ -73,6 +73,7 @@
         }
       },
       "style": {
+        "noUnusedTemplateLiteral": "on",
         "useComponentExportOnlyModules": {
           "level": "on",
           "options": {

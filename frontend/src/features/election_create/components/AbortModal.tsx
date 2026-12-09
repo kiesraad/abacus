@@ -12,7 +12,7 @@ export function AbortModal() {
   const user = useUser();
 
   // path check to see if the current location is part of the create election flow
-  const isPartOfCreateElectionFlow = (pathname: string) => pathname.startsWith(`/elections/create`);
+  const isPartOfCreateElectionFlow = (pathname: string) => pathname.startsWith("/elections/create");
 
   // block navigation if there are unsaved changes
   const blocker = useBlocker(({ nextLocation }) => {

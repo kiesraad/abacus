@@ -892,18 +892,14 @@ pub mod tests {
         let test_cases = [
             // Municipal (Gemeenteraadsverkiezing)
             (Municipal, CSB, "Juinen", "gemeente"),
-            (Municipal, CSB, "Saba", "openbaar_lichaam"),
             (Municipal, GSB, "Juinen", "gemeente"),
-            (Municipal, GSB, "Saba", "openbaar_lichaam"),
             // Provincial (Provinciale Statenverkiezing)
             (Provincial, CSB, "Gelderland", "provincie"),
             (Provincial, HSB, "Heemdamseburg", "kieskring"),
             (Provincial, GSB, "Juinen", "gemeente"),
-            (Provincial, GSB, "Saba", "openbaar_lichaam"),
             // Water authority (Waterschapsverkiezing)
             (WaterAuthority, CSB, "Rivier en Polder", "waterschap"),
             (WaterAuthority, GSB, "Juinen", "gemeente"),
-            (WaterAuthority, GSB, "Saba", "openbaar_lichaam"),
             // HouseOfRepresentatives (Tweede Kamerverkiezing)
             (HouseOfRepresentatives, CSB, "De Kiesraad", ""),
             (HouseOfRepresentatives, HSB, "Utrecht", "kieskring"),

@@ -55,7 +55,7 @@ export function GSBElectionReportSection({ election, committeeSession, sessionLa
       </div>
       <section className={cn(cls.reportInfoSection, "sm")}>
         <h3>{t("election_report.what_now")}?</h3>
-        <p>{t("election_report.GSB.download_definitive_files")}</p>
+        <p>{t("election_report.save_the_files")}</p>
         <section className="sm">
           <p>{t("election_report.zip_file_explanation")}</p>
           <ol>

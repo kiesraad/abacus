@@ -56,13 +56,11 @@ export function CSBElectionReportSection({ election, committeeSession, sessionLa
       </div>
       <section className={cn(cls.reportInfoSection, "sm")}>
         <h3>{t("election_report.what_now")}?</h3>
-        <p>{t("election_report.CSB.download_definitive_files")}</p>
+        <p>{t("election_report.save_the_files")}</p>
         <section className="sm">
           <p className="mb-md">{t("election_report.CSB.download_explanation")}</p>
           <p>
-            <strong>
-              {t("election_report.CSB.determination_election_results.download")}
-            </strong>
+            <strong>{t("election_report.CSB.determination_election_results.download")}</strong>
           </p>
           <ul>{tx("election_report.CSB.determination_election_results.explanation_text")}</ul>
           <p>
@@ -73,7 +71,7 @@ export function CSBElectionReportSection({ election, committeeSession, sessionLa
             <strong>{t("election_report.CSB.definitive_documents.download")}</strong>
           </p>
           <ul>{tx("election_report.CSB.definitive_documents.explanation_text")}</ul>
-          <p>{t(`election_report.upload_explanation`)}</p>
+          <p>{t("election_report.upload_explanation")}</p>
         </section>
       </section>
     </>

@@ -3,7 +3,6 @@
   "counting_results": "Telresultaten",
   "download_definitive_documents": "Definitieve documenten {sessionLabel}",
   "CSB": {
-    "download_definitive_files": "Download de ZIP-bestanden.",
     "download_explanation": "Hierin zitten de volgende documenten:",
     "determination_election_results": {
       "download": "Vaststelling uitslag",
@@ -28,7 +27,6 @@
     "stay_in_data_entry_phase": "In invoerfase blijven"
   },
   "GSB": {
-    "download_definitive_files": "Download de definitieve bestanden.",
     "first_session": {
       "documents": "<li><strong>PDF-document met het proces-verbaal.</strong> Dit wordt tijdens de zitting van het gemeentelijk stembureau vastgesteld en ondertekend.</li><li><strong>EML- en CSV-bestanden met digitale telresultaten, en een digitale handtekening van het EML-bestand.</strong></li>"
     },
@@ -43,14 +41,14 @@
     "upload_the_zip": "Upload het volledige ZIP-bestand naar het overdrachtsplatform."
   },
   "HSB": {
-    "documents": "<li><strong>PDF-document met het proces-verbaal.</strong> Dit wordt tijdens de zitting van het hoofdstembureau vastgesteld en ondertekend.</li><li><strong>EML- en CSV-bestanden met digitale telresultaten, en een digitale handtekening van het EML-bestand.</strong></li>",
-    "save_files": "Sla de bestanden op."
+    "documents": "<li><strong>PDF-document met het proces-verbaal.</strong> Dit wordt tijdens de zitting van het hoofdstembureau vastgesteld en ondertekend.</li><li><strong>EML- en CSV-bestanden met digitale telresultaten, en een digitale handtekening van het EML-bestand.</strong></li>"
   },
   "report": "Proces-verbaal",
   "resume_data_entry_modal": {
     "description": "Let op: het proces-verbaal en andere documenten van deze zitting worden verwijderd. Na het afronden van de invoerfase worden nieuwe versies van deze documenten gemaakt. De huidige versie kan niet meer uit Abacus worden gedownload. Deze actie kan niet worden teruggedraaid.",
     "question": "Terug naar invoerfase?"
   },
+  "save_the_files": "Sla de bestanden op.",
   "there_was_counting_method": "Er was sprake van een {method}",
   "upload_explanation": "In de toolkit van de Kiesraad en in de Abacus handleiding staat uitgelegd welke bestanden op het overdrachtsplatform moeten worden gezet.",
   "what_now": "Wat nu",

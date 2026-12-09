@@ -34,11 +34,11 @@ export function HSBElectionReportSection({ election, committeeSession, sessionLa
       </div>
       <section className={cn(cls.reportInfoSection, "sm")}>
         <h3>{t("election_report.what_now")}?</h3>
-        <p>{t(`election_report.HSB.save_files`)}</p>
+        <p>{t("election_report.save_the_files")}</p>
         <section className="sm">
           <p>{t("election_report.zip_file_explanation")}</p>
           <ol>{tx("election_report.HSB.documents")}</ol>
-          <p>{t(`election_report.upload_explanation`)}</p>
+          <p>{t("election_report.upload_explanation")}</p>
         </section>
       </section>
     </>

@@ -122,6 +122,20 @@ export function parse(input: string, allowed = DEFAULT_ALLOWED_TAGS): AST {
   return ast;
 }
 
+// replace `{name}` placeholders with their value from vars, a `{name}` inside a value is not replaced
+export function interpolate(text: string, vars: Record<string, string | number>): string {
+  return text.replace(/\{(\w+)\}/g, (placeholder, key: string) =>
+    Object.hasOwn(vars, key) ? String(vars[key]) : placeholder,
+  );
+}
+
+// replace `{name}` placeholders in the text of a parsed AST
+export function interpolateAst(ast: AST, vars: Record<string, string | number>): AST {
+  return ast.map((node) =>
+    typeof node === "string" ? interpolate(node, vars) : { ...node, children: interpolateAst(node.children, vars) },
+  );
+}
+
 // render the AST into React elements
 export function renderAst(
   input: AST,
@@ -150,8 +164,8 @@ export function renderAst(
           return <br key={i} />;
         }
 
-        // skip empty tags
-        if (children.length === 0) {
+        // skip empty tags, such as `<strong>{name}</strong>` with an empty name
+        if (children.every((child) => child === "")) {
           return null;
         }
 

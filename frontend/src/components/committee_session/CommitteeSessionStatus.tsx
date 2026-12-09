@@ -11,18 +11,20 @@ function CommitteeSessionStatusLabel(status: CommitteeSessionStatus, role: "coor
 
 export interface CommitteeSessionStatusWithIconProps {
   status: CommitteeSessionStatus;
-  committeeCategory: CommitteeCategory;
   userRole: "coordinator" | "typist";
+}
+
+export interface HeaderCommitteeSessionStatusWithIconProps extends CommitteeSessionStatusWithIconProps {
+  committeeCategory: CommitteeCategory;
+  committeeSessionNumber: number;
 }
 
 export function HeaderCommitteeSessionStatusWithIcon({
   status,
-  committeeCategory,
   userRole,
+  committeeCategory,
   committeeSessionNumber,
-}: CommitteeSessionStatusWithIconProps & {
-  committeeSessionNumber: number;
-}) {
+}: HeaderCommitteeSessionStatusWithIconProps) {
   let sessionLabel: string | undefined;
   if (status === "completed" && userRole === "coordinator") {
     sessionLabel = `(${committeeSessionLabel(committeeCategory, committeeSessionNumber, false, true)})`;
@@ -37,10 +39,7 @@ export function HeaderCommitteeSessionStatusWithIcon({
   );
 }
 
-export function CommitteeSessionStatusWithIcon({
-  status,
-  userRole,
-}: Pick<CommitteeSessionStatusWithIconProps, "status" | "userRole">) {
+export function CommitteeSessionStatusWithIcon({ status, userRole }: CommitteeSessionStatusWithIconProps) {
   return (
     <div className={cls.committee_session_status}>
       {CommitteeSessionStatusIcon({ status, role: userRole })}
@@ -49,10 +48,7 @@ export function CommitteeSessionStatusWithIcon({
   );
 }
 
-export function CommitteeSessionStatusWithRightIcon({
-  status,
-  userRole,
-}: Pick<CommitteeSessionStatusWithIconProps, "status" | "userRole">) {
+export function CommitteeSessionStatusWithRightIcon({ status, userRole }: CommitteeSessionStatusWithIconProps) {
   return (
     <div className={cls.committee_session_status}>
       <span>{CommitteeSessionStatusLabel(status, userRole)}</span>

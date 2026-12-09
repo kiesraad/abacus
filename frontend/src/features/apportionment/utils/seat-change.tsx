@@ -188,7 +188,7 @@ export function getFootnotesFromResultChanges(listResultChanges: ResultChange[])
       footnoteLinks.push(<span key={`comma-${footnoteNumber}`}>,</span>);
     }
     footnoteLinks.push(
-      <a href={"#footnotes-list"} key={`footnoteLink-${footnoteNumber}`}>
+      <a href="#footnotes-list" key={`footnoteLink-${footnoteNumber}`}>
         {footnoteNumber}
       </a>,
     );

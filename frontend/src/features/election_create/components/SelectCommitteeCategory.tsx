@@ -69,25 +69,25 @@ export function SelectCommitteeCategory() {
               <ChoiceList.Legend>{t("election.committee_category.choose")}</ChoiceList.Legend>
               <ChoiceList.Radio
                 id="gsb"
-                name={"committee_category"}
+                name="committee_category"
                 label={t("committee_category.GSB.full")}
-                defaultValue={"GSB"}
+                defaultValue="GSB"
                 defaultChecked={state.committeeCategory === "GSB" || !state.committeeCategory}
               ></ChoiceList.Radio>
               {!hsbHidden && (
                 <ChoiceList.Radio
                   id="hsb"
-                  name={"committee_category"}
+                  name="committee_category"
                   label={t("committee_category.HSB.full")}
-                  defaultValue={"HSB"}
+                  defaultValue="HSB"
                   defaultChecked={state.committeeCategory === "HSB"}
                 ></ChoiceList.Radio>
               )}
               <ChoiceList.Radio
                 id="csb"
-                name={"committee_category"}
+                name="committee_category"
                 label={t("committee_category.CSB.full")}
-                defaultValue={"CSB"}
+                defaultValue="CSB"
                 defaultChecked={state.committeeCategory === "CSB" && !csbDisabled}
                 disabled={csbDisabled}
               ></ChoiceList.Radio>

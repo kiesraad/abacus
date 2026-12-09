@@ -10,6 +10,7 @@ const COUNTRY: &str = "NL";
 /// for the GSB that OSV2020-U still uses.
 const GSB_UID_PREFIX: &str = "PSB";
 
+/// The `UID` prefix for an HSB.
 const HSB_UID_PREFIX: &str = "HSB";
 
 /// The software name written into `OU`, followed by the version.
@@ -26,7 +27,8 @@ pub struct CertificateSubject {
     /// Organizational Unit `OU`, the creator software, e.g. `Abacus 1.2.0` or
     /// `OSV2020-U`.
     pub organizational_unit: String,
-    /// Common Name `CN`, `Gemeente <name>` or `Openbaar lichaam <name>`.
+    /// Common Name `CN`, e.g. `Gemeente Juinen`, `Openbaar lichaam Bonaire` or
+    /// `Hoofdstembureau Nijmegen`.
     pub common_name: String,
     /// The committee that owns the key, written as locality `L` and unique
     /// identifier `UID`.
@@ -60,11 +62,11 @@ pub enum Committee {
         /// The municipality name, e.g. `Juinen`.
         authority_name: String,
     },
-    /// Hoofdstembureau (HSB), e.g. `UID=HSB1` and `L=Nijmegen`
+    /// Hoofdstembureau (HSB), e.g. `UID=HSB1` and `L=Nijmegen`.
     Hsb {
-        /// The numeric `AuthorityIdentifier` `Id`, e.g. `1`.
+        /// The `AuthorityIdentifier` `Id`, e.g. `HSB1`.
         authority_id: String,
-        /// The 'kieskring' name, e.g. `Nijmegen`
+        /// The kieskring name, e.g. `Nijmegen`.
         authority_name: String,
     },
 }
@@ -84,7 +86,7 @@ impl Committee {
         }
     }
 
-    /// `CN`: common name, the name of the municipality or public body.
+    /// `CN`: common name, e.g. `Gemeente Juinen` or `Hoofdstembureau Nijmegen`.
     pub fn common_name(&self) -> String {
         match self {
             Self::Gsb { authority_name, .. } => {
@@ -95,7 +97,7 @@ impl Committee {
                 };
                 format!("{kind} {authority_name}")
             }
-            Self::Hsb { authority_name, .. } => format!("Kieskring {authority_name}"),
+            Self::Hsb { authority_name, .. } => format!("Hoofdstembureau {authority_name}"),
         }
     }
 
@@ -116,8 +118,8 @@ impl Committee {
                 authority_id: authority_id.to_owned(),
                 authority_name: locality.to_owned(),
             }),
-            Some((HSB_UID_PREFIX, authority_id)) => Ok(Self::Hsb {
-                authority_id: authority_id.to_owned(),
+            Some((HSB_UID_PREFIX, _)) => Ok(Self::Hsb {
+                authority_id: uid.to_owned(),
                 authority_name: locality.to_owned(),
             }),
             None | Some((_, _)) => Err(EmlSignatureError::InvalidSubject(format!(
@@ -156,17 +158,27 @@ mod tests {
         assert_eq!(subject.committee, gsb("Juinen"));
     }
 
+    fn hsb(authority_name: &str) -> Committee {
+        Committee::Hsb {
+            authority_id: "HSB1".to_owned(),
+            authority_name: authority_name.to_owned(),
+        }
+    }
+
     #[test]
     fn hsb_uid() {
-        let subject = CertificateSubject::new(
-            "TK2029",
-            "1.1.0",
-            Committee::Hsb {
-                authority_id: "HSB1".to_owned(),
-                authority_name: "Juinen".to_owned(),
-            },
-        );
+        let subject = CertificateSubject::new("TK2029", "1.1.0", hsb("Juinen"));
         assert_eq!(subject.committee.uid(), "HSB1");
-        assert_eq!(subject.committee.common_name(), "Kieskring Juinen");
+        assert_eq!(subject.committee.locality(), "Juinen");
+        assert_eq!(subject.common_name, "Hoofdstembureau Juinen");
+    }
+
+    #[test]
+    fn uid_and_locality_round_trip() {
+        for committee in [gsb("Juinen"), hsb("Juinen")] {
+            let parsed =
+                Committee::from_uid_and_locality(&committee.uid(), committee.locality()).unwrap();
+            assert_eq!(parsed, committee);
+        }
     }
 }

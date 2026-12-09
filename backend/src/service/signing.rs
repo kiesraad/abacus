@@ -103,12 +103,16 @@ pub async fn add_sub_committee_certificate(
         return Err(SubCommitteeCertificateError::WrongElection.into());
     }
 
-    let (Committee::Gsb { authority_id, .. } | Committee::Hsb { authority_id, .. }) =
-        &subject.committee;
+    let (category, authority_id) = match &subject.committee {
+        Committee::Gsb { authority_id, .. } => (CommitteeCategory::GSB, authority_id),
+        Committee::Hsb { authority_id, .. } => (CommitteeCategory::HSB, authority_id),
+    };
     let mut sub_committee = sub_committee_repo::list(conn, committee_session.id)
         .await?
         .into_iter()
-        .find(|sub_committee| sub_committee.authority_id == *authority_id)
+        .find(|sub_committee| {
+            sub_committee.category == category && sub_committee.authority_id == *authority_id
+        })
         .ok_or(SubCommitteeCertificateError::UnknownSubCommittee)?;
 
     let new_certificate = sub_committee

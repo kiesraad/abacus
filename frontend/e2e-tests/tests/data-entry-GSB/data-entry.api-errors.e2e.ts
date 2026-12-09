@@ -94,7 +94,7 @@ test.describe("data entry - api error responses", () => {
     const extraInvestigationPage = new ExtraInvestigationPage(page);
     await expect(extraInvestigationPage.fieldset).toBeVisible();
 
-    await page.route(`*/**/api/data_entries/*/1`, async (route) => {
+    await page.route("*/**/api/data_entries/*/1", async (route) => {
       await route.fulfill({
         status: 422,
         json: {
@@ -120,7 +120,7 @@ test.describe("data entry - api error responses", () => {
     const { page } = typistOneGSB;
     await page.goto(`/elections/${dataEntryGSB.election_id}/data-entry/${dataEntryGSB.id}/1`);
 
-    await page.route(`*/**/api/data_entries/*/1`, async (route) => {
+    await page.route("*/**/api/data_entries/*/1", async (route) => {
       await route.fulfill({
         status: 500,
         json: {

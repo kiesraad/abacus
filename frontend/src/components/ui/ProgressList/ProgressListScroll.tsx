@@ -9,7 +9,7 @@ export interface ProgressListScrollProps {
 }
 
 function throwMissingClass(): never {
-  throw new Error(`A required CSS class is missing.`);
+  throw new Error("A required CSS class is missing.");
 }
 
 export function ProgressListScroll({ children }: ProgressListScrollProps) {

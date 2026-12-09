@@ -103,7 +103,7 @@ describe("AddInvestigationLayout", () => {
       to: string;
       status: CommitteeSessionStatus;
       expectShown: boolean;
-    }>)(`When navigating to $to with status $status it should show => $expectShown`, async ({
+    }>)("When navigating to $to with status $status it should show => $expectShown", async ({
       to,
       status,
       expectShown,

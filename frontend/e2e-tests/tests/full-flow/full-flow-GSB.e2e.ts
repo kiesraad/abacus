@@ -336,7 +336,7 @@ for (const variant of variants) {
       await logout(page);
     });
 
-    test(`create coordinator user account`, async ({ page }) => {
+    test("create coordinator user account", async ({ page }) => {
       await page.goto("/account/login");
 
       const loginPage = new LoginPgObj(page);
@@ -373,7 +373,7 @@ for (const variant of variants) {
       await logout(page);
     });
 
-    test(`complete coordinator user account`, async ({ page }) => {
+    test("complete coordinator user account", async ({ page }) => {
       await page.goto("/account/login");
       const loginPage = new LoginPgObj(page);
       await loginPage.login(coordinatorUser.username, getTestPassword(coordinatorUser.username, "Temp"));
@@ -390,7 +390,7 @@ for (const variant of variants) {
       await logout(page);
     });
 
-    test(`create typist user accounts`, async ({ page }) => {
+    test("create typist user accounts", async ({ page }) => {
       await page.goto("/account/login");
 
       const loginPage = new LoginPgObj(page);

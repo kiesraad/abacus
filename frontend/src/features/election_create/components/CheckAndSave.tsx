@@ -57,7 +57,7 @@ export function CheckAndSave() {
   const { pushMessage } = useMessages();
   const navigate = useNavigate();
   const { state } = useElectionCreateContext();
-  const createPath: ELECTION_IMPORT_REQUEST_PATH = `/api/elections/import`;
+  const createPath: ELECTION_IMPORT_REQUEST_PATH = "/api/elections/import";
   const { create } = useCrud<ElectionWithPoliticalGroups>({ createPath, throwAllErrors: true });
 
   const request = buildRequest(state);

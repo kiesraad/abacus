@@ -48,7 +48,7 @@ async function createElection(
   admin: { request: APIRequestContext },
   requestBody: ElectionCreationRequest,
 ): Promise<Election> {
-  const url: ELECTION_IMPORT_REQUEST_PATH = `/api/elections/import`;
+  const url: ELECTION_IMPORT_REQUEST_PATH = "/api/elections/import";
   const electionResponse = await admin.request.post(url, { data: requestBody });
   expect(electionResponse.ok()).toBeTruthy();
   const election = (await electionResponse.json()) as Election;

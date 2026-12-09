@@ -23,7 +23,7 @@ export const GSBElectionStatusNoLinks: StoryObj<StoryProps> = {
   },
   render: ({ addLinks, buttonNavigate }) => {
     return (
-      <TestUserProvider userRole={"coordinator_gsb"}>
+      <TestUserProvider userRole="coordinator_gsb">
         <ElectionStatus
           statuses={extendedElectionStatusesMock}
           committeeSession={committeeSessionMockData}
@@ -152,7 +152,7 @@ export const CSBElectionStatusNoLinks: StoryObj<StoryProps> = {
   },
   render: ({ addLinks, buttonNavigate }) => {
     return (
-      <TestUserProvider userRole={"coordinator_csb"}>
+      <TestUserProvider userRole="coordinator_csb">
         <ElectionStatus
           statuses={extendedElectionStatusesCSBMock}
           committeeSession={csbCommitteeSessionMockData}
@@ -260,7 +260,7 @@ export const CSBElectionStatusImportDone: StoryObj<StoryProps> = {
   render: ({ addLinks, buttonNavigate }) => {
     const statuses = [electionStatusesCSBMock[5]!, electionStatusesCSBMock[6]!];
     return (
-      <TestUserProvider userRole={"coordinator_csb"}>
+      <TestUserProvider userRole="coordinator_csb">
         <ElectionStatus
           statuses={statuses}
           committeeSession={csbCommitteeSessionMockData}
@@ -354,7 +354,7 @@ export const ElectionStatusWithLinks: StoryObj<StoryProps> = {
   },
   render: ({ addLinks, buttonNavigate }) => {
     return (
-      <TestUserProvider userRole={"coordinator_gsb"}>
+      <TestUserProvider userRole="coordinator_gsb">
         <ElectionStatus
           statuses={extendedElectionStatusesMock}
           committeeSession={committeeSessionMockData}
@@ -450,7 +450,7 @@ export const ElectionStatusWithLinks: StoryObj<StoryProps> = {
 
 export const Empty: StoryObj<StoryProps> = {
   render: ({ addLinks, buttonNavigate }) => (
-    <TestUserProvider userRole={"coordinator_gsb"}>
+    <TestUserProvider userRole="coordinator_gsb">
       <ElectionStatus
         statuses={[]}
         election={electionMockData}
@@ -482,7 +482,7 @@ export const Empty: StoryObj<StoryProps> = {
 export const NextSession: StoryObj<StoryProps> = {
   render: ({ addLinks, buttonNavigate }) => {
     return (
-      <TestUserProvider userRole={"coordinator_gsb"}>
+      <TestUserProvider userRole="coordinator_gsb">
         <ElectionStatus
           statuses={extendedElectionStatusesMock}
           committeeSession={{ ...committeeSessionMockData, number: 2 }}
@@ -508,7 +508,7 @@ export const NextSession: StoryObj<StoryProps> = {
 
 export const NextSessionEmpty: StoryObj<StoryProps> = {
   render: ({ addLinks, buttonNavigate }) => (
-    <TestUserProvider userRole={"coordinator_gsb"}>
+    <TestUserProvider userRole="coordinator_gsb">
       <ElectionStatus
         statuses={[]}
         election={electionMockData}

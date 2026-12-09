@@ -13,7 +13,7 @@ test.describe("Users", () => {
   test("create a user with role administrator", async ({ adminOne }) => {
     const { page } = adminOne;
     const username = createRandomUsername("Beheerder");
-    await page.goto(`/users`);
+    await page.goto("/users");
 
     const userListPgObj = new UserListPgObj(page);
     await userListPgObj.create.click();
@@ -40,7 +40,7 @@ test.describe("Users", () => {
   test("create an anonymous user with role typist", async ({ adminOne }) => {
     const { page } = adminOne;
     const username = createRandomUsername("Invoerder");
-    await page.goto(`/users`);
+    await page.goto("/users");
 
     const userListPgObj = new UserListPgObj(page);
     await userListPgObj.create.click();
@@ -74,7 +74,7 @@ test.describe("Users", () => {
 
   test("update user", async ({ newTypistGSB, adminOne }) => {
     const { page } = adminOne;
-    await page.goto(`/users`);
+    await page.goto("/users");
 
     const userListPgObj = new UserListPgObj(page);
 
@@ -94,7 +94,7 @@ test.describe("Users", () => {
 
   test("delete user", async ({ newTypistGSB, adminOne }) => {
     const { page } = adminOne;
-    await page.goto(`/users`);
+    await page.goto("/users");
 
     const userListPgObj = new UserListPgObj(page);
 

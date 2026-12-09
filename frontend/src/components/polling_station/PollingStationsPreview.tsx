@@ -19,7 +19,7 @@ export function PollingStationsPreview({ pollingStations }: PollingStationsPrevi
   return (
     <>
       {(showAllPollingPlaces || pollingStations.length <= 10) && (
-        <Table className={"table"} id="overview">
+        <Table className="table" id="overview">
           <Table.Body>
             {pollingStations.map((pollingStation: PollingStationRequest) => (
               <Table.Row key={pollingStation.number}>
@@ -33,7 +33,7 @@ export function PollingStationsPreview({ pollingStations }: PollingStationsPrevi
 
       {!showAllPollingPlaces && pollingStations.length > 10 && (
         <>
-          <Table className={"table"} id="overview">
+          <Table className="table" id="overview">
             <Table.Body>
               {pollingStations.slice(0, 10).map((pollingStation: PollingStationRequest) => (
                 <Table.Row key={pollingStation.number}>

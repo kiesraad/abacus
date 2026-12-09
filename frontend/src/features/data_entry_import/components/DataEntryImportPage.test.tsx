@@ -151,7 +151,7 @@ describe("DataEntryImportPage", () => {
     const link = await screen.findByRole("link", { name: "Naar statusoverzicht steminvoer" });
     expect(link).toBeVisible();
     await user.click(link);
-    expect(router.state.location.pathname).toEqual(`/status`);
+    expect(router.state.location.pathname).toEqual("/status");
   });
 
   describe("import validation errors", () => {

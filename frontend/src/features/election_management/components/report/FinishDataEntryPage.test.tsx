@@ -61,7 +61,7 @@ const renderPage = async (sessionNumber: number, electionId: number, committeeCa
     expect(
       await screen.findByRole("heading", {
         level: 1,
-        name: `Invoer afronden`,
+        name: "Invoer afronden",
       }),
     ).toBeVisible();
   }

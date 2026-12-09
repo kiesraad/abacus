@@ -12,7 +12,7 @@ export function NotAvailableInMock({ title }: NotAvailableInMockProps) {
       <main>
         <article>
           {tx("messages.not_available_in_mock", {
-            link: (content) => <a href={"/overview"}>{content}</a>,
+            link: (content) => <a href="/overview">{content}</a>,
           })}
         </article>
       </main>

@@ -34,8 +34,8 @@ export function ResumeDataEntryModal({ onClose, to }: ResumeDataEntryModalProps)
   }
 
   return (
-    <Modal title={t("investigations.resume_data_entry_question")} onClose={onClose}>
-      <p>{t("investigations.resume_data_entry_description")}</p>
+    <Modal title={t("election_report.resume_data_entry_modal.question")} onClose={onClose}>
+      <p>{t("election_report.resume_data_entry_modal.description")}</p>
       <nav>
         <Button
           variant="primary-destructive"
@@ -45,7 +45,7 @@ export function ResumeDataEntryModal({ onClose, to }: ResumeDataEntryModalProps)
             resumeDataEntry();
           }}
         >
-          {t("investigations.resume_data_entry")}
+          {t("resume_data_entry")}
         </Button>
         <Button variant="secondary" size="xl" onClick={onClose}>
           {t("cancel")}

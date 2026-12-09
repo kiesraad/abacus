@@ -89,7 +89,7 @@ export function ElectionReportPage() {
                     setShowModal(true);
                   }}
                 >
-                  {t("election_report.resume_data_entry")}
+                  {t("resume_data_entry")}
                 </Button>
               )}
             </FormLayout.Controls>

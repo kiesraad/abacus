@@ -1,7 +1,59 @@
 {
   "committee_session_started": "De zitting begon op {date_time}",
   "counting_results": "Telresultaten",
-  "resume_data_entry": "Invoer hervatten",
+  "download_definitive_documents": "Definitieve documenten {sessionLabel}",
+  "CSB": {
+    "download_definitive_files": "Download de ZIP-bestanden.",
+    "download_explanation": "Hierin zitten de volgende documenten:",
+    "determination_election_results": {
+      "download": "Vaststelling uitslag",
+      "explanation_text": "<li>Proces-verbaal model P 22-2</li><li>EML_NL-resultaatbestand 520 met zetelverdeling</li>"
+    },
+    "p_22_2_attachment": {
+      "download": "Model P 22-2 Bijlage 1",
+      "explanation_text": "<li>Bijlage 1 van proces-verbaal P 22-2 met tellingen per lijst en kandidaat</li>"
+    },
+    "definitive_documents": {
+      "download": "Definitieve documenten",
+      "explanation_text": "<li>EML_NL-tellingsbestand 510d met totaaltelling van de gemeente</li><li>CSV met totaaltelling</li>"
+    }
+  },
+  "finish_data_entry": {
+    "about_to_stop_data_entry": "Je staat op het punt het invoeren van stemmen te stoppen.",
+    "explanation": {
+      "GSB": "<ul><li>In de volgende stap kan je het proces-verbaal van deze zitting opmaken en de officiële tellingsbestanden downloaden.</li><li>Zolang er geen volgende zitting is gestart, kan je nog terug naar de invoer.</li></ul>",
+      "HSB": "<ul><li>In de volgende stap kan je het proces-verbaal voor de zitting van het hoofdstembureau opmaken en de officiële bestanden downloaden.</li></ul>",
+      "CSB": "<ul><li>In de volgende stap ga je verder met de zetelverdeling. Daarna kan je het proces-verbaal voor de zitting van het centraal stembureau opmaken en de officiële bestanden downloaden.</li></ul>"
+    },
+    "stay_in_data_entry_phase": "In invoerfase blijven"
+  },
+  "GSB": {
+    "download_definitive_files": "Download de definitieve bestanden.",
+    "first_session": {
+      "documents": "<li><strong>PDF-document met het proces-verbaal.</strong> Dit wordt tijdens de zitting van het gemeentelijk stembureau vastgesteld en ondertekend.</li><li><strong>EML- en CSV-bestanden met digitale telresultaten, en een digitale handtekening van het EML-bestand.</strong></li>"
+    },
+    "next_session": {
+      "with_corrections": {
+        "documents": "<li><strong>Het proces-verbaal van het gemeentelijk stembureau (P 2a). Dit is een PDF-document.</strong> Dit wordt tijdens de zitting van het gemeentelijk stembureau vastgesteld en ondertekend.</li><li><strong>Het corrigendum van het gemeentelijk stembureau (Na 14-2). Dit is een PDF-document.</strong> Bevat de gecorrigeerde telresultaten van de gemeente.</li><li><strong>EML- en CSV-bestanden met digitale telresultaten, en een digitale handtekening van het EML-bestand.</strong></li>"
+      },
+      "without_corrections": {
+        "documents": "<li><strong>Het proces-verbaal van het gemeentelijk stembureau (P 2a). Dit is een PDF-document.</strong> Dit wordt tijdens de zitting van het gemeentelijk stembureau vastgesteld en ondertekend.</li>"
+      }
+    },
+    "upload_the_zip": "Upload het volledige ZIP-bestand naar het overdrachtsplatform."
+  },
+  "HSB": {
+    "documents": "<li><strong>PDF-document met het proces-verbaal.</strong> Dit wordt tijdens de zitting van het hoofdstembureau vastgesteld en ondertekend.</li><li><strong>EML- en CSV-bestanden met digitale telresultaten, en een digitale handtekening van het EML-bestand.</strong></li>",
+    "save_files": "Sla de bestanden op"
+  },
+  "report": "Proces-verbaal",
+  "resume_data_entry_modal": {
+    "description": "Let op: het proces-verbaal en andere documenten van deze zitting worden verwijderd. Na het afronden van de invoerfase worden nieuwe versies van deze documenten gemaakt. De huidige versie kan niet meer uit Abacus worden gedownload. Deze actie kan niet worden teruggedraaid.",
+    "question": "Terug naar invoerfase?"
+  },
   "there_was_counting_method": "Er was sprake van een {method}",
-  "report": "Proces-verbaal"
+  "upload_explanation": "In de toolkit van de Kiesraad en in de Abacus handleiding staat uitgelegd welke bestanden op het overdrachtsplatform moeten worden gezet.",
+  "what_now": "Wat nu",
+  "zip_file": "ZIP-bestand",
+  "zip_file_explanation": "In het ZIP-bestand zitten de volgende documenten:"
 }

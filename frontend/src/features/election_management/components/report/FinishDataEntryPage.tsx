@@ -67,15 +67,15 @@ export function FinishDataEntryPage() {
         <article>
           <h2 className="form_title">{t("election.title.finish_data_entry")}?</h2>
           <div className={cls.reportInfoSection}>
-            {t("election_management.finish_data_entry.about_to_stop_data_entry")}
-            {tx(`election_management.finish_data_entry.explanation.${election.committee_category}`)}
+            {t("election_report.finish_data_entry.about_to_stop_data_entry")}
+            {tx(`election_report.finish_data_entry.explanation.${election.committee_category}`)}
           </div>
           <FormLayout.Controls>
             <Button type="submit" onClick={handleFinish}>
               {t("election.title.finish_data_entry")}
             </Button>
             <Button.Link variant="secondary" to="../status">
-              {t("election_management.stay_in_data_entry_phase")}
+              {t("election_report.finish_data_entry.stay_in_data_entry_phase")}
             </Button.Link>
           </FormLayout.Controls>
         </article>

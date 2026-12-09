@@ -28,17 +28,17 @@ export function HSBElectionReportSection({ election, committeeSession, sessionLa
         <DownloadButton
           icon="download"
           href={`/api/elections/${election.id}/committee_sessions/${committeeSession.id}/download_zip_results_hsb`}
-          title={t("election_management.HSB.download_definitive_documents", { sessionLabel: sessionLabel })}
-          subtitle={t("election_management.zip_file")}
+          title={t("election_report.download_definitive_documents", { sessionLabel: sessionLabel })}
+          subtitle={t("election_report.zip_file")}
         />
       </div>
       <section className={cn(cls.reportInfoSection, "sm")}>
-        <h3>{t("election_management.what_now")}?</h3>
-        <p>{t(`election_management.HSB.save_files`)}</p>
+        <h3>{t("election_report.what_now")}?</h3>
+        <p>{t(`election_report.HSB.save_files`)}</p>
         <section className="sm">
-          <p>{t("election_management.zip_file_explanation")}</p>
-          <ol>{tx("election_management.HSB.documents")}</ol>
-          <p>{t(`election_management.upload_explanation`)}</p>
+          <p>{t("election_report.zip_file_explanation")}</p>
+          <ol>{tx("election_report.HSB.documents")}</ol>
+          <p>{t(`election_report.upload_explanation`)}</p>
         </section>
       </section>
     </>

@@ -12,6 +12,8 @@ use crate::domain::identifier::id;
 
 id!(ElectionId);
 
+pub const PUBLIC_BODIES: &[&str] = &["Bonaire", "Saba", "Sint Eustatius"];
+
 pub struct InvalidElectionError(pub String);
 
 /// Election without political groups.
@@ -160,7 +162,13 @@ impl ElectionWithPoliticalGroups {
         match (self.committee_category, self.category) {
             (CSB, Provincial) => "provincie",
             (CSB, WaterAuthority) => "waterschap",
-            (CSB, Municipal) | (GSB, _) => "gemeente",
+            (CSB, Municipal) | (GSB, _) => {
+                if PUBLIC_BODIES.contains(&self.authority_name.as_str()) {
+                    "openbaar_lichaam"
+                } else {
+                    "gemeente"
+                }
+            }
             (HSB, _) => "kieskring",
             (CSB, HouseOfRepresentatives) => "",
         }
@@ -781,6 +789,7 @@ pub mod tests {
         election_category: ElectionCategory,
         committee_category: Option<CommitteeCategory>,
         counting_method: Option<VoteCountingMethod>,
+        authority_name: Option<String>,
     }
 
     impl ElectionBuilder {
@@ -789,6 +798,7 @@ pub mod tests {
                 election_category: ElectionCategory::Municipal,
                 committee_category: None,
                 counting_method: None,
+                authority_name: None,
             }
         }
 
@@ -797,22 +807,31 @@ pub mod tests {
                 election_category,
                 committee_category: None,
                 counting_method: None,
+                authority_name: None,
             }
         }
 
-        pub fn with_committee_category(&self, committee_category: CommitteeCategory) -> Self {
+        pub fn with_committee_category(self, committee_category: CommitteeCategory) -> Self {
             Self {
                 committee_category: Some(committee_category),
-                ..*self
+                ..self
             }
         }
 
-        pub fn with_counting_method(&self, counting_method: Option<VoteCountingMethod>) -> Self {
+        pub fn with_counting_method(self, counting_method: Option<VoteCountingMethod>) -> Self {
             Self {
                 counting_method,
-                ..*self
+                ..self
             }
         }
+
+        pub fn with_authority_name(self, authority_name: &str) -> Self {
+            Self {
+                authority_name: Some(authority_name.to_string()),
+                ..self
+            }
+        }
+
         pub fn build(self) -> ElectionWithPoliticalGroups {
             let Some(category) = self.committee_category else {
                 panic!("CommitteeCategory is mandatory");
@@ -820,6 +839,9 @@ pub mod tests {
 
             let mut election = election_fixture(self.election_category, category, &[2]);
             election.counting_method = self.counting_method;
+            if let Some(authority_name) = self.authority_name {
+                election.authority_name = authority_name;
+            }
             election
         }
     }
@@ -868,27 +890,37 @@ pub mod tests {
         use ElectionCategory::*;
 
         let test_cases = [
-            (CSB, Provincial, "provincie"),
-            (CSB, WaterAuthority, "waterschap"),
-            (CSB, Municipal, "gemeente"),
-            (CSB, HouseOfRepresentatives, ""),
-            (GSB, Provincial, "gemeente"),
-            (GSB, WaterAuthority, "gemeente"),
-            (GSB, Municipal, "gemeente"),
-            (GSB, HouseOfRepresentatives, "gemeente"),
+            // Municipal (Gemeenteraadsverkiezing)
+            (Municipal, CSB, "Juinen", "gemeente"),
+            (Municipal, GSB, "Juinen", "gemeente"),
+            // Provincial (Provinciale Statenverkiezing)
+            (Provincial, CSB, "Gelderland", "provincie"),
+            (Provincial, HSB, "Heemdamseburg", "kieskring"),
+            (Provincial, GSB, "Juinen", "gemeente"),
+            // Water authority (Waterschapsverkiezing)
+            (WaterAuthority, CSB, "Rivier en Polder", "waterschap"),
+            (WaterAuthority, GSB, "Juinen", "gemeente"),
+            // HouseOfRepresentatives (Tweede Kamerverkiezing)
+            (HouseOfRepresentatives, CSB, "De Kiesraad", ""),
+            (HouseOfRepresentatives, HSB, "Utrecht", "kieskring"),
+            (HouseOfRepresentatives, HSB, "Bonaire", "kieskring"),
+            (HouseOfRepresentatives, GSB, "Juinen", "gemeente"),
+            (HouseOfRepresentatives, GSB, "Saba", "openbaar_lichaam"),
         ];
 
-        for (committee_category, election_category, expected) in &test_cases {
+        for (election_category, committee_category, authority_name, expected) in &test_cases {
             let election = ElectionBuilder::with_election_category(*election_category)
                 .with_committee_category(*committee_category)
+                .with_authority_name(authority_name)
                 .build();
 
             assert_eq!(
                 election.region_category(),
                 *expected,
-                "{}, {}",
+                "{}, {} {}",
+                election_category,
                 committee_category,
-                election_category
+                authority_name,
             );
         }
     }

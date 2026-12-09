@@ -97,7 +97,7 @@ Bijvoorbeeld: de aantallen in het proces-verbaal van het gemeentelijk stembureau
 
 == Toegelaten kiezers
 
-Tel het aantal geldige stempassen en volmachtbewijzen
+Tel het aantal geldige stempassen, volmachtbewijzen en kiezerspassen
 
 #sum(
   letterbox("A", value: input.summary.voters_counts.poll_card_count)[Stempassen],

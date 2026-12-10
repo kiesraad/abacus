@@ -111,11 +111,12 @@ async fn generate_hsb_csb_data_entries(
     Ok(second_entries > 0)
 }
 
+/// Create GSB sub-committees (with data entries if requested) and return whether data entry is completed
 async fn generate_gsbs(
     rng: &mut impl rand::RngExt,
     tx: &mut SqliteConnection,
     args: &GenerateElectionArgs,
-    committee_session: &mut CommitteeSession,
+    committee_session_id: CommitteeSessionId,
     election: &ElectionWithPoliticalGroups,
     votes: Option<Vec<Vec<u32>>>,
 ) -> Result<bool, GenerateError> {
@@ -129,7 +130,7 @@ async fn generate_gsbs(
                 tx,
                 rng,
                 args,
-                committee_session.id,
+                committee_session_id,
                 NewSubCommittee {
                     number,
                     name: name.clone(),
@@ -213,7 +214,26 @@ async fn generate_gsb_election_data(
     Ok((polling_stations, data_entry_completed))
 }
 
-/// Create subcommittee and set status to InPreparation for a HSB election
+/// Set the committee session status of an HSB or CSB election to match the data entry progress
+async fn set_status_from_data_entry(
+    tx: &mut SqliteConnection,
+    args: &GenerateElectionArgs,
+    committee_session: &mut CommitteeSession,
+    data_entry_complete: bool,
+) -> Result<(), GenerateError> {
+    let new_status = match (args.with_data_entry, data_entry_complete) {
+        (true, true) => CommitteeSessionStatus::Completed,
+        (true, false) => CommitteeSessionStatus::DataEntry,
+        (false, _) => CommitteeSessionStatus::InPreparation,
+    };
+
+    *committee_session =
+        committee_session_repo::change_status(tx, committee_session.id, new_status).await?;
+    Ok(())
+}
+
+/// Create the GSB sub-committees for an HSB election, optionally with data entries,
+/// and set the committee session status to match the data entry progress
 async fn generate_hsb_election_data(
     rng: &mut impl rand::RngExt,
     tx: &mut SqliteConnection,
@@ -225,7 +245,7 @@ async fn generate_hsb_election_data(
     let data_entry_complete = match election.category {
         ElectionCategory::Municipal => {
             return Err(GenerateError::unsupported(
-                "HSB voor Gemeenteraadverkiezing bestaat niet",
+                "HSB voor Gemeenteraadsverkiezing bestaat niet",
             ));
         }
         ElectionCategory::WaterAuthority => {
@@ -239,22 +259,16 @@ async fn generate_hsb_election_data(
             ));
         }
         ElectionCategory::HouseOfRepresentatives => {
-            generate_gsbs(rng, tx, args, committee_session, election, votes).await?
+            generate_gsbs(rng, tx, args, committee_session.id, election, votes).await?
         }
     };
 
-    let new_status = match (args.with_data_entry, data_entry_complete) {
-        (true, true) => CommitteeSessionStatus::Completed,
-        (true, false) => CommitteeSessionStatus::DataEntry,
-        (false, _) => CommitteeSessionStatus::InPreparation,
-    };
-
-    *committee_session =
-        committee_session_repo::change_status(tx, committee_session.id, new_status).await?;
+    set_status_from_data_entry(tx, args, committee_session, data_entry_complete).await?;
     Ok((Vec::new(), data_entry_complete))
 }
 
-/// Create subcommittee and set status to InPreparation for a CSB election
+/// Create the sub-committee(s) for a CSB election, optionally with data entries,
+/// and set the committee session status to match the data entry progress
 async fn generate_csb_election_data(
     rng: &mut impl rand::RngExt,
     tx: &mut SqliteConnection,
@@ -292,7 +306,7 @@ async fn generate_csb_election_data(
             .await?
         }
         ElectionCategory::WaterAuthority => {
-            generate_gsbs(rng, tx, args, committee_session, election, votes).await?
+            generate_gsbs(rng, tx, args, committee_session.id, election, votes).await?
         }
         ElectionCategory::Provincial => {
             return Err(GenerateError::unsupported(
@@ -306,14 +320,7 @@ async fn generate_csb_election_data(
         }
     };
 
-    let new_status = match (args.with_data_entry, data_entry_complete) {
-        (true, true) => CommitteeSessionStatus::Completed,
-        (true, false) => CommitteeSessionStatus::DataEntry,
-        (false, _) => CommitteeSessionStatus::InPreparation,
-    };
-
-    *committee_session =
-        committee_session_repo::change_status(tx, committee_session.id, new_status).await?;
+    set_status_from_data_entry(tx, args, committee_session, data_entry_complete).await?;
     Ok((Vec::new(), data_entry_complete))
 }
 
@@ -915,13 +922,17 @@ async fn generate_hsb_csb_data_entry(
         let first_entry_user_id: UserId = match election.committee_category {
             CommitteeCategory::CSB => UserId::from(9),
             CommitteeCategory::HSB => UserId::from(13),
-            CommitteeCategory::GSB => unimplemented!(),
+            CommitteeCategory::GSB => {
+                unreachable!("GSB data entries are generated by generate_gsb_data_entry")
+            }
         };
         if rng.random_ratio(second_entry_chance, 100) {
             let second_entry_user_id: UserId = match election.committee_category {
                 CommitteeCategory::CSB => UserId::from(10),
                 CommitteeCategory::HSB => UserId::from(14),
-                CommitteeCategory::GSB => unimplemented!(),
+                CommitteeCategory::GSB => {
+                    unreachable!("GSB data entries are generated by generate_gsb_data_entry")
+                }
             };
             // generate a definitive data entry
             let state = DataEntryStatus::Definitive(Definitive {

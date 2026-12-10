@@ -5,6 +5,7 @@
 # - diff-pdf: https://vslavik.github.io/diff-pdf/
 
 models=(
+  "model-n-10-1"
   "model-n-10-1-inlegvel"
   "model-n-10-2"
   "model-na-14-1-versie-1"

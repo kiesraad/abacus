@@ -48,6 +48,7 @@
     "description": "Let op: het proces-verbaal en andere documenten van deze zitting worden verwijderd. Na het afronden van de invoerfase worden nieuwe versies van deze documenten gemaakt. De huidige versie kan niet meer uit Abacus worden gedownload. Deze actie kan niet worden teruggedraaid.",
     "question": "Terug naar invoerfase?"
   },
+  "save_the_file": "Sla het bestand op.",
   "save_the_files": "Sla de bestanden op.",
   "there_was_counting_method": "Er was sprake van een {method}",
   "upload_explanation": "In de toolkit van de Kiesraad en in de Abacus handleiding staat uitgelegd welke bestanden op het overdrachtsplatform moeten worden gezet.",

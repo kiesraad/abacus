@@ -37,7 +37,7 @@ jobs:
           fetch-depth: 0
       # Build frontend+Storybook for embedding in the backend binary
       - name: Setup Node
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
           package-manager-cache: false
@@ -101,7 +101,7 @@ jobs:
           workspaces: "backend -> target"
           cache-bin: "false"
       - name: Install Binstall
-        uses: cargo-bins/cargo-binstall@v1.28.0
+        uses: cargo-bins/cargo-binstall@v1.29.0
       - name: Create empty frontend build dir for memory-serve
         run: mkdir -p dist dist-storybook
         working-directory: ./frontend
@@ -147,7 +147,7 @@ jobs:
       - name: Setup Rust
         run: rustup toolchain install
       - name: Install Binstall
-        uses: cargo-bins/cargo-binstall@v1.28.0
+        uses: cargo-bins/cargo-binstall@v1.29.0
       - name: Install cargo-deny
         run: cargo binstall --locked cargo-deny
         env:
@@ -166,7 +166,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Setup Node
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
           package-manager-cache: false
@@ -209,7 +209,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Setup Node
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
           package-manager-cache: false

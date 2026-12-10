@@ -25,7 +25,7 @@ overrides:
   "vite": "catalog:"
   # Fix GHSA-mrhx-c7xc-m3w5: @codecov/bundler-plugin-core requires zod ^3, which has no patched release
   "zod@<4.6.6": "4.6.6"
-  # Fix GHSA-g3hv-75wg-m249, GHSA-cf2h-pxjq-68xw, GHSA-hqmv-qgp3-jx75, GHSA-c859-jr93-m5j4, GHSA-3924-r96c-gp9w: eslint requires minimatch ^10, which has no patched release
-  "minimatch@>=7.0.0 <11.0.10": "11.0.10"
+  # Fix GHSA-g3hv-75wg-m249, GHSA-cf2h-pxjq-68xw, GHSA-hqmv-qgp3-jx75, GHSA-c859-jr93-m5j4: eslint and @eslint/config-array require minimatch ^10, which has no patched release
+  "minimatch@>=7.0.0 <11.0.8": "11.0.9"
   # Fix GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c: @storybook/react-vite requires a docgen plugin that depends on glob ^13, which has no patched release
   "glob@>=9.0.0 <14.0.6": "14.0.7"

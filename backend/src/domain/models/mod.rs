@@ -10,6 +10,7 @@ mod model_na_14_1;
 mod model_na_14_2;
 mod model_na_31_1;
 mod model_na_31_2;
+mod model_o_7;
 mod model_p_22_2;
 mod model_p_2a;
 pub mod votes_table;
@@ -23,6 +24,7 @@ pub use model_na_14_1::*;
 pub use model_na_14_2::*;
 pub use model_na_31_1::*;
 pub use model_na_31_2::*;
+pub use model_o_7::*;
 pub use model_p_2a::*;
 pub use model_p_22_2::*;
 
@@ -55,6 +57,7 @@ pub enum PdfModel {
     ModelNa31_2(Box<ModelNa31_2Input>),
     ModelNa31_2Bijlage1(Box<ModelNa31_2Bijlage1Input>),
     ModelNa31_2Inlegvel(Box<ModelNa31_2InlegvelInput>),
+    ModelO7(Box<ModelO7Input>),
     ModelP2a(Box<ModelP2aInput>),
     ModelP22_2(Box<ModelP22_2Input>),
     ModelP22_2Bijlage1(Box<ModelP22_2Bijlage1Input>),
@@ -80,6 +83,7 @@ impl PdfModel {
             Self::ModelNa31_2(_) => "model-na-31-2",
             Self::ModelNa31_2Bijlage1(_) => "model-na-31-2-bijlage-1",
             Self::ModelNa31_2Inlegvel(_) => "model-na-31-2-inlegvel",
+            Self::ModelO7(_) => "model-o-7",
             Self::ModelP2a(_) => "model-p-2a",
             Self::ModelP22_2(_) => "model-p-22-2",
             Self::ModelP22_2Bijlage1(_) => "model-p-22-2-bijlage-1",
@@ -105,6 +109,7 @@ impl PdfModel {
             Self::ModelNa31_2(_) => "model-na-31-2.typ",
             Self::ModelNa31_2Bijlage1(_) => "model-na-31-2-bijlage-1.typ",
             Self::ModelNa31_2Inlegvel(_) => "model-na-31-2-inlegvel.typ",
+            Self::ModelO7(_) => "model-o-7.typ",
             Self::ModelP2a(_) => "model-p-2a.typ",
             Self::ModelP22_2(_) => "model-p-22-2.typ",
             Self::ModelP22_2Bijlage1(_) => "model-p-22-2-bijlage-1.typ",
@@ -138,6 +143,7 @@ impl PdfModel {
                 "inputs/model-na-31-2-bijlage-1-variations/model-na-31-2-bijlage-1-GR.json"
             }
             Self::ModelNa31_2Inlegvel(_) => "inputs/model-na-31-2-inlegvel.json",
+            Self::ModelO7(_) => "inputs/model-o-7.json",
             Self::ModelP2a(_) => "inputs/model-p-2a-variations/model-p-2a-GR.json",
             Self::ModelP22_2(_) => "inputs/model-p-22-2-variations/lt-19-seats-and-p9-and-p10.json",
             Self::ModelP22_2Bijlage1(_) => "inputs/model-p-22-2-bijlage-1.json",
@@ -163,6 +169,7 @@ impl PdfModel {
             Self::ModelNa31_2(input) => serde_json::to_string(input),
             Self::ModelNa31_2Bijlage1(input) => serde_json::to_string(input),
             Self::ModelNa31_2Inlegvel(input) => serde_json::to_string(input),
+            Self::ModelO7(input) => serde_json::to_string(input),
             Self::ModelP2a(input) => serde_json::to_string(input),
             Self::ModelP22_2(input) => serde_json::to_string(input),
             Self::ModelP22_2Bijlage1(input) => serde_json::to_string(input),
@@ -201,6 +208,7 @@ impl PdfModel {
                 Ok(Self::ModelNa31_2Bijlage1(serde_json::from_str(input)?))
             }
             "model-na-31-2-inlegvel" => Ok(Self::ModelNa31_2Inlegvel(serde_json::from_str(input)?)),
+            "model-o-7" => Ok(Self::ModelO7(serde_json::from_str(input)?)),
             "model-p-2a" => Ok(Self::ModelP2a(serde_json::from_str(input)?)),
             "model-p-22-2" => Ok(Self::ModelP22_2(serde_json::from_str(input)?)),
             "model-p-22-2-bijlage-1" => Ok(Self::ModelP22_2Bijlage1(serde_json::from_str(input)?)),

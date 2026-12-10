@@ -285,7 +285,7 @@ mod tests {
         error::assert_delegated,
         infra::audit_log::list_event_names,
         repository::committee_session_repo::change_status,
-        service::update_apportionment_state,
+        service::{report::test_helpers::complete_committee_session, update_apportionment_state},
     };
 
     #[test(sqlx::test(fixtures(
@@ -366,24 +366,8 @@ mod tests {
         let mut conn = pool.acquire().await.unwrap();
         let audit_service = AuditService::new(None, None);
 
-        // Change committee session status to completed
-        change_status(
-            &mut conn,
-            CommitteeSessionId::from(801),
-            CommitteeSessionStatus::Completed,
-        )
-        .await
-        .unwrap();
-
-        // Change committee session details
-        committee_session_repo::update(
-            &mut conn,
-            CommitteeSessionId::from(801),
-            "Juinen".to_string(),
-            NaiveDateTime::parse_from_str("2026-03-19T09:15", "%Y-%m-%dT%H:%M").unwrap(),
-        )
-        .await
-        .unwrap();
+        let committee_session_id = CommitteeSessionId::from(801);
+        complete_committee_session(&mut conn, committee_session_id).await;
 
         // Finalise apportionment state
         update_apportionment_state(&mut conn, &audit_service, ElectionId::from(8), |state| {
@@ -394,13 +378,10 @@ mod tests {
 
         // Files should be generated exactly once
         for _ in 1..=2 {
-            let files = get_files_csb_election(
-                &mut conn,
-                audit_service.clone(),
-                CommitteeSessionId::from(801),
-            )
-            .await
-            .expect("should return files");
+            let files =
+                get_files_csb_election(&mut conn, audit_service.clone(), committee_session_id)
+                    .await
+                    .expect("should return files");
             let eml_results = files
                 .results_eml
                 .expect("should have generated results eml");

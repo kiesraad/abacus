@@ -303,6 +303,11 @@ static VARIANTS: &[ModelVariant] = &[
         input: "model-na-31-2-inlegvel.json",
     },
     ModelVariant {
+        name: "model-o-7",
+        model: "model-o-7",
+        input: "model-o-7.json",
+    },
+    ModelVariant {
         name: "model-p-2a-GR",
         model: "model-p-2a",
         input: "model-p-2a-variations/model-p-2a-GR.json",

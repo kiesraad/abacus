@@ -331,8 +331,14 @@ fn ps_as_first_data_entry_sources(polling_stations: &[PollingStation]) -> Vec<Da
 fn random_gsb_sub_committee_data_entry_sources(
     rng: &mut impl RngExt,
     string_length: usize,
-    count: i32,
+    election_category: ElectionCategory,
 ) -> Vec<DataEntrySource> {
+    let count = match election_category {
+        ElectionCategory::Municipal => 1,
+        ElectionCategory::Provincial
+        | ElectionCategory::WaterAuthority
+        | ElectionCategory::HouseOfRepresentatives => rng.random_range(1..=5),
+    };
     (0..count)
         .map(|n| {
             let number = 31 + n;
@@ -1112,9 +1118,8 @@ async fn test_o_7() {
             none_where_possible,
         );
         let committee_session = random_committee_session(&mut rng, election.id, string_length);
-        let gsb_count = rng.random_range(1..=5);
         let data_sources =
-            random_gsb_sub_committee_data_entry_sources(&mut rng, string_length, gsb_count);
+            random_gsb_sub_committee_data_entry_sources(&mut rng, string_length, election.category);
         let totals = random_election_totals_hsb(&mut rng, &election, &data_sources);
         let hash = random_string(&mut rng, 64);
         let creation_date_time = random_date_time(&mut rng)
@@ -1201,7 +1206,8 @@ async fn test_p_22_2() {
             none_where_possible,
         );
         let committee_session = random_committee_session(&mut rng, election.id, string_length);
-        let data_sources = random_gsb_sub_committee_data_entry_sources(&mut rng, string_length, 1);
+        let data_sources =
+            random_gsb_sub_committee_data_entry_sources(&mut rng, string_length, election_category);
         let totals_gsb = random_election_totals_gsb_cso(&mut rng, &election, &data_sources);
         let totals_csb =
             random_election_totals_csb(&mut rng, &election, &data_sources, string_length);
@@ -1276,7 +1282,8 @@ async fn test_p_22_2_no_votes_cast_regression_3669() {
     election.sub_category = ElectionSubCategory::GR2;
 
     let committee_session = random_committee_session(&mut rng, election.id, string_length);
-    let data_sources = random_gsb_sub_committee_data_entry_sources(&mut rng, string_length, 1);
+    let data_sources =
+        random_gsb_sub_committee_data_entry_sources(&mut rng, string_length, election.category);
     let totals_csb = random_election_totals_csb(&mut rng, &election, &data_sources, string_length);
 
     // Zero votes cast on any candidate/list

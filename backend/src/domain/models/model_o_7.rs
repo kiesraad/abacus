@@ -33,7 +33,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_main_json_variations_match_struct() {
+    fn test_main_json_matches_struct() {
         let reader = BufReader::new(File::open("templates/inputs/model-o-7.json").unwrap());
         serde_json::from_reader::<_, ModelO7Input>(reader)
             .expect("model-o-7.json should deserialize to struct ModelO7Input");

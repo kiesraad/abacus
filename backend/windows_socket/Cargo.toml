@@ -14,7 +14,7 @@ unsafe_op_in_unsafe_fn = "deny"
 undocumented_unsafe_blocks = "deny"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Networking_WinSock"] }
+windows-sys = { version = "0.101", features = ["Win32_Networking_WinSock"] }
 
 [target.'cfg(windows)'.dev-dependencies]
 socket2 = "0.6.3"

@@ -1,20 +1,14 @@
 import { DownloadButton } from "@/components/ui/DownloadButton/DownloadButton";
 import { Loader } from "@/components/ui/Loader/Loader";
 import { t, tx } from "@/i18n/translate";
-import type { CommitteeSession, Election } from "@/types/generated/openapi";
 import { cn } from "@/utils/classnames";
 import { formatDateTimeFull } from "@/utils/dateTime";
 
 import { useCommitteeSessionInvestigationListRequest } from "../../hooks/useCommitteeSessionInvestigationListRequest";
 import cls from "../ElectionManagement.module.css";
+import type { ElectionReportSectionProps } from "./utils";
 
-interface GSBElectionReportSectionProps {
-  election: Election;
-  committeeSession: CommitteeSession;
-  sessionLabel: string;
-}
-
-export function GSBElectionReportSection({ election, committeeSession, sessionLabel }: GSBElectionReportSectionProps) {
+export function GSBElectionReportSection({ election, committeeSession, sessionLabel }: ElectionReportSectionProps) {
   const { requestState } = useCommitteeSessionInvestigationListRequest(election.id, committeeSession.id);
 
   if (requestState.status === "loading") {
@@ -53,27 +47,27 @@ export function GSBElectionReportSection({ election, committeeSession, sessionLa
         <DownloadButton
           icon="download"
           href={`/api/elections/${election.id}/committee_sessions/${committeeSession.id}/download_zip_results`}
-          title={t("election_management.GSB.download_definitive_documents", {
+          title={t("election_report.download_definitive_documents", {
             sessionLabel: sessionLabel.toLowerCase(),
           })}
-          subtitle={t("election_management.zip_file")}
+          subtitle={t("election_report.zip_file")}
         />
       </div>
       <section className={cn(cls.reportInfoSection, "sm")}>
-        <h3>{t("election_management.what_now")}?</h3>
-        <p>{t("election_management.GSB.download_definitive_files")}</p>
+        <h3>{t("election_report.what_now")}?</h3>
+        <p>{t("election_report.save_the_file")}</p>
         <section className="sm">
-          <p>{t("election_management.zip_file_explanation")}</p>
+          <p>{t("election_report.zip_file_explanation")}</p>
           <ol>
             {tx(
               isFirstCommitteeSession
-                ? "election_management.GSB.first_session.documents"
+                ? "election_report.GSB.first_session.documents"
                 : wasCorrected
-                  ? "election_management.GSB.next_session.with_corrections.documents"
-                  : "election_management.GSB.next_session.without_corrections.documents",
+                  ? "election_report.GSB.next_session.with_corrections.documents"
+                  : "election_report.GSB.next_session.without_corrections.documents",
             )}
           </ol>
-          <p>{t("election_management.GSB.upload_the_zip")}</p>
+          <p>{t("election_report.GSB.upload_the_zip")}</p>
         </section>
       </section>
     </>

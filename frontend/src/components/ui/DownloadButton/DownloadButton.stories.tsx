@@ -16,7 +16,7 @@ export const Default: Story = {
   args: {
     icon: "download",
     href: "#",
-    title: "Download definitieve documenten eerste zitting",
+    title: "Definitieve documenten eerste zitting",
     subtitle: "ZIP-bestand, 225kb",
   },
 };

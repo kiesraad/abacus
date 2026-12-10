@@ -10,13 +10,19 @@ import { electionManagementRoutes } from "@/features/election_management/routes"
 import { ElectionProvider } from "@/hooks/election/ElectionProvider";
 import { ElectionStatusProvider } from "@/hooks/election/ElectionStatusProvider";
 import { getCommitteeSessionMockData } from "@/testing/api-mocks/CommitteeSessionMockData";
-import { getCSBElectionMockData, getElectionMockData } from "@/testing/api-mocks/ElectionMockData";
+import {
+  getCSBElectionMockData,
+  getElectionMockData,
+  getHSBElectionMockData,
+} from "@/testing/api-mocks/ElectionMockData";
 import {
   CommitteeSessionStatusChangeRequestHandler,
   CSBElectionRequestHandler,
   CSBElectionStatusRequestHandler,
   ElectionRequestHandler,
   ElectionStatusRequestHandler,
+  HSBElectionRequestHandler,
+  HSBElectionStatusRequestHandler,
   InvestigationListRequestHandler,
 } from "@/testing/api-mocks/RequestHandlers";
 import { getRouter, type Router } from "@/testing/router";
@@ -33,10 +39,11 @@ import {
 } from "@/testing/test-utils";
 import type {
   ApportionmentState,
-  CommitteeCategory,
   CommitteeSession,
   ElectionDetailsResponse,
+  ElectionId,
   ErrorResponse,
+  Role,
 } from "@/types/generated/openapi";
 
 import { ElectionReportPage } from "./ElectionReportPage";
@@ -44,18 +51,18 @@ import { ElectionReportPage } from "./ElectionReportPage";
 const navigate = vi.fn();
 
 const Providers = ({
-  committeeCategory = "GSB",
+  electionId = 1,
+  coordinatorRole = "coordinator_gsb",
   children,
   router = getRouter(children),
   fetchInitialUser = false,
 }: {
-  committeeCategory?: CommitteeCategory;
+  electionId?: ElectionId;
+  coordinatorRole?: Role;
   children?: ReactNode;
   router?: Router;
   fetchInitialUser?: boolean;
 }) => {
-  const electionId = committeeCategory === "CSB" ? 2 : 1;
-  const coordinatorRole = committeeCategory === "CSB" ? "coordinator_csb" : "coordinator_gsb";
   return (
     <ApiProvider fetchInitialUser={fetchInitialUser}>
       <TestUserProvider userRole={coordinatorRole}>
@@ -69,8 +76,7 @@ const Providers = ({
   );
 };
 
-const renderPage = (committeeCategory: CommitteeCategory = "GSB") => {
-  const electionId = committeeCategory === "CSB" ? 2 : 1;
+const renderPage = (electionId: ElectionId) => {
   return renderReturningRouter(
     <ElectionProvider electionId={electionId}>
       <ElectionStatusProvider electionId={electionId}>
@@ -125,7 +131,7 @@ describe("ElectionReportPage", () => {
   test("Redirects to CommitteeSessionDetailsPage when details are not filled in", async () => {
     overrideOnce("get", "/api/elections/1", 200, getElectionMockData({}, { status: "completed" }));
 
-    renderPage();
+    renderPage(1);
 
     await waitFor(() => {
       expect(navigate).toHaveBeenCalledExactlyOnceWith("/elections/1/details#redirect-to-report");
@@ -172,7 +178,7 @@ describe("ElectionReportPage", () => {
     );
     overrideOnce("get", "/api/elections/1", 200, electionData);
 
-    const router = renderPage();
+    const router = renderPage(1);
 
     expect(
       await screen.findByRole("heading", { level: 1, name: "Eerste zitting gemeentelijk stembureau" }),
@@ -197,7 +203,7 @@ describe("ElectionReportPage", () => {
     );
     overrideOnce("get", "/api/elections/1", 200, electionData);
 
-    renderPage();
+    renderPage(1);
 
     expect(
       await screen.findByRole("heading", { level: 1, name: "Eerste zitting gemeentelijk stembureau" }),
@@ -234,7 +240,7 @@ describe("ElectionReportPage", () => {
     ];
     overrideOnce("get", "/api/elections/1", 200, electionData);
 
-    renderPage();
+    renderPage(1);
 
     expect(
       await screen.findByRole("heading", { level: 1, name: "Eerste zitting gemeentelijk stembureau" }),
@@ -299,7 +305,7 @@ describe("ElectionReportPage", () => {
       getElectionMockData({}, { status: "completed", location: "Den Haag", start_date_time: "2026-03-18T21:36:00" }),
     );
 
-    renderPage();
+    renderPage(1);
 
     expect(
       await screen.findByRole("heading", { level: 1, name: "Eerste zitting gemeentelijk stembureau" }),
@@ -310,7 +316,26 @@ describe("ElectionReportPage", () => {
         name: "Telresultaten eerste zitting gemeentelijk stembureau Heemdamseburg",
       }),
     ).toBeVisible();
-    expect(await screen.findByRole("link", { name: /Download definitieve documenten eerste zitting/ })).toBeVisible();
+    expect(await screen.findByRole("link", { name: /Definitieve documenten eerste zitting/ })).toBeVisible();
+  });
+
+  test("Renders HSB pageTitle and section for a HSB election", async () => {
+    server.use(HSBElectionRequestHandler, HSBElectionStatusRequestHandler);
+    vi.spyOn(ReactRouter, "useParams").mockReturnValue({ committeeSessionId: "3" });
+    overrideOnce(
+      "get",
+      "/api/elections/7",
+      200,
+      getHSBElectionMockData({}, { status: "completed", location: "Den Haag", start_date_time: "2026-03-18T21:36:00" }),
+    );
+
+    renderPage(7);
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Proces-verbaal hoofdstembureau" })).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Telresultaten HSB Kieskring 2 - Juinen" }),
+    ).toBeVisible();
+    expect(await screen.findByRole("link", { name: /Definitieve documenten zitting HSB/ })).toBeVisible();
   });
 
   test("Renders CSB pageTitle and section for a CSB election", async () => {
@@ -329,10 +354,12 @@ describe("ElectionReportPage", () => {
       getCSBElectionMockData({}, { status: "completed", location: "Den Haag", start_date_time: "2026-03-18T21:36:00" }),
     );
 
-    renderPage("CSB");
+    renderPage(2);
 
     expect(await screen.findByRole("heading", { level: 1, name: "Proces-verbaal centraal stembureau" })).toBeVisible();
     expect(await screen.findByRole("heading", { level: 2, name: "Zetelverdeling Heemdamseburg" })).toBeVisible();
     expect(await screen.findByRole("link", { name: /Vaststelling uitslag/ })).toBeVisible();
+    expect(await screen.findByRole("link", { name: /Model P 22-2 Bijlage 1/ })).toBeVisible();
+    expect(await screen.findByRole("link", { name: /Definitieve documenten zitting CSB/ })).toBeVisible();
   });
 });

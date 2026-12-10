@@ -5,9 +5,10 @@ import { expect, fn, mocked, within } from "storybook/test";
 import { committeeSessionMockData, csbCommitteeSessionMockData } from "@/testing/api-mocks/CommitteeSessionMockData";
 import { csbElectionMockData, electionMockData } from "@/testing/api-mocks/ElectionMockData";
 import {
-  electionStatusesCSBMock,
-  extendedElectionStatusesCSBMock,
-  extendedElectionStatusesMock,
+  electionStatusesGSBSubCommitteesMock,
+  electionStatusesPollingStationsMock,
+  extendedElectionStatusesGSBSubCommitteesMock,
+  extendedElectionStatusesPollingStationsMock,
 } from "@/testing/api-mocks/ElectionStatusMockData";
 import { TestUserProvider } from "@/testing/TestUserProvider";
 import { ElectionStatus } from "./ElectionStatus";
@@ -25,7 +26,7 @@ export const GSBElectionStatusNoLinks: StoryObj<StoryProps> = {
     return (
       <TestUserProvider userRole="coordinator_gsb">
         <ElectionStatus
-          statuses={extendedElectionStatusesMock}
+          statuses={extendedElectionStatusesPollingStationsMock}
           committeeSession={committeeSessionMockData}
           election={electionMockData}
           addLinks={addLinks}
@@ -154,7 +155,7 @@ export const CSBElectionStatusNoLinks: StoryObj<StoryProps> = {
     return (
       <TestUserProvider userRole="coordinator_csb">
         <ElectionStatus
-          statuses={extendedElectionStatusesCSBMock}
+          statuses={extendedElectionStatusesGSBSubCommitteesMock}
           committeeSession={csbCommitteeSessionMockData}
           election={csbElectionMockData}
           addLinks={addLinks}
@@ -258,7 +259,7 @@ export const CSBElectionStatusImportDone: StoryObj<StoryProps> = {
     addLinks: false,
   },
   render: ({ addLinks, buttonNavigate }) => {
-    const statuses = [electionStatusesCSBMock[5]!, electionStatusesCSBMock[6]!];
+    const statuses = [electionStatusesGSBSubCommitteesMock[5]!, electionStatusesGSBSubCommitteesMock[6]!];
     return (
       <TestUserProvider userRole="coordinator_csb">
         <ElectionStatus
@@ -356,7 +357,7 @@ export const ElectionStatusWithLinks: StoryObj<StoryProps> = {
     return (
       <TestUserProvider userRole="coordinator_gsb">
         <ElectionStatus
-          statuses={extendedElectionStatusesMock}
+          statuses={extendedElectionStatusesPollingStationsMock}
           committeeSession={committeeSessionMockData}
           election={electionMockData}
           addLinks={addLinks}
@@ -484,7 +485,7 @@ export const NextSession: StoryObj<StoryProps> = {
     return (
       <TestUserProvider userRole="coordinator_gsb">
         <ElectionStatus
-          statuses={extendedElectionStatusesMock}
+          statuses={electionStatusesPollingStationsMock}
           committeeSession={{ ...committeeSessionMockData, number: 2 }}
           election={electionMockData}
           addLinks={addLinks}

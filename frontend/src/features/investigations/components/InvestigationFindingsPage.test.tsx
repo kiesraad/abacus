@@ -6,7 +6,7 @@ import { ErrorBoundary } from "@/components/error/ErrorBoundary";
 import { ElectionLayout } from "@/components/layout/ElectionLayout";
 import * as useMessages from "@/hooks/messages/useMessages";
 import { getElectionMockData } from "@/testing/api-mocks/ElectionMockData";
-import { electionStatusesMock } from "@/testing/api-mocks/ElectionStatusMockData";
+import { electionStatusesPollingStationsMock } from "@/testing/api-mocks/ElectionStatusMockData";
 import { pollingStationMockData } from "@/testing/api-mocks/PollingStationMockData";
 import {
   ElectionRequestHandler,
@@ -48,7 +48,7 @@ async function renderPage(pollingStationId: number) {
 
 // Election status where the data entry of the given polling station has not been started
 function emptyDataEntryStatus(pollingStationId: number): ElectionStatusResponse {
-  const entry = electionStatusesMock.find((entry) => entry.source.id === pollingStationId)!;
+  const entry = electionStatusesPollingStationsMock.find((entry) => entry.source.id === pollingStationId)!;
   return { statuses: [{ ...entry, status: "empty" }] };
 }
 

@@ -171,7 +171,7 @@ export function ElectionStatusPage() {
               }}
               size="md"
             >
-              {t("election_report.resume_data_entry")}
+              {t("resume_data_entry")}
             </Button>
           </Alert>
         )

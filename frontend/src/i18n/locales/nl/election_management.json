@@ -29,48 +29,6 @@
   "document_na_31_2_bijlage_1": "Verslagen van tellingen van stembureau",
   "document_na_31_2_inlegvel": "Inlegvel controles en correcties",
   "document_purpose": "Doel",
-  "finish_data_entry": {
-    "about_to_stop_data_entry": "Je staat op het punt het invoeren van stemmen te stoppen.",
-    "explanation": {
-      "GSB": "<ul><li>In de volgende stap kan je het proces-verbaal van deze zitting opmaken en de officiële tellingsbestanden downloaden.</li><li>Zolang er geen volgende zitting is gestart, kan je nog terug naar de invoer.</li></ul>",
-      "HSB": "<ul><li>In de volgende stap kan je het proces-verbaal voor de zitting van het hoofdstembureau opmaken en de officiële bestanden downloaden.</li></ul>",
-      "CSB": "<ul><li>In de volgende stap ga je verder met de zetelverdeling. Daarna kan je het proces-verbaal voor de zitting van het centraal stembureau opmaken en de officiële bestanden downloaden.</li></ul>"
-    }
-  },
-  "GSB": {
-    "download_definitive_documents": "Download definitieve documenten {sessionLabel}",
-    "download_definitive_files": "Download de definitieve bestanden.",
-    "first_session": {
-      "documents": "<li><strong>PDF-document met het proces-verbaal.</strong> Dit wordt tijdens de zitting van het gemeentelijk stembureau vastgesteld en ondertekend.</li><li><strong>EML- en CSV-bestanden met digitale telresultaten, en een digitale handtekening van het EML-bestand.</strong></li>"
-    },
-    "next_session": {
-      "with_corrections": {
-        "documents": "<li><strong>Het proces-verbaal van het gemeentelijk stembureau (P 2a). Dit is een PDF-document.</strong> Dit wordt tijdens de zitting van het gemeentelijk stembureau vastgesteld en ondertekend.</li><li><strong>Het corrigendum van het gemeentelijk stembureau (Na 14-2). Dit is een PDF-document.</strong> Bevat de gecorrigeerde telresultaten van de gemeente.</li><li><strong>EML- en CSV-bestanden met digitale telresultaten, en een digitale handtekening van het EML-bestand.</strong></li>"
-      },
-      "without_corrections": {
-        "documents": "<li><strong>Het proces-verbaal van het gemeentelijk stembureau (P 2a). Dit is een PDF-document.</strong> Dit wordt tijdens de zitting van het gemeentelijk stembureau vastgesteld en ondertekend.</li>"
-      }
-    },
-    "upload_the_zip": "Upload het volledige ZIP-bestand naar het overdrachtsplatform."
-  },
-  "CSB": {
-    "download_definitive_documents": "Definitieve documenten",
-    "download_definitive_files": "Download de ZIP-bestanden.",
-    "download_explanation": "Hierin zitten de volgende documenten:",
-    "determination_election_results": {
-      "download": "Vaststelling uitslag",
-      "explanation_text": "<li>Proces-verbaal model P 22-2</li><li>EML_NL-resultaatbestand 520 met zetelverdeling</li>"
-    },
-    "p_22_2_attachment": {
-      "download": "Model P 22-2 Bijlage 1",
-      "explanation_text": "<li>Bijlage 1 van proces-verbaal P 22-2 met tellingen per lijst en kandidaat</li>"
-    },
-    "definitive_documents": {
-      "download": "Definitieve documenten",
-      "explanation_text": "<li>EML_NL-tellingsbestand 510d met totaaltelling van de gemeente</li><li>CSV met totaaltelling</li>"
-    },
-    "upload_the_zip": "Upload alle ZIP-bestanden naar het overdrachtsplatform."
-  },
   "empty_document_description": {
     "singular": "Onderstaand model is relevant voor de huidige zitting van het gemeentelijk stembureau. Overige modellen zijn te downloaden via de toolkit van de Kiesraad.",
     "plural": "Onderstaande modellen zijn relevant voor de huidige zitting van het gemeentelijk stembureau. Overige modellen zijn te downloaden via de toolkit van de Kiesraad."
@@ -115,16 +73,12 @@
   "session_location": "Plaats van de zitting",
   "session_start": "Start van de zitting",
   "start_data_entry": "Start invoer",
-  "stay_in_data_entry_phase": "In invoerfase blijven",
   "time": "Starttijd",
   "time_error": "Vul de tijd in als: uu:mm",
   "time_hint": "uu:mm, bijvoorbeeld 09:34",
   "to_report": "Naar proces-verbaal",
   "view_data_entry": "Invoer bekijken",
   "view_investigations": "Bekijk onderzoeken",
-  "what_now": "Wat nu",
   "yes_add_session": "Ja, zitting toevoegen",
-  "yes_delete_session": "Verwijder zitting",
-  "zip_file": "ZIP-bestand",
-  "zip_file_explanation": "In het ZIP-bestand zitten de volgende documenten:"
+  "yes_delete_session": "Verwijder zitting"
 }

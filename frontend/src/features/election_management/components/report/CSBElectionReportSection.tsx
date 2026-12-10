@@ -3,17 +3,12 @@ import { DownloadButton } from "@/components/ui/DownloadButton/DownloadButton";
 import { Loader } from "@/components/ui/Loader/Loader";
 import { useApportionmentStateRequest } from "@/hooks/apportionment/useApportionmentStateRequest";
 import { t, tx } from "@/i18n/translate";
-import type { CommitteeSession, Election } from "@/types/generated/openapi";
 import { cn } from "@/utils/classnames";
 import { formatDateTimeFull } from "@/utils/dateTime";
 import cls from "../ElectionManagement.module.css";
+import type { ElectionReportSectionProps } from "./utils";
 
-interface CSBElectionReportSectionProps {
-  election: Election;
-  committeeSession: CommitteeSession;
-}
-
-export function CSBElectionReportSection({ election, committeeSession }: CSBElectionReportSectionProps) {
+export function CSBElectionReportSection({ election, committeeSession, sessionLabel }: ElectionReportSectionProps) {
   const { requestState } = useApportionmentStateRequest(election.id);
 
   if ("error" in requestState) {
@@ -43,40 +38,40 @@ export function CSBElectionReportSection({ election, committeeSession }: CSBElec
         <DownloadButton
           icon="download"
           href={`/api/elections/${election.id}/committee_sessions/${committeeSession.id}/download_zip_results_csb`}
-          title={t("election_management.CSB.determination_election_results.download")}
-          subtitle={t("election_management.zip_file")}
+          title={t("election_report.CSB.determination_election_results.download")}
+          subtitle={t("election_report.zip_file")}
         />
         <DownloadButton
           icon="download"
           href={`/api/elections/${election.id}/committee_sessions/${committeeSession.id}/download_zip_attachment_csb`}
-          title={t("election_management.CSB.p_22_2_attachment.download")}
-          subtitle={t("election_management.zip_file")}
+          title={t("election_report.CSB.p_22_2_attachment.download")}
+          subtitle={t("election_report.zip_file")}
         />
         <DownloadButton
           icon="download"
           href={`/api/elections/${election.id}/committee_sessions/${committeeSession.id}/download_zip_total_counts_csb`}
-          title={t("election_management.CSB.download_definitive_documents")}
-          subtitle={t("election_management.zip_file")}
+          title={t("election_report.download_definitive_documents", { sessionLabel: sessionLabel })}
+          subtitle={t("election_report.zip_file")}
         />
       </div>
       <section className={cn(cls.reportInfoSection, "sm")}>
-        <h3>{t("election_management.what_now")}?</h3>
-        <p>{t("election_management.CSB.download_definitive_files")}</p>
+        <h3>{t("election_report.what_now")}?</h3>
+        <p>{t("election_report.save_the_files")}</p>
         <section className="sm">
-          <p className="mb-md">{t("election_management.CSB.download_explanation")}</p>
+          <p className="mb-md">{t("election_report.CSB.download_explanation")}</p>
           <p>
-            <strong>{t("election_management.CSB.determination_election_results.download")}</strong>
+            <strong>{t("election_report.CSB.determination_election_results.download")}</strong>
           </p>
-          <ul>{tx("election_management.CSB.determination_election_results.explanation_text")}</ul>
+          <ul>{tx("election_report.CSB.determination_election_results.explanation_text")}</ul>
           <p>
-            <strong>{t("election_management.CSB.p_22_2_attachment.download")}</strong>
+            <strong>{t("election_report.CSB.p_22_2_attachment.download")}</strong>
           </p>
-          <ul>{tx("election_management.CSB.p_22_2_attachment.explanation_text")}</ul>
+          <ul>{tx("election_report.CSB.p_22_2_attachment.explanation_text")}</ul>
           <p>
-            <strong>{t("election_management.CSB.definitive_documents.download")}</strong>
+            <strong>{t("election_report.CSB.definitive_documents.download")}</strong>
           </p>
-          <ul>{tx("election_management.CSB.definitive_documents.explanation_text")}</ul>
-          <p>{t("election_management.CSB.upload_the_zip")}</p>
+          <ul>{tx("election_report.CSB.definitive_documents.explanation_text")}</ul>
+          <p>{t("election_report.upload_explanation")}</p>
         </section>
       </section>
     </>

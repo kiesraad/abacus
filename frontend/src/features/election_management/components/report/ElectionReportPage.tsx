@@ -16,7 +16,20 @@ import { committeeSessionDetailsPresent, committeeSessionLabel } from "@/utils/c
 import cls from "../ElectionManagement.module.css";
 import { CSBElectionReportSection } from "./CSBElectionReportSection";
 import { GSBElectionReportSection } from "./GSBElectionReportSection";
+import { HSBElectionReportSection } from "./HSBElectionReportSection";
 import { ResumeDataEntryModal } from "./ResumeDataEntryModal";
+import type { ElectionReportSectionProps } from "./utils";
+
+function ReportSection(props: ElectionReportSectionProps) {
+  switch (props.election.committee_category) {
+    case "GSB":
+      return <GSBElectionReportSection {...props} />;
+    case "HSB":
+      return <HSBElectionReportSection {...props} />;
+    case "CSB":
+      return <CSBElectionReportSection {...props} />;
+  }
+}
 
 export function ElectionReportPage() {
   const { currentCommitteeSession, committeeSessions, election } = useElection();
@@ -38,15 +51,19 @@ export function ElectionReportPage() {
     throw new ApplicationError(t("error.forbidden_message"), "InvalidCommitteeSessionStatus");
   }
 
-  const sessionLabel = committeeSessionLabel(election.committee_category, committeeSession.number);
+  const sessionLabel = committeeSessionLabel(
+    election.committee_category,
+    committeeSession.number,
+    false,
+    election.committee_category !== "GSB",
+  );
   const categoryLabel = t(`committee_category.${election.committee_category}.short`).replace(/(^\w|\s\w)/g, (m) =>
     m.toLowerCase(),
   );
   const pageTitle =
-    election.committee_category === "CSB"
-      ? `${t("election_report.report")} ${categoryLabel}`
-      : `${sessionLabel} ${categoryLabel}`;
-  const ReportSection = election.committee_category === "GSB" ? GSBElectionReportSection : CSBElectionReportSection;
+    election.committee_category === "GSB"
+      ? `${sessionLabel} ${categoryLabel}`
+      : `${t("election_report.report")} ${categoryLabel}`;
 
   return (
     <>
@@ -72,7 +89,7 @@ export function ElectionReportPage() {
                     setShowModal(true);
                   }}
                 >
-                  {t("election_report.resume_data_entry")}
+                  {t("resume_data_entry")}
                 </Button>
               )}
             </FormLayout.Controls>

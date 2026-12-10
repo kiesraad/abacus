@@ -28,8 +28,8 @@ use crate::{
             ModelN10_1InlegvelInput, ModelN10_1Input, ModelN10_2Input, ModelNa14_1Versie1Input,
             ModelNa14_1Versie2Input, ModelNa14_2Bijlage1Input, ModelNa14_2Input,
             ModelNa31_1InlegvelInput, ModelNa31_1Input, ModelNa31_2Bijlage1Input,
-            ModelNa31_2InlegvelInput, ModelNa31_2Input, ModelP2aInput, ModelP22_2Bijlage1Input,
-            ModelP22_2Input, PdfFileModel, PdfModel,
+            ModelNa31_2InlegvelInput, ModelNa31_2Input, ModelO7Input, ModelP2aInput,
+            ModelP22_2Bijlage1Input, ModelP22_2Input, PdfFileModel, PdfModel,
             apportionment_footnotes::ApportionmentFootnotes,
             election_totals::ElectionTotalsCSB,
             enriched_candidate_nomination::EnrichedCandidateNomination,
@@ -57,6 +57,7 @@ use crate::{
             votes_counts::{EnrichedVotesCounts, VotesCounts},
             yes_no::YesNo,
         },
+        sub_committee::{SubCommitteeFirstSession, SubCommitteeId, SubCommitteeNumber},
         tabulation::{
             CSOInvestigations, CommitteeSpecificTotals, DSOInvestigations, DifferencesTotals,
             ElectionTotals, GSBTotals, SumCount,
@@ -327,6 +328,29 @@ fn ps_as_first_data_entry_sources(polling_stations: &[PollingStation]) -> Vec<Da
         .collect()
 }
 
+fn random_gsb_sub_committee_data_entry_sources(
+    rng: &mut impl RngExt,
+    string_length: usize,
+    count: i32,
+) -> Vec<DataEntrySource> {
+    (0..count)
+        .map(|n| {
+            let number = 31 + n;
+            let name = random_string(rng, string_length);
+            DataEntrySource::SubCommittee(SubCommitteeFirstSession {
+                committee_session_id: CommitteeSessionId::from(0),
+                id: SubCommitteeId::from(n as u32),
+                number: SubCommitteeNumber::from(number as u32),
+                name: name.clone(),
+                category: CommitteeCategory::GSB,
+                authority_id: format!("{number:0>4}"),
+                authority_name: name,
+                data_entry_id: DataEntryId::from(0),
+            })
+        })
+        .collect()
+}
+
 fn random_committee_session(
     rng: &mut impl RngExt,
     election_id: ElectionId,
@@ -539,6 +563,26 @@ fn random_election_totals_gsb_dso(
                 .map(data_source_num)
                 .collect(),
         })),
+    }
+}
+
+fn random_election_totals_hsb(
+    rng: &mut impl RngExt,
+    election: &ElectionWithPoliticalGroups,
+    data_sources: &[DataEntrySource],
+) -> ElectionTotals {
+    let results = random_result(rng, election);
+    ElectionTotals {
+        voters_counts: results.voters_counts,
+        votes_counts: results.votes_counts,
+        differences_counts: DifferencesTotals {
+            more_ballots_count: random_sum_count(rng, data_sources),
+            fewer_ballots_count: random_sum_count(rng, data_sources),
+        },
+        political_group_votes: results.political_group_votes,
+        committee_specific: CommitteeSpecificTotals::HSB {
+            number_of_voters: rng.random_range(0..=10_000),
+        },
     }
 }
 
@@ -1052,6 +1096,45 @@ async fn test_na_31_2_inlegvel() {
 }
 
 #[test(tokio::test)]
+async fn test_o_7() {
+    use rand::SeedableRng;
+    let mut rng = rand::rngs::StdRng::seed_from_u64(791397299);
+
+    for (parties, candidates, string_length, none_where_possible) in EDGE_VALUES {
+        let election = random_election(
+            &mut rng,
+            ElectionCategory::HouseOfRepresentatives,
+            CommitteeCategory::HSB,
+            None,
+            parties,
+            candidates,
+            string_length,
+            none_where_possible,
+        );
+        let committee_session = random_committee_session(&mut rng, election.id, string_length);
+        let gsb_count = rng.random_range(1..=5);
+        let data_sources =
+            random_gsb_sub_committee_data_entry_sources(&mut rng, string_length, gsb_count);
+        let totals = random_election_totals_hsb(&mut rng, &election, &data_sources);
+        let hash = random_string(&mut rng, 64);
+        let creation_date_time = random_date_time(&mut rng)
+            .format(DEFAULT_DATE_TIME_FORMAT)
+            .to_string();
+
+        let model = PdfModel::ModelO7(Box::new(ModelO7Input {
+            votes_tables: VotesTables::new(&election, &totals).unwrap(),
+            committee_session,
+            election: election.into(),
+            summary: (&totals).into(),
+            hash,
+            creation_date_time,
+        }));
+
+        test_pdf(model).await;
+    }
+}
+
+#[test(tokio::test)]
 async fn test_p_2a() {
     use rand::SeedableRng;
     let mut rng = rand::rngs::StdRng::seed_from_u64(791397299);
@@ -1118,9 +1201,7 @@ async fn test_p_22_2() {
             none_where_possible,
         );
         let committee_session = random_committee_session(&mut rng, election.id, string_length);
-        let polling_stations =
-            random_polling_stations(&mut rng, string_length, none_where_possible);
-        let data_sources = ps_as_first_data_entry_sources(&polling_stations);
+        let data_sources = random_gsb_sub_committee_data_entry_sources(&mut rng, string_length, 1);
         let totals_gsb = random_election_totals_gsb_cso(&mut rng, &election, &data_sources);
         let totals_csb =
             random_election_totals_csb(&mut rng, &election, &data_sources, string_length);
@@ -1195,8 +1276,7 @@ async fn test_p_22_2_no_votes_cast_regression_3669() {
     election.sub_category = ElectionSubCategory::GR2;
 
     let committee_session = random_committee_session(&mut rng, election.id, string_length);
-    let polling_stations = random_polling_stations(&mut rng, string_length, none_where_possible);
-    let data_sources = ps_as_first_data_entry_sources(&polling_stations);
+    let data_sources = random_gsb_sub_committee_data_entry_sources(&mut rng, string_length, 1);
     let totals_csb = random_election_totals_csb(&mut rng, &election, &data_sources, string_length);
 
     // Zero votes cast on any candidate/list

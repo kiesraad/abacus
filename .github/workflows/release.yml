@@ -87,7 +87,7 @@ jobs:
         run: sha256sum -b -- * > SHA256SUMS
         working-directory: release
       - name: Release
-        uses: softprops/action-gh-release@v3.0.4
+        uses: softprops/action-gh-release@v3.0.5
         with:
           body: This is a release of Abacus ${{ github.ref_name }}, commit ${{ github.sha }} on ${{ env.BUILD_DATE }}
           tag_name: ${{ github.ref_name }}

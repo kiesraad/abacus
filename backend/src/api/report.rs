@@ -25,7 +25,7 @@ use crate::{
         election_repo,
         user_repo::User,
     },
-    service::{get_files_csb_election, get_files_gsb_election},
+    service::{get_files_csb_election, get_files_gsb_election, get_files_hsb_election},
 };
 
 #[derive(Debug, PartialEq)]
@@ -68,6 +68,7 @@ pub fn router() -> OpenApiRouter<AppState> {
 
     OpenApiRouter::default()
         .routes(routes!(election_download_zip_results_gsb).authorize(&[CoordinatorGSB]))
+        .routes(routes!(election_download_zip_results_hsb).authorize(&[CoordinatorHSB]))
         .routes(routes!(election_download_zip_results_csb).authorize(&[CoordinatorCSB]))
         .routes(routes!(election_download_zip_attachment_csb).authorize(&[CoordinatorCSB]))
         .routes(routes!(election_download_zip_total_counts_csb).authorize(&[CoordinatorCSB]))
@@ -113,7 +114,7 @@ pub async fn get_election_committee_session(
     Ok((election, committee_session))
 }
 
-/// Download a zip containing a PDF for the PV and the EML with GSB election results
+/// Download a zip containing a PDF for the PV, the signed EML and the CSV with GSB election results, plus the overview PDF (Model P 2a) for next sessions
 #[utoipa::path(
     get,
     path = "/api/elections/{election_id}/committee_sessions/{committee_session_id}/download_zip_results",
@@ -195,6 +196,88 @@ pub async fn election_download_zip_results_gsb(
             zip_writer
                 .add_file(&overview_file.name, &overview_file.data)
                 .await?;
+        }
+
+        zip_writer.finish().await?;
+
+        Ok::<(), ZipResponseError>(())
+    });
+
+    Ok(zip_response)
+}
+
+/// Download a zip containing a PDF for the PV, the signed EML and the CSV with HSB election results
+#[utoipa::path(
+    get,
+    path = "/api/elections/{election_id}/committee_sessions/{committee_session_id}/download_zip_results_hsb",
+    responses(
+        (
+            status = 200,
+            description = "ZIP",
+            content_type = "application/zip",
+            headers(
+                ("Content-Disposition", description = "attachment; filename=\"filename.zip\"")
+            )
+        ),
+        (status = 401, description = "Unauthorized", body = ErrorResponse),
+        (status = 403, description = "Forbidden", body = ErrorResponse),
+        (status = 404, description = "Not found", body = ErrorResponse),
+        (status = 409, description = "Request cannot be completed", body = ErrorResponse),
+        (status = 500, description = "Internal server error", body = ErrorResponse),
+    ),
+    params(
+        ("election_id" = ElectionId, description = "Election database id"),
+        ("committee_session_id" = CommitteeSessionId, description = "Committee session database id"),
+    ),
+)]
+pub async fn election_download_zip_results_hsb(
+    user: User,
+    State(pool): State<SqlitePool>,
+    audit_service: AuditService,
+    Path((election_id, committee_session_id)): Path<(ElectionId, CommitteeSessionId)>,
+) -> Result<impl IntoResponse, APIError> {
+    let mut tx = pool.begin_immediate().await?;
+
+    let committee_category =
+        committee_session_repo::get_committee_category(&mut tx, committee_session_id).await?;
+    user.role().is_authorized(committee_category)?;
+
+    let (election, committee_session) =
+        get_election_committee_session(&mut tx, election_id, committee_session_id).await?;
+    let files = get_files_hsb_election(&mut tx, audit_service, committee_session.id).await?;
+    tx.commit().await?;
+
+    let created_at = files.created_at().with_timezone(&Local);
+    let download_zip_filename =
+        download_zip_filename("definitieve-documenten", &election, created_at);
+
+    // The EML is always generated and stored together with its signature
+    let results_eml = match (files.results_eml, files.results_eml_signature) {
+        (Some(eml), Some(signature)) => Some((eml, signature)),
+        (None, None) => None,
+        _ => {
+            return Err(APIError::DataIntegrityError(
+                "HSB results EML and its signature should both be present".to_string(),
+            ));
+        }
+    };
+
+    let (zip_response, mut zip_writer) = ZipResponse::new(&download_zip_filename);
+
+    tokio::spawn(async move {
+        if let Some(pdf_file) = files.results_pdf {
+            zip_writer.add_file(&pdf_file.name, &pdf_file.data).await?;
+        }
+
+        if let Some((eml, signature)) = results_eml {
+            let xml_zip_filename = with_zip_extension(&eml.name);
+            let xml_zip =
+                zip_files(&[(&eml.name, &eml.data), (&signature.name, &signature.data)]).await?;
+            zip_writer.add_file(&xml_zip_filename, &xml_zip).await?;
+        }
+
+        if let Some(csv_file) = files.results_csv {
+            zip_writer.add_file(&csv_file.name, &csv_file.data).await?;
         }
 
         zip_writer.finish().await?;
@@ -332,7 +415,7 @@ pub async fn election_download_zip_attachment_csb(
     Ok(zip_response)
 }
 
-/// Download a zip containing a zip with the EML with CSB total counts
+/// Download a zip containing the CSV and a zip with the EML with CSB total counts
 #[utoipa::path(
     get,
     path = "/api/elections/{election_id}/committee_sessions/{committee_session_id}/download_zip_total_counts_csb",
@@ -446,6 +529,22 @@ mod tests {
         results
     }
 
+    async fn call_handlers_hsb(
+        pool: SqlitePool,
+        coordinator_role: Role,
+        election_id: ElectionId,
+    ) -> Vec<(&'static str, Response)> {
+        let user = User::test_user(coordinator_role, UserId::from(1));
+        let audit = AuditService::new(Some(user.clone()), None);
+        let committee_session_id = CommitteeSessionId::from(1501);
+
+        #[rustfmt::skip]
+            let results = vec![
+                ("download_zip_results_hsb", election_download_zip_results_hsb(user.clone(), State(pool.clone()), audit.clone(), Path((election_id, committee_session_id))).await.into_response()),
+            ];
+        results
+    }
+
     async fn call_handlers_csb(
         pool: SqlitePool,
         coordinator_role: Role,
@@ -499,6 +598,24 @@ mod tests {
         assert_committee_category_authorization_ok(results);
     }
 
+    #[test(sqlx::test(fixtures(
+        path = "../../fixtures",
+        scripts("election_15_hsb_tk_with_results")
+    )))]
+    async fn test_hsb_election_committee_category_authorization_err(pool: SqlitePool) {
+        let results = call_handlers_hsb(pool, Role::CoordinatorGSB, ElectionId::from(15)).await;
+        assert_committee_category_authorization_err(results).await;
+    }
+
+    #[test(sqlx::test(fixtures(
+        path = "../../fixtures",
+        scripts("election_15_hsb_tk_with_results")
+    )))]
+    async fn test_hsb_election_committee_category_authorization_ok(pool: SqlitePool) {
+        let results = call_handlers_hsb(pool, Role::CoordinatorHSB, ElectionId::from(15)).await;
+        assert_committee_category_authorization_ok(results);
+    }
+
     #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_8_csb_with_results"))))]
     async fn test_csb_election_committee_category_authorization_err(pool: SqlitePool) {
         let results = call_handlers_csb(pool, Role::CoordinatorGSB, ElectionId::from(8)).await;
@@ -513,15 +630,25 @@ mod tests {
 
     #[test(sqlx::test(fixtures(
         path = "../../fixtures",
-        scripts("election_5_with_results", "election_8_csb_with_results")
+        scripts(
+            "election_5_with_results",
+            "election_8_csb_with_results",
+            "election_15_hsb_tk_with_results"
+        )
     )))]
     async fn test_err_election_committee_session_mismatch(pool: SqlitePool) {
         // Passing non-matching election ids
         let gsb_results =
             call_handlers_gsb(pool.clone(), Role::CoordinatorGSB, ElectionId::from(4)).await;
+        let hsb_results =
+            call_handlers_hsb(pool.clone(), Role::CoordinatorHSB, ElectionId::from(14)).await;
         let csb_results = call_handlers_csb(pool, Role::CoordinatorCSB, ElectionId::from(7)).await;
 
-        for (handler, response) in gsb_results.into_iter().chain(csb_results) {
+        let results = gsb_results
+            .into_iter()
+            .chain(hsb_results)
+            .chain(csb_results);
+        for (handler, response) in results {
             let body = response.into_body().collect().await.unwrap().to_bytes();
             let error: ErrorResponse = serde_json::from_slice(&body).unwrap();
             assert_eq!(

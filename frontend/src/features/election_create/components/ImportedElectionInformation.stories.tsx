@@ -3,6 +3,7 @@ import { expect, within } from "storybook/test";
 import {
   csbElectionMockData,
   getNewElectionMockData,
+  hsbElectionMockData,
   provincialElectionPS2MockData,
 } from "@/testing/api-mocks/ElectionMockData";
 import { pollingStationMockData } from "@/testing/api-mocks/PollingStationMockData";
@@ -99,6 +100,31 @@ export const GSB_DSO_WithDistrict: Story = {
     await expect(second_listitems[0]).toHaveTextContent("2 lijsten en 31 kandidaten");
     await expect(second_listitems[1]).toHaveTextContent("Decentrale stemopneming");
     await expect(second_listitems[2]).toHaveTextContent("1.234 kiesgerechtigden");
+  },
+};
+
+export const HSB: Story = {
+  args: {
+    election: getNewElectionMockData(hsbElectionMockData),
+    committeeCategory: "HSB",
+  },
+  play: async ({ canvas }) => {
+    const lists = canvas.getAllByRole("list");
+    await expect(lists[0]).toBeVisible();
+    await expect(lists.length).toBe(2);
+
+    await expect(lists[0]).toBeVisible();
+    const first_listitems = within(lists[0]!).getAllByRole("listitem");
+    await expect(first_listitems.length).toBe(4);
+    await expect(first_listitems[0]).toHaveTextContent("Verkiezing: Tweede Kamer 2025");
+    await expect(first_listitems[1]).toHaveTextContent("Type stembureau: Hoofdstembureau");
+    await expect(first_listitems[2]).toHaveTextContent("Gebiedsaanduiding: Juinen");
+    await expect(first_listitems[3]).toHaveTextContent("Kieskring: 2 - Juinen");
+
+    await expect(lists[1]).toBeVisible();
+    const second_listitems = within(lists[1]!).getAllByRole("listitem");
+    await expect(second_listitems.length).toBe(1);
+    await expect(second_listitems[0]).toHaveTextContent("2 lijsten en 31 kandidaten");
   },
 };
 

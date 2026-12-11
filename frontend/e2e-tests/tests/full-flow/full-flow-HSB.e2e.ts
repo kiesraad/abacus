@@ -46,7 +46,8 @@ type TestVariant = {
   regionNumber: string;
   regionName: string;
   electionName: string;
-  filename: string;
+  zipFilename: string;
+  countsFilename: string;
   dataEntry: Extract<Results, { model: "GSB" }>;
   subCommittees: { number: number; name: string }[];
 };
@@ -59,7 +60,8 @@ const variants: TestVariant[] = [
     regionNumber: "2",
     regionName: "'s-Gravenveen",
     electionName: "Tweede Kamer 2025",
-    filename: "tk2025_kieskring_s-gravenveen",
+    zipFilename: "tk2025_kieskring_s-gravenveen",
+    countsFilename: "TK2025_kieskring_s-Gravenveen",
     dataEntry: commonDataEntryWithVoterCardCountGSB,
     subCommittees: [
       { number: 125, name: "Middelgein" },
@@ -371,25 +373,25 @@ for (const variant of variants) {
       await electionReportPage.downloadHSBCountsZip.click();
       const download = await downloadPromise;
       expect(download.suggestedFilename()).toMatch(
-        new RegExp(`definitieve-documenten_${variant.filename}-${dateTimePattern.source}.zip`),
+        new RegExp(`definitieve-documenten_${variant.zipFilename}-${dateTimePattern.source}.zip`),
       );
       expect((await stat(await download.path())).size).toBeGreaterThan(1024);
 
       const zip = unzipSync(await readFile(await download.path()));
       expect(Object.keys(zip)).toStrictEqual([
         "Model_O7.pdf",
-        "Telling_TK2025_kieskring_s-Gravenveen.zip",
-        "abacus_telling_TK2025_kieskring_s-Gravenveen.csv",
+        `Telling_${variant.countsFilename}.zip`,
+        `abacus_telling_${variant.countsFilename}.csv`,
       ]);
 
       // The EML and signature are in a nested ZIP file
-      const emlZip = unzipSync(zip["Telling_TK2025_kieskring_s-Gravenveen.zip"]!);
+      const emlZip = unzipSync(zip[`Telling_${variant.countsFilename}.zip`]!);
       expect(Object.keys(emlZip)).toStrictEqual([
-        "Telling_TK2025_kieskring_s-Gravenveen.eml.xml",
-        "Telling_TK2025_kieskring_s-Gravenveen.eml.xml.signature",
+        `Telling_${variant.countsFilename}.eml.xml`,
+        `Telling_${variant.countsFilename}.eml.xml.signature`,
       ]);
 
-      const signature = emlZip["Telling_TK2025_kieskring_s-Gravenveen.eml.xml.signature"]!;
+      const signature = emlZip[`Telling_${variant.countsFilename}.eml.xml.signature`]!;
       expect(signature.length).toBeGreaterThan(1024);
 
       await logout(page);

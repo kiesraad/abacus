@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "\n        SELECT\n            id,\n            number,\n            election_id,\n            status,\n            location,\n            start_date_time\n        FROM (\n            SELECT\n            id,\n            number,\n            election_id,\n            status,\n            location,\n            start_date_time,\n            row_number() over (\n            PARTITION BY election_id\n            ORDER BY number DESC\n            ) AS row_number FROM committee_sessions\n        ) t WHERE t.row_number = 1\n        ",
+  "query": "\n        SELECT\n            id,\n            number,\n            election_id,\n            status,\n            location,\n            start_date_time\n        FROM (\n            SELECT\n                cs.id,\n                cs.number,\n                cs.election_id,\n                cs.status,\n                cs.location,\n                cs.start_date_time,\n                row_number() OVER (\n                    PARTITION BY cs.election_id\n                    ORDER BY cs.number DESC\n                ) AS row_number\n            FROM committee_sessions cs\n            JOIN elections e ON e.id = cs.election_id\n            WHERE ($1 IS NULL OR e.committee_category = $1)\n        ) t WHERE t.row_number = 1\n        ",
   "describe": {
     "columns": [
       {
@@ -71,7 +71,7 @@
       }
     ],
     "parameters": {
-      "Right": 0
+      "Right": 1
     },
     "nullable": [
       false,
@@ -82,5 +82,5 @@
       true
     ]
   },
-  "hash": "9e924f180676ede8f55291f0cfca976716fa180abd92117dc8054bc4cde2c2f7"
+  "hash": "c2626a3ad8d50e163c7e60d6fc716c6b50dac86e3f110006d81e711fda70e5f2"
 }

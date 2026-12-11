@@ -124,8 +124,9 @@ pub async fn get_election_committee_session(
     .await
 }
 
-pub async fn get_committee_session_for_each_election(
+pub async fn get_current_committee_session_for_filtered_elections(
     conn: &mut SqliteConnection,
+    filter_committee_category: Option<CommitteeCategory>,
 ) -> Result<Vec<CommitteeSession>, sqlx::Error> {
     query_as!(
         CommitteeSession,
@@ -139,18 +140,22 @@ pub async fn get_committee_session_for_each_election(
             start_date_time
         FROM (
             SELECT
-            id,
-            number,
-            election_id,
-            status,
-            location,
-            start_date_time,
-            row_number() over (
-            PARTITION BY election_id
-            ORDER BY number DESC
-            ) AS row_number FROM committee_sessions
+                cs.id,
+                cs.number,
+                cs.election_id,
+                cs.status,
+                cs.location,
+                cs.start_date_time,
+                row_number() OVER (
+                    PARTITION BY cs.election_id
+                    ORDER BY cs.number DESC
+                ) AS row_number
+            FROM committee_sessions cs
+            JOIN elections e ON e.id = cs.election_id
+            WHERE ($1 IS NULL OR e.committee_category = $1)
         ) t WHERE t.row_number = 1
         "#,
+        filter_committee_category
     )
     .fetch_all(conn)
     .await

@@ -28,7 +28,7 @@
   is_municipality[Gemeentelijk stembureau][Stembureau voor het openbaar lichaam],
   [#get_election_title(input.election), #format_date(input.election.election_date)],
   [
-    Verslag en telresultaten per lijst en kandidaat - Model Na 31-1
+    Verslag en telresultaten per lijst en kandidaat – Model Na 31-1
   ],
 )
 

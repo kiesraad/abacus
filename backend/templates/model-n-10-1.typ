@@ -29,7 +29,7 @@
   "",
   [#get_election_title(input.election), #format_date(input.election.election_date)],
   [
-    Verslag en telresultaten per lijst en kandidaat - Model N 10-1
+    Verslag en telresultaten per lijst en kandidaat – Model N 10-1
   ],
 )
 

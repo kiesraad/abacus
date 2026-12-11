@@ -26,7 +26,6 @@ export const GSB_CSO: Story = {
   },
   play: async ({ canvas }) => {
     const lists = canvas.getAllByRole("list");
-    await expect(lists[0]).toBeVisible();
     await expect(lists.length).toBe(2);
 
     await expect(lists[0]).toBeVisible();
@@ -55,7 +54,6 @@ export const GSB_DSO_WithoutPollingStations: Story = {
   },
   play: async ({ canvas }) => {
     const lists = canvas.getAllByRole("list");
-    await expect(lists[0]).toBeVisible();
     await expect(lists.length).toBe(2);
 
     await expect(lists[0]).toBeVisible();
@@ -83,7 +81,6 @@ export const GSB_DSO_WithDistrict: Story = {
   },
   play: async ({ canvas }) => {
     const lists = canvas.getAllByRole("list");
-    await expect(lists[0]).toBeVisible();
     await expect(lists.length).toBe(2);
 
     await expect(lists[0]).toBeVisible();
@@ -110,7 +107,6 @@ export const HSB: Story = {
   },
   play: async ({ canvas }) => {
     const lists = canvas.getAllByRole("list");
-    await expect(lists[0]).toBeVisible();
     await expect(lists.length).toBe(2);
 
     await expect(lists[0]).toBeVisible();
@@ -135,7 +131,6 @@ export const CSB: Story = {
   },
   play: async ({ canvas }) => {
     const lists = canvas.getAllByRole("list");
-    await expect(lists[0]).toBeVisible();
     await expect(lists.length).toBe(2);
 
     await expect(lists[0]).toBeVisible();

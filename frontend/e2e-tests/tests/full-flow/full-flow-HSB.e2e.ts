@@ -1,4 +1,4 @@
-import { stat } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { expect, request } from "@playwright/test";
 import {
   apiLogout,
@@ -34,6 +34,7 @@ import { UserListPgObj } from "e2e-tests/page-objects/users/UserListPgObj";
 import { type Eml110a, type Eml230b, eml110a_TK, eml230b_TK } from "e2e-tests/test-data/eml-files";
 import { commonDataEntryWithVoterCardCountGSB } from "e2e-tests/test-data/request-response-templates";
 import type { TestUser } from "e2e-tests/test-data/users";
+import { unzipSync } from "fflate";
 import type { Results } from "@/types/generated/openapi";
 import { test } from "../../fixtures";
 
@@ -343,7 +344,7 @@ for (const variant of variants) {
       });
     }
 
-    test("finish session and download results", async ({ page }) => {
+    test("finish session, download results and check contents", async ({ page }) => {
       await page.goto("/account/login");
 
       const loginPage = new LoginPgObj(page);
@@ -366,13 +367,30 @@ for (const variant of variants) {
       await finishDataEntryPage.finishDataEntry.click();
 
       const electionReportPage = new ElectionReport(page);
-      const countsDownloadPromise = page.waitForEvent("download");
+      const downloadPromise = page.waitForEvent("download");
       await electionReportPage.downloadHSBCountsZip.click();
-      const countsDownload = await countsDownloadPromise;
-      expect(countsDownload.suggestedFilename()).toMatch(
+      const download = await downloadPromise;
+      expect(download.suggestedFilename()).toMatch(
         new RegExp(`definitieve-documenten_${variant.filename}-${dateTimePattern.source}.zip`),
       );
-      expect((await stat(await countsDownload.path())).size).toBeGreaterThan(1024);
+      expect((await stat(await download.path())).size).toBeGreaterThan(1024);
+
+      const zip = unzipSync(await readFile(await download.path()));
+      expect(Object.keys(zip)).toStrictEqual([
+        "Model_O7.pdf",
+        "Telling_TK2025_kieskring_s-Gravenveen.zip",
+        "abacus_telling_TK2025_kieskring_s-Gravenveen.csv",
+      ]);
+
+      // The EML and signature are in a nested ZIP file
+      const emlZip = unzipSync(zip["Telling_TK2025_kieskring_s-Gravenveen.zip"]!);
+      expect(Object.keys(emlZip)).toStrictEqual([
+        "Telling_TK2025_kieskring_s-Gravenveen.eml.xml",
+        "Telling_TK2025_kieskring_s-Gravenveen.eml.xml.signature",
+      ]);
+
+      const signature = emlZip["Telling_TK2025_kieskring_s-Gravenveen.eml.xml.signature"]!;
+      expect(signature.length).toBeGreaterThan(1024);
 
       await logout(page);
     });

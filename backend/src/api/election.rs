@@ -179,7 +179,11 @@ pub async fn election_list(
 
     let elections = election_repo::list(&mut conn, committee_category_filter).await?;
     let committee_sessions =
-        committee_session_repo::get_committee_session_for_each_election(&mut conn).await?;
+        committee_session_repo::get_current_committee_session_for_filtered_elections(
+            &mut conn,
+            committee_category_filter,
+        )
+        .await?;
     Ok(Json(ElectionListResponse {
         committee_sessions,
         elections,

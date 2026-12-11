@@ -4,14 +4,13 @@ use sqlx::SqliteConnection;
 
 use crate::{
     APIError,
-    api::apportionment::{
-        ApportionmentApiError, ApportionmentInputData, ElectionApportionmentResponse,
-    },
+    api::apportionment::{ApportionmentApiError, ElectionApportionmentResponse},
     domain::{
         apportionment::{
-            AbsoluteMajorityDrawingLots, ApportionmentWarning, CandidateDrawingLotsVariant,
-            HighestAverageResidualSeatDrawingLots, LargestRemainderResidualSeatDrawingLots,
-            ListAverage, ListDrawingLotsVariant, ListRemainder, SeatAssignment,
+            AbsoluteMajorityDrawingLots, ApportionmentInputData, ApportionmentWarning,
+            CandidateDrawingLotsVariant, HighestAverageResidualSeatDrawingLots,
+            LargestRemainderResidualSeatDrawingLots, ListAverage, ListDrawingLotsVariant,
+            ListRemainder, SeatAssignment,
         },
         apportionment_state::{ApportionmentState, ApportionmentStateError, DrawingLotsRequired},
         committee_session::CommitteeSession,

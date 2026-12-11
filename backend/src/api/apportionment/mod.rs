@@ -5,7 +5,7 @@ use utoipa_axum::{router::OpenApiRouter, routes};
 mod handlers;
 mod structs;
 
-pub use self::structs::{ApportionmentInputData, ElectionApportionmentResponse};
+pub use self::structs::ElectionApportionmentResponse;
 use crate::{
     APIError, AppState,
     api::middleware::authentication::RouteAuthorization,

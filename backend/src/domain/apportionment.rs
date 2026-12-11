@@ -1,9 +1,12 @@
+use std::collections::{HashMap, HashSet};
+
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
 use crate::domain::{
+    apportionment_state::DeceasedCandidate,
     election::{Candidate, CandidateGender, CandidateNumber, PGNumber},
-    results::political_group_candidate_votes::CandidateVotes,
+    results::political_group_candidate_votes::{CandidateVotes, PoliticalGroupCandidateVotes},
 };
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
@@ -438,6 +441,68 @@ pub struct CandidateDrawn {
     pub variant: CandidateDrawingLotsVariant,
     /// The candidate that the lot was drawn for
     pub drawn: CandidateNumber,
+}
+
+#[derive(Clone, Debug)]
+pub struct ApportionmentInputData<'a> {
+    pub number_of_seats: u32,
+    pub list_votes: &'a [PoliticalGroupCandidateVotes],
+    pub deceased_candidates: HashMap<PGNumber, HashSet<CandidateNumber>>,
+    pub lists_drawn: &'a [ListDrawn],
+    pub candidates_drawn: &'a [CandidateDrawn],
+}
+
+impl<'a> ApportionmentInputData<'a> {
+    pub fn new(
+        number_of_seats: u32,
+        list_votes: &'a [PoliticalGroupCandidateVotes],
+        deceased_candidates: &[DeceasedCandidate],
+        lists_drawn: &'a [ListDrawn],
+        candidates_drawn: &'a [CandidateDrawn],
+    ) -> Self {
+        let mut grouped: HashMap<PGNumber, HashSet<CandidateNumber>> = HashMap::new();
+
+        for dc in deceased_candidates {
+            grouped
+                .entry(dc.pg_number)
+                .or_default()
+                .insert(dc.candidate_number);
+        }
+
+        Self {
+            number_of_seats,
+            list_votes,
+            deceased_candidates: grouped,
+            lists_drawn,
+            candidates_drawn,
+        }
+    }
+}
+
+impl<'a> apportionment::ApportionmentInput for ApportionmentInputData<'a> {
+    type List = PoliticalGroupCandidateVotes;
+    type ListDrawn = ListDrawn;
+    type CandidateDrawn = CandidateDrawn;
+
+    fn number_of_seats(&self) -> u32 {
+        self.number_of_seats
+    }
+
+    fn list_votes(&self) -> &[Self::List] {
+        self.list_votes
+    }
+
+    fn deceased_candidates(&self) -> &HashMap<PGNumber, HashSet<CandidateNumber>> {
+        &self.deceased_candidates
+    }
+
+    fn lists_drawn(&self) -> impl Iterator<Item = &ListDrawn> {
+        self.lists_drawn.iter()
+    }
+
+    fn candidates_drawn(&self) -> impl Iterator<Item = &CandidateDrawn> {
+        self.candidates_drawn.iter()
+    }
 }
 
 #[cfg(test)]

@@ -6,11 +6,9 @@ use sqlx::SqliteConnection;
 
 use crate::{
     APIError,
-    api::{
-        apportionment::{ApportionmentApiError, ApportionmentInputData},
-        report::ReportApiError,
-    },
+    api::{apportionment::ApportionmentApiError, report::ReportApiError},
     domain::{
+        apportionment::ApportionmentInputData,
         committee_session::{CommitteeSessionError, CommitteeSessionId},
         committee_session_status::CommitteeSessionStatus,
         election::CommitteeCategory,

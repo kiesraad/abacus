@@ -126,8 +126,8 @@ mod tests {
     use test_log::test;
 
     use crate::{
-        api::apportionment::ApportionmentInputData,
         domain::{
+            apportionment::ApportionmentInputData,
             election::{
                 CommitteeCategory, ElectionCategory,
                 tests::election_fixture_with_given_number_of_seats,

@@ -12,8 +12,8 @@ use strum::VariantArray;
 use test_log::test;
 
 use crate::{
-    api::apportionment::ApportionmentInputData,
     domain::{
+        apportionment::ApportionmentInputData,
         committee_session::{CommitteeSession, CommitteeSessionId},
         committee_session_status::CommitteeSessionStatus,
         data_entry::{DataEntryId, DataEntrySource, DataEntrySourceNumber},

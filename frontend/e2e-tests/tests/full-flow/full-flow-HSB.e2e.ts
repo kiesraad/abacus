@@ -343,7 +343,7 @@ for (const variant of variants) {
       });
     }
 
-    test("finish session, check apportionment and download results", async ({ page }) => {
+    test("finish session and download results", async ({ page }) => {
       await page.goto("/account/login");
 
       const loginPage = new LoginPgObj(page);

@@ -56,6 +56,8 @@ export default defineConfig(
         },
       ],
       "@typescript-eslint/no-unsafe-type-assertion": "error",
+      // TODO: new rule in typescript-eslint 8.73 that requires code changes, enable in a separate PR
+      "@typescript-eslint/no-unsafe-class-instance-assignment": "off",
       "@typescript-eslint/restrict-template-expressions": [
         "error",
         {

@@ -12,7 +12,7 @@ use crate::{
 
 #[test(sqlx::test(fixtures(
     path = "../../fixtures",
-    scripts("election_4", "election_5_with_results", "users")
+    scripts("election_4", "election_5_with_results", "election_9_csb", "users")
 )))]
 async fn test_election_list_works(pool: SqlitePool) {
     let addr = serve_api(pool).await;

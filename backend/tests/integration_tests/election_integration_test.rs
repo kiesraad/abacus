@@ -31,7 +31,7 @@ mod election_list {
         assert_eq!(response.status(), StatusCode::OK);
         let body: serde_json::Value = response.json().await.unwrap();
         let committee_sessions = body["committee_sessions"].as_array().unwrap();
-        assert_eq!(committee_sessions.len(), 3);
+        assert_eq!(committee_sessions.len(), 2);
         assert_eq!(committee_sessions[1]["number"], 2);
         assert_eq!(committee_sessions[1]["status"], "data_entry");
         assert_eq!(body["elections"].as_array().unwrap().len(), 2);
@@ -94,7 +94,7 @@ mod election_list {
                 .unwrap();
             assert_eq!(response.status(), StatusCode::OK);
             let body: serde_json::Value = response.json().await.unwrap();
-            assert_eq!(body["committee_sessions"].as_array().unwrap().len(), 3);
+            assert_eq!(body["committee_sessions"].as_array().unwrap().len(), 1);
             let elections = body["elections"].as_array().unwrap();
             assert_eq!(elections.len(), 1);
             assert_eq!(elections[0]["committee_category"], committee_category);

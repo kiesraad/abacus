@@ -227,6 +227,14 @@ export const noChecksAndCorrectionsWithVoterCardCountDataEntryDSO: Extract<Resul
 noChecksAndCorrectionsWithVoterCardCountDataEntryDSO.voters_counts.proxy_certificate_count = 150;
 noChecksAndCorrectionsWithVoterCardCountDataEntryDSO.voters_counts.voter_card_count = 7;
 
+export const commonDataEntryWithVoterCardCountGSB: Extract<Results, { model: "GSB" }> = {
+  model: "GSB",
+  number_of_voters: 6126,
+  ...structuredClone(commonDataEntry),
+};
+commonDataEntryWithVoterCardCountGSB.voters_counts.proxy_certificate_count = 100;
+commonDataEntryWithVoterCardCountGSB.voters_counts.voter_card_count = 57;
+
 export const noRecountNoDifferencesDataEntryGSB: Extract<Results, { model: "GSB" }> = {
   model: "GSB",
   number_of_voters: 612694,

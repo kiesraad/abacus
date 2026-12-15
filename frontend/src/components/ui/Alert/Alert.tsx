@@ -34,7 +34,7 @@ export function Alert({
 
   return (
     <div
-      className={cn(inline ? cls.inlineAlert : cls.alert, cls[type], margin, variant, { small })}
+      className={cn(inline ? cls.inlineAlert : cls.alert, cls[type], margin, variant, small && "small")}
       role="alert"
       aria-describedby={id}
     >

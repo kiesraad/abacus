@@ -117,8 +117,9 @@ const ELECTIONS: &[ElectionVariant] = &[
 const ELECTION_GR: &ElectionVariant = &ELECTIONS[0];
 
 /// Committee categories for which elections can be created
-// TODO #4526: once NBSB elections can be created, add the NBSB here or
-// revert the loops below to `CommitteeCategory::VARIANTS` and remove this
+// TODO #4526: once NBSB elections can be created, remove this and revert the
+// loops below to `CommitteeCategory::VARIANTS`, so these tests fail again
+// when a committee category is added
 const CREATABLE_CATEGORIES: &[CommitteeCategory] = &[
     CommitteeCategory::GSB,
     CommitteeCategory::HSB,

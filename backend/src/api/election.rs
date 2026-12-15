@@ -1130,15 +1130,18 @@ mod tests {
         };
         let numbers: Vec<_> = response.gsb_list.iter().map(|r| r.key.number).collect();
         assert_eq!(numbers, [Some(123), Some(124), Some(125), Some(126)]);
+    }
 
-        // The NBSB is not a GSB, so creating a GSB election for it fails
+    /// The NBSB is not a GSB, so creating a GSB election for it fails
+    #[test]
+    fn test_parse_election_candidates_eml_gsb_rejects_nbsb() {
         let nbsb_key = RegionKey {
             category: RegionCategory::Municipality,
             number: Some(NBSB_REGION_NUMBER),
         };
         assert_matches!(
             parse_election_candidates_eml(
-                &request.election_data,
+                include_str!("../eml/tests/eml110a_test_TK.eml.xml"),
                 Some((CommitteeCategory::GSB, Some(nbsb_key))),
                 false,
                 None,

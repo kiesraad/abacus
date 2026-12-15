@@ -15,7 +15,7 @@ use crate::{
     },
     infra::audit_log::AuditService,
     repository::{election_repo, user_repo::User},
-    service::update_apportionment_state,
+    service::{get_apportionment_state, update_apportionment_state},
 };
 
 /// Add deceased candidate
@@ -45,7 +45,11 @@ pub async fn add_deceased_candidate(
 ) -> Result<Json<ApportionmentState>, APIError> {
     let mut tx = pool.begin_immediate().await?;
     let election = election_repo::get(&mut tx, election_id).await?;
+
     user.role().is_authorized(election.committee_category)?;
+
+    // Check the apportionment preconditions
+    get_apportionment_state(&mut tx, election_id).await?;
 
     // Ensure the list and candidate are valid for the election
     if let Some(list) = election
@@ -53,11 +57,10 @@ pub async fn add_deceased_candidate(
         .into_iter()
         .find(|g| g.number == candidate.pg_number)
     {
-        if list
+        if !list
             .candidates
             .into_iter()
-            .find(|c| c.number == candidate.candidate_number)
-            .is_none()
+            .any(|c| c.number == candidate.candidate_number)
         {
             audit_service
                 .log(

@@ -1601,6 +1601,16 @@
               }
             }
           },
+          "422": {
+            "description": "Invalid deceased candidate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -6868,6 +6878,7 @@
           "CommitteeSessionUpdated",
           "FileCreated",
           "FileDeleted",
+          "ApportionmentError",
           "ApportionmentProcessed",
           "ApportionmentStateUpdated",
           "InvestigationCreated",
@@ -9111,6 +9122,7 @@
           "InvalidCommitteeSessionStatus",
           "InvalidCountType",
           "InvalidData",
+          "InvalidDeceasedCandidate",
           "InvalidDistrict",
           "InvalidFullname",
           "InvalidHash",

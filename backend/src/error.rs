@@ -76,6 +76,7 @@ pub enum ErrorReference {
     InvalidCommitteeSessionStatus,
     InvalidCountType,
     InvalidData,
+    InvalidDeceasedCandidate,
     InvalidDistrict,
     InvalidFullname,
     InvalidHash,

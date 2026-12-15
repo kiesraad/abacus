@@ -134,8 +134,14 @@ impl AsAuditEvent for PollingStationsExportedAuditData {
 pub fn router() -> OpenApiRouter<AppState> {
     use Role::*;
 
-    const ADMIN_GSB_ALL: &[Role] = &[Administrator, CoordinatorGSB, TypistGSB];
-    const ADMIN_GSB_COORDINATOR: &[Role] = &[Administrator, CoordinatorGSB];
+    const ADMIN_GSB_ALL: &[Role] = &[
+        Administrator,
+        CoordinatorGSB,
+        CoordinatorNBSB,
+        TypistGSB,
+        TypistNBSB,
+    ];
+    const ADMIN_GSB_COORDINATOR: &[Role] = &[Administrator, CoordinatorGSB, CoordinatorNBSB];
 
     OpenApiRouter::default()
         .routes(routes!(polling_station_list).authorize(ADMIN_GSB_ALL))

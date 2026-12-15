@@ -34,6 +34,7 @@ pub fn user_router() -> OpenApiRouter<AppState> {
         CoordinatorCSB,
         CoordinatorHSB,
         CoordinatorGSB,
+        CoordinatorNBSB,
     ];
 
     OpenApiRouter::default()
@@ -71,7 +72,12 @@ async fn user_list(
         Role::CoordinatorCSB => Some(Role::TypistCSB),
         Role::CoordinatorHSB => Some(Role::TypistHSB),
         Role::CoordinatorGSB => Some(Role::TypistGSB),
-        Role::Administrator | Role::TypistCSB | Role::TypistHSB | Role::TypistGSB => None,
+        Role::CoordinatorNBSB => Some(Role::TypistNBSB),
+        Role::Administrator
+        | Role::TypistCSB
+        | Role::TypistHSB
+        | Role::TypistGSB
+        | Role::TypistNBSB => None,
     };
 
     Ok(Json(UserListResponse {

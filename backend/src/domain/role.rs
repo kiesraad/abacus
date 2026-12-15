@@ -30,12 +30,16 @@ pub enum Role {
     CoordinatorHSB,
     #[serde(rename = "coordinator_csb")]
     CoordinatorCSB,
+    #[serde(rename = "coordinator_nbsb")]
+    CoordinatorNBSB,
     #[serde(rename = "typist_gsb")]
     TypistGSB,
     #[serde(rename = "typist_hsb")]
     TypistHSB,
     #[serde(rename = "typist_csb")]
     TypistCSB,
+    #[serde(rename = "typist_nbsb")]
+    TypistNBSB,
 }
 
 pub struct RoleNotAuthorizedError;
@@ -48,12 +52,18 @@ impl Role {
     pub(crate) fn is_coordinator(self) -> bool {
         matches!(
             self,
-            Self::CoordinatorGSB | Self::CoordinatorHSB | Self::CoordinatorCSB
+            Self::CoordinatorGSB
+                | Self::CoordinatorHSB
+                | Self::CoordinatorCSB
+                | Self::CoordinatorNBSB
         )
     }
 
     pub(crate) fn is_typist(self) -> bool {
-        matches!(self, Self::TypistGSB | Self::TypistHSB | Self::TypistCSB)
+        matches!(
+            self,
+            Self::TypistGSB | Self::TypistHSB | Self::TypistCSB | Self::TypistNBSB
+        )
     }
 
     pub fn manages(&self, other: &Role) -> bool {
@@ -63,6 +73,7 @@ impl Role {
                 | (Self::CoordinatorCSB, Self::TypistCSB)
                 | (Self::CoordinatorHSB, Self::TypistHSB)
                 | (Self::CoordinatorGSB, Self::TypistGSB)
+                | (Self::CoordinatorNBSB, Self::TypistNBSB)
         )
     }
 
@@ -72,8 +83,7 @@ impl Role {
                 CommitteeCategory::GSB => matches!(self, Self::CoordinatorGSB | Self::TypistGSB),
                 CommitteeCategory::HSB => matches!(self, Self::CoordinatorHSB | Self::TypistHSB),
                 CommitteeCategory::CSB => matches!(self, Self::CoordinatorCSB | Self::TypistCSB),
-                // NBSB roles are added in #4524, until then only the administrator has access
-                CommitteeCategory::NBSB => false,
+                CommitteeCategory::NBSB => matches!(self, Self::CoordinatorNBSB | Self::TypistNBSB),
             })
         .then_some(())
         .ok_or(RoleNotAuthorizedError)
@@ -89,14 +99,16 @@ mod tests {
 
     use super::*;
 
-    const EXPECTED_NAMES: [&str; 7] = [
+    const EXPECTED_NAMES: [&str; 9] = [
         "administrator",
         "coordinator_gsb",
         "coordinator_hsb",
         "coordinator_csb",
+        "coordinator_nbsb",
         "typist_gsb",
         "typist_hsb",
         "typist_csb",
+        "typist_nbsb",
     ];
 
     #[test]

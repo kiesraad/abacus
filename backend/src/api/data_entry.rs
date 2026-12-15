@@ -165,8 +165,13 @@ pub struct ClaimDataEntryResponse {
 pub fn router() -> OpenApiRouter<AppState> {
     use Role::*;
 
-    const TYPIST: &[Role] = &[TypistCSB, TypistHSB, TypistGSB];
-    const COORDINATOR: &[Role] = &[CoordinatorCSB, CoordinatorHSB, CoordinatorGSB];
+    const TYPIST: &[Role] = &[TypistCSB, TypistHSB, TypistGSB, TypistNBSB];
+    const COORDINATOR: &[Role] = &[
+        CoordinatorCSB,
+        CoordinatorHSB,
+        CoordinatorGSB,
+        CoordinatorNBSB,
+    ];
     const ALL_ROLES: &[Role] = Role::VARIANTS;
 
     OpenApiRouter::default()

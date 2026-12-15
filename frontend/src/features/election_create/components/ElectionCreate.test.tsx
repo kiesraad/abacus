@@ -137,6 +137,7 @@ async function setCommitteeCategory(election: Election = electionMockData) {
     GSB: "Gemeentelijk stembureau (GSB)",
     HSB: "Hoofdstembureau (HSB)",
     CSB: "Centraal stembureau (CSB)",
+    NBSB: "Nationaal briefstembureau (NBSB)",
   };
 
   const user = userEvent.setup();

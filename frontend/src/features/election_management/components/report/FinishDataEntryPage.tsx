@@ -38,6 +38,7 @@ export function FinishDataEntryPage() {
     if (currentCommitteeSession.status === "completed") {
       switch (election.committee_category) {
         case "GSB":
+        case "NBSB":
         case "HSB":
           void navigate(`/elections/${election.id}/report/committee-session/${currentCommitteeSession.id}/download`);
           break;

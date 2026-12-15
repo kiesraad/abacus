@@ -170,6 +170,7 @@ impl ElectionWithPoliticalGroups {
                 }
             }
             (HSB, _) => "kieskring",
+            (NBSB, _) => "nbsb",
             (CSB, HouseOfRepresentatives) => "",
         }
     }
@@ -543,6 +544,8 @@ pub enum CommitteeCategory {
     HSB,
     /// Centraal stembureau
     CSB,
+    /// Nationaal briefstembureau
+    NBSB,
 }
 
 impl CommitteeCategory {
@@ -550,6 +553,7 @@ impl CommitteeCategory {
         match self {
             CommitteeCategory::GSB => true,
             CommitteeCategory::HSB => true,
+            CommitteeCategory::NBSB => true,
             CommitteeCategory::CSB => false,
         }
     }
@@ -746,6 +750,7 @@ pub mod tests {
             authority_id: match committee_category {
                 CommitteeCategory::GSB => "0000".to_string(),
                 CommitteeCategory::HSB => "HSB0".to_string(),
+                CommitteeCategory::NBSB => "9010".to_string(),
                 CommitteeCategory::CSB => "CSB".to_string(),
             },
             authority_name: "Test".to_string(),
@@ -906,6 +911,7 @@ pub mod tests {
             (HouseOfRepresentatives, HSB, "Bonaire", "kieskring"),
             (HouseOfRepresentatives, GSB, "Juinen", "gemeente"),
             (HouseOfRepresentatives, GSB, "Saba", "openbaar_lichaam"),
+            (HouseOfRepresentatives, NBSB, "NBSB", "nbsb"),
         ];
 
         for (election_category, committee_category, authority_name, expected) in &test_cases {

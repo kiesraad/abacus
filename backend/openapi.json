@@ -7721,7 +7721,8 @@
         "enum": [
           "GSB",
           "HSB",
-          "CSB"
+          "CSB",
+          "NBSB"
         ]
       },
       "CommitteeDistrict": {

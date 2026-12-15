@@ -524,8 +524,6 @@ fn validate_gsb_election(
         .get_committees(CommitteeCategory::GSB)
         .iter()
         .map(|c| c.responsible_region.clone())
-        // Filter out NBSB until supported
-        .filter(|r| r.key.number != Some(NBSB_REGION_NUMBER))
         .collect();
 
     let hsb_list: Vec<RegionDetails> = election_tree_details
@@ -798,8 +796,8 @@ async fn import_hsb_election(
         election_tree_details
             .get_subcommittees(region_key)
             .into_iter()
-            // Filter out NBSB, it is not entered by a HSB
-            .filter(|r| r.responsible_region.key.number != Some(NBSB_REGION_NUMBER))
+            // Only GSBs are entered by a HSB, not the NBSB
+            .filter(|c| c.category == CommitteeCategory::GSB)
             .collect::<Vec<_>>()
     } else {
         vec![]
@@ -873,9 +871,6 @@ pub fn check_hash(
     Ok(computed)
 }
 
-/// Region number of the NBSB, which is not supported yet.
-const NBSB_REGION_NUMBER: u16 = 9010;
-
 /// Parse EML_NL 110 election definition and EML_NL 230 candidate list into a [`NewElection`]
 fn parse_election_candidates_eml(
     election_eml_data: &str,
@@ -883,13 +878,6 @@ fn parse_election_candidates_eml(
     fallback_to_csb: bool,
     candidate_eml_data: Option<&str>,
 ) -> Result<(NewElection, ElectionTreeDetails), APIError> {
-    // Do not allow NBSB until supported
-    if let Some((_, Some(key))) = selected_committee
-        && key.number == Some(NBSB_REGION_NUMBER)
-    {
-        return Err(APIError::EmlImportError(EMLImportError::UnknownCommittee));
-    }
-
     let (mut election, election_tree) =
         NewElection::from_eml_str(election_eml_data, selected_committee, fallback_to_csb)?;
 
@@ -1027,6 +1015,7 @@ mod tests {
             },
         },
         domain::election::RegionCategory,
+        eml::committees::NBSB_REGION_NUMBER,
         repository::user_repo::UserId,
     };
 
@@ -1121,8 +1110,8 @@ mod tests {
     }
 
     #[test]
-    fn test_validate_gsb_election_filters_and_denies_nbsb() {
-        let mut request = GSBElectionCreationValidateRequest {
+    fn test_gsb_election_excludes_nbsb() {
+        let request = GSBElectionCreationValidateRequest {
             election_hash: None,
             election_data: include_str!("../eml/tests/eml110a_test_TK.eml.xml").to_string(),
             candidate_hash: None,
@@ -1142,12 +1131,18 @@ mod tests {
         let numbers: Vec<_> = response.gsb_list.iter().map(|r| r.key.number).collect();
         assert_eq!(numbers, [Some(123), Some(124), Some(125), Some(126)]);
 
-        request.selected_region = Some(RegionKey {
+        // The NBSB is not a GSB, so creating a GSB election for it fails
+        let nbsb_key = RegionKey {
             category: RegionCategory::Municipality,
             number: Some(NBSB_REGION_NUMBER),
-        });
+        };
         assert_matches!(
-            validate_gsb_election(&request),
+            parse_election_candidates_eml(
+                &request.election_data,
+                Some((CommitteeCategory::GSB, Some(nbsb_key))),
+                false,
+                None,
+            ),
             Err(APIError::EmlImportError(EMLImportError::UnknownCommittee))
         );
     }

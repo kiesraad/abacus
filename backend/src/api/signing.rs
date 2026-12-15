@@ -218,7 +218,7 @@ pub async fn certificate(
 
 fn public_key_filename(election: &ElectionWithPoliticalGroups) -> Result<String, APIError> {
     match election.committee_category {
-        CommitteeCategory::GSB | CommitteeCategory::HSB => Ok(format!(
+        CommitteeCategory::GSB | CommitteeCategory::HSB | CommitteeCategory::NBSB => Ok(format!(
             "public_key_abacus_{}_{}_{}.crt",
             election.election_id.to_lowercase(),
             election.region_category(),

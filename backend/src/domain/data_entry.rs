@@ -630,7 +630,9 @@ impl DataEntryStatus {
             DataEntryStatus::Empty => {
                 // Only HSB and CSB are allowed to import the first entry
                 match election.committee_category {
-                    CommitteeCategory::GSB => return Err(DataEntryTransitionError::Invalid),
+                    CommitteeCategory::GSB | CommitteeCategory::NBSB => {
+                        return Err(DataEntryTransitionError::Invalid);
+                    }
                     CommitteeCategory::HSB | CommitteeCategory::CSB => {}
                 }
 

@@ -73,5 +73,7 @@ export function formatElectionTypeLabel(
     case "CSB":
     case "HSB":
       return `${category} ${authority_name}`;
+    case "NBSB":
+      return category;
   }
 }

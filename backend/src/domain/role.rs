@@ -72,6 +72,8 @@ impl Role {
                 CommitteeCategory::GSB => matches!(self, Self::CoordinatorGSB | Self::TypistGSB),
                 CommitteeCategory::HSB => matches!(self, Self::CoordinatorHSB | Self::TypistHSB),
                 CommitteeCategory::CSB => matches!(self, Self::CoordinatorCSB | Self::TypistCSB),
+                // NBSB roles are added in #4524, until then only the administrator has access
+                CommitteeCategory::NBSB => false,
             })
         .then_some(())
         .ok_or(RoleNotAuthorizedError)

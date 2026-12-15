@@ -368,8 +368,8 @@ impl NewElection {
     ) -> bool {
         match committee_category {
             CommitteeCategory::GSB => true,
-            CommitteeCategory::HSB => {
-                // PS should be added here once supported
+            CommitteeCategory::HSB | CommitteeCategory::NBSB => {
+                // PS should be added here for the HSB once supported
                 matches!(self.category, ElectionCategory::HouseOfRepresentatives)
             }
             // PS & TK CSB support will be implemented later
@@ -795,7 +795,8 @@ impl ElectionWithPoliticalGroups {
                     .build_for_count()?,
             )
             .count_type(match self.committee_category {
-                CommitteeCategory::GSB => CountType::Municipal,
+                // NBSB EML_NL 510b has count type municipal with authority 9010
+                CommitteeCategory::GSB | CommitteeCategory::NBSB => CountType::Municipal,
                 CommitteeCategory::HSB => CountType::District,
                 CommitteeCategory::CSB => CountType::Central,
             })

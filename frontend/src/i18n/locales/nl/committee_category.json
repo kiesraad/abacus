@@ -13,5 +13,10 @@
     "abbreviation": "CSB",
     "short": "Centraal stembureau",
     "full": "Centraal stembureau (CSB)"
+  },
+  "NBSB": {
+    "abbreviation": "NBSB",
+    "short": "Nationaal briefstembureau",
+    "full": "Nationaal briefstembureau (NBSB)"
   }
 }

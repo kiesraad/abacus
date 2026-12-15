@@ -1,9 +1,12 @@
 import { describe, expect, test } from "vitest";
-import { type CommitteeCategory, committeeCategoryValues } from "@/types/generated/openapi";
+import { committeeCategoryValues } from "@/types/generated/openapi";
 import translations from "./locales/nl/nl";
 
 describe("feedback translations structure", () => {
-  test.each(committeeCategoryValues)("validate feedback_%s.json", (cat: CommitteeCategory) => {
+  // TODO #4529: include the NBSB once it has validation feedback
+  const categories = committeeCategoryValues.filter((cat) => cat !== "NBSB");
+
+  test.each(categories)("validate feedback_%s.json", (cat) => {
     const feedback = translations[`feedback_${cat}`];
     const feedbackItems = Object.values(feedback);
 

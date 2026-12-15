@@ -42,10 +42,10 @@ pub async fn election_statuses(
 ) -> Result<Vec<ElectionStatusResponseEntry>, DatabaseError> {
     let is_next_session = committee_session.is_next_session();
     let entries = match (election.committee_category, is_next_session) {
-        (CommitteeCategory::GSB, false) => {
+        (CommitteeCategory::GSB | CommitteeCategory::NBSB, false) => {
             polling_station_repo::list_first_session_with_status(conn, committee_session.id).await?
         }
-        (CommitteeCategory::GSB, true) => {
+        (CommitteeCategory::GSB | CommitteeCategory::NBSB, true) => {
             polling_station_repo::list_next_session_with_status(conn, committee_session.id).await?
         }
         (CommitteeCategory::HSB, false) => {

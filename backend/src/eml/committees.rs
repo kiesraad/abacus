@@ -324,8 +324,8 @@ impl ElectionTreeDetails {
         }
     }
 
-    /// Get all subcommittees belonging to the provided CommitteeDistrict
-    /// Note that this includes NBSB
+    /// Get all subcommittees belonging to the provided CommitteeDistrict,
+    /// of any category (e.g. both GSBs and the NBSB)
     pub fn get_subcommittees(&self, region_key: RegionKey) -> Vec<CommitteeDetails> {
         self.all_committees()
             .filter(|c| c.responsible_region.superior_region_key == Some(region_key))
@@ -423,6 +423,10 @@ fn committees_single_electoral_district(
     Ok(committees)
 }
 
+/// Region number of the nationaal briefstembureau (NBSB) in TK election
+/// definition.
+pub(crate) const NBSB_REGION_NUMBER: u16 = 9010;
+
 fn committees_multiple_electoral_districts(
     root_region: &RegionNode,
 ) -> Result<Vec<CommitteeDetails>, EMLError> {
@@ -448,11 +452,17 @@ fn committees_multiple_electoral_districts(
             if gsb_region.key.category != eml_nl::utils::RegionCategory::Municipality {
                 return Err(EMLError::custom("GSB on a non-municipal region"));
             }
+            // The NBSB is a municipality region in the election definition
+            let category = if gsb_region.key.number == Some(NBSB_REGION_NUMBER) {
+                CommitteeCategory::NBSB
+            } else {
+                CommitteeCategory::GSB
+            };
             committees.push(CommitteeDetails::new(
                 gsb_region.region(),
                 gsb_region.region(),
                 district.clone(),
-                CommitteeCategory::GSB,
+                category,
                 None,
             )?);
         }
@@ -489,10 +499,10 @@ fn managing_authority_id(category: CommitteeCategory, key: RegionKey) -> Result<
             key.number
                 .ok_or(EMLError::custom("Missing region id for HSB"))?
         ),
-        CommitteeCategory::GSB => format!(
+        CommitteeCategory::GSB | CommitteeCategory::NBSB => format!(
             "{:04}",
             key.number
-                .ok_or(EMLError::custom("Missing region id for GSB"))?
+                .ok_or_else(|| EMLError::custom(format!("Missing region id for {category}")))?
         ),
     })
 }
@@ -696,6 +706,36 @@ mod tests {
         assert_eq!(gsb_apel.managing_authority_name(), "Apeldoorn");
         assert_eq!(gsb_apel.location(), "Apeldoorn");
         assert_eq!(gsb_apel.district.region_details().unwrap().name, "Arnhem");
+
+        // Only TK elections have an NBSB
+        assert!(details.get_committees(CommitteeCategory::NBSB).is_empty());
+    }
+
+    #[test]
+    fn test_house_of_representatives_election_tree_nbsb() {
+        let definition_str = include_str!("tests/eml110a_test_TK.eml.xml");
+        let definition =
+            ElectionDefinition::parse_eml(definition_str, EMLParsingMode::Strict).unwrap();
+        let details = ElectionTreeDetails::from_definition(&definition).unwrap();
+
+        let nbsb_key = RegionKey {
+            category: RegionCategory::Municipality,
+            number: Some(NBSB_REGION_NUMBER),
+        };
+
+        // Region 9010 is the NBSB, not a GSB
+        let nbsb = details
+            .get_committee(CommitteeCategory::NBSB, None)
+            .expect("Missing NBSB");
+        assert_eq!(nbsb.responsible_region.key, nbsb_key);
+        assert_eq!(nbsb.managing_authority_id, "9010");
+        assert_eq!(nbsb.managing_authority_name(), "NBSB");
+        assert!(
+            details
+                .get_committee(CommitteeCategory::GSB, Some(nbsb_key))
+                .is_none()
+        );
+        assert_eq!(details.get_committees(CommitteeCategory::GSB).len(), 4);
     }
 
     #[test]

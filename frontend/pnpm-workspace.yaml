@@ -6,8 +6,6 @@ allowBuilds:
 blockExoticSubdeps: true
 minimumReleaseAge: 4320
 trustPolicy: no-downgrade
-trustPolicyExclude:
-  - semver@6.3.1
 engineStrict: true
 pmOnFail: error
 strictDepBuilds: true

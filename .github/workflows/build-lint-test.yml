@@ -69,6 +69,8 @@ jobs:
         uses: Swatinem/rust-cache@v2.9.3
         with:
           workspaces: "backend -> target"
+          # Save cache only for main and release branches to prevent cache thrashing
+          save-if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-') }}
       - name: Build
         run: cargo build --verbose --locked --target=x86_64-unknown-linux-musl --no-default-features --features openapi,dev-database,memory-serve,embed-typst,storybook --bin abacus
       - uses: actions/upload-artifact@v7.0.2
@@ -100,6 +102,8 @@ jobs:
         with:
           workspaces: "backend -> target"
           cache-bin: "false"
+          # Save cache only for main and release branches to prevent cache thrashing
+          save-if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-') }}
       - name: Install Binstall
         uses: cargo-bins/cargo-binstall@v1.29.0
       - name: Create empty frontend build dir for memory-serve

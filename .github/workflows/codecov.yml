@@ -44,6 +44,8 @@ jobs:
         with:
           workspaces: "backend -> target"
           cache-bin: "false"
+          # Save cache only for main and release branches to prevent cache thrashing
+          save-if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-') }}
       - name: Install Binstall
         uses: cargo-bins/cargo-binstall@v1.29.0
       - name: Install cargo-llvm-cov

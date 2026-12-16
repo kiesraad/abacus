@@ -12,11 +12,15 @@ export const investigationRoutes: RouteObject[] = [
   {
     Component: InvestigationsLayout,
     children: [
-      { index: true, Component: InvestigationsOverviewPage, handle: { roles: ["administrator", "coordinator_gsb"] } },
+      {
+        index: true,
+        Component: InvestigationsOverviewPage,
+        handle: { roles: ["administrator", "coordinator_gsb", "coordinator_nbsb"] },
+      },
       {
         path: "add",
         Component: AddInvestigationPage,
-        handle: { roles: ["coordinator_gsb"] },
+        handle: { roles: ["coordinator_gsb", "coordinator_nbsb"] },
       },
       {
         path: ":pollingStationId",
@@ -25,17 +29,17 @@ export const investigationRoutes: RouteObject[] = [
           {
             path: "reason",
             Component: InvestigationReasonPage,
-            handle: { roles: ["coordinator_gsb"] },
+            handle: { roles: ["coordinator_gsb", "coordinator_nbsb"] },
           },
           {
             path: "print-corrigendum",
             Component: InvestigationPrintCorrigendumPage,
-            handle: { roles: ["coordinator_gsb"] },
+            handle: { roles: ["coordinator_gsb", "coordinator_nbsb"] },
           },
           {
             path: "findings",
             Component: InvestigationFindingsPage,
-            handle: { roles: ["coordinator_gsb"] },
+            handle: { roles: ["coordinator_gsb", "coordinator_nbsb"] },
           },
         ],
       },

@@ -8,7 +8,7 @@ use std::{fs, path::Path, sync::Arc};
 use chrono::{DateTime, Datelike, Duration, Utc};
 use rcgen::{
     BasicConstraints, CertificateParams, DistinguishedName, DnType, ExtendedKeyUsagePurpose, IsCa,
-    Issuer, KeyPair, KeyUsagePurpose, PKCS_ECDSA_P256_SHA256, date_time_ymd,
+    Issuer, KeyPair, KeyUsagePurpose, PKCS_ECDSA_P384_SHA384, date_time_ymd,
 };
 use rustls_pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer, pem::PemObject};
 
@@ -142,7 +142,7 @@ fn generate_ca(
     cert_pem_path: &Path,
     key_der_path: &Path,
 ) -> Result<(Issuer<'static, KeyPair>, CaCertificate), AppError> {
-    let ca_key = KeyPair::generate_for(&PKCS_ECDSA_P256_SHA256).map_err(tls_err)?;
+    let ca_key = KeyPair::generate_for(&PKCS_ECDSA_P384_SHA384).map_err(tls_err)?;
     let ca_cert = get_ca_params()?.self_signed(&ca_key).map_err(tls_err)?;
     let pem = ca_cert.pem();
     let der = ca_cert.der().as_ref().to_vec();
@@ -180,7 +180,7 @@ fn create_leaf(
     issuer: &Issuer<'_, KeyPair>,
     subjects: &[String],
 ) -> Result<(CertificateDer<'static>, PrivateKeyDer<'static>), AppError> {
-    let leaf_key = KeyPair::generate_for(&PKCS_ECDSA_P256_SHA256).map_err(tls_err)?;
+    let leaf_key = KeyPair::generate_for(&PKCS_ECDSA_P384_SHA384).map_err(tls_err)?;
     let pkcs8 = leaf_key.serialize_der();
 
     let mut params = CertificateParams::new(subjects.to_vec()).map_err(tls_err)?;

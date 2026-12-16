@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "abacus"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "abacus_windows_service",
  "apportionment",
@@ -55,7 +55,7 @@ dependencies = [
 
 [[package]]
 name = "abacus_windows_service"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "tokio",
  "windows-service",
@@ -158,7 +158,7 @@ dependencies = [
 
 [[package]]
 name = "apportionment"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "test-log",
  "tracing",
@@ -1202,7 +1202,7 @@ dependencies = [
 
 [[package]]
 name = "eml_signature"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "aws-lc-rs",
  "chrono",
@@ -2928,7 +2928,7 @@ dependencies = [
 
 [[package]]
 name = "pdf_gen"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "pdf_gen_impl",
  "pdf_gen_types",
@@ -2938,7 +2938,7 @@ dependencies = [
 
 [[package]]
 name = "pdf_gen_impl"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "chrono",
  "pdf_gen_types",
@@ -2949,7 +2949,7 @@ dependencies = [
 
 [[package]]
 name = "pdf_gen_types"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "async_zip",
  "axum",
@@ -5814,7 +5814,7 @@ checksum = "240948bc05c5e7c6dabba28bf89d89ffce3e303022809e73deaefe4f6ec56c66"
 
 [[package]]
 name = "windows_socket"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "socket2",
  "windows-sys 0.61.2",

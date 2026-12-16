@@ -14,6 +14,7 @@ export async function startMockAPI() {
   const { handlers } = await import("./api-mocks/RequestHandlers");
   const { http } = await import("msw");
   const { setupWorker } = await import("msw/browser");
+  const { HttpNetworkFrame } = await import("msw/experimental");
 
   const interceptAll = http.all("/*", async () => {
     await sleep(randInt(200, 400));
@@ -22,7 +23,12 @@ export async function startMockAPI() {
   // https://mswjs.io/docs/api/setup-worker/start#options
   await setupWorker(interceptAll, ...handlers).start({
     quiet: true,
-    onUnhandledRequest(req) {
+    onUnhandledFrame({ frame, defaults }) {
+      if (!(frame instanceof HttpNetworkFrame)) {
+        defaults.warn();
+        return;
+      }
+      const req = frame.data.request;
       const path = new URL(req.url).pathname;
       const ignore = [
         path.startsWith("/app"),

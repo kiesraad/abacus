@@ -200,22 +200,23 @@ describe("OverviewPage", () => {
   });
 
   test("Refetches data every 30 seconds", async () => {
-    vi.useFakeTimers();
+    // Only fake the polling interval, MSW needs real timers to handle requests
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const electionListRequestSpy = spyOnHandler(ElectionListRequestHandler);
     renderOverviewPage("typist_gsb");
 
     // Wait for the page to be loaded
     await vi.waitFor(() => {
       expect(screen.getByRole("heading", { level: 1, name: "Verkiezingen" })).toBeVisible();
+      expect(electionListRequestSpy).toHaveBeenCalledTimes(1);
     });
-
-    const electionListRequestSpy = spyOnHandler(ElectionListRequestHandler);
 
     // Test 3 intervals of 30 seconds each
     for (let i = 1; i <= 3; i++) {
       vi.advanceTimersByTime(30_000);
 
       await vi.waitFor(() => {
-        expect(electionListRequestSpy).toHaveBeenCalledTimes(i);
+        expect(electionListRequestSpy).toHaveBeenCalledTimes(1 + i);
       });
     }
 

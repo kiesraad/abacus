@@ -13,7 +13,7 @@ import {
 } from "@/testing/api-mocks/RequestHandlers";
 import { getCertificateMockData, getSubCommitteeMockData } from "@/testing/api-mocks/SubCommitteeMockData";
 import { server } from "@/testing/server";
-import { render, screen } from "@/testing/test-utils";
+import { render, screen, waitFor } from "@/testing/test-utils";
 import type { SubCommittee } from "@/types/generated/openapi";
 import { SubCommitteeKeysDetailPage } from "./SubCommitteeKeysDetailPage";
 
@@ -225,7 +225,9 @@ describe("SubCommitteeKeysDetailPage", () => {
 
     await user.click(deleteButton);
 
-    expect(navigate).toHaveBeenCalledWith("/elections/2/sub-committees");
+    await waitFor(() => {
+      expect(navigate).toHaveBeenCalledWith("/elections/2/sub-committees");
+    });
     expect(pushMessage).toHaveBeenCalledExactlyOnceWith({
       title: "Publieke sleutel Diemen verwijderd",
       text: undefined,

@@ -3,6 +3,7 @@ import path from "node:path";
 import react from "@vitejs/plugin-react";
 import browserslist from "browserslist";
 import { browserslistToTargets } from "lightningcss";
+import { msw } from "msw/vite";
 import { defineConfig, type UserConfig } from "vite";
 
 import pkgjson from "./package.json" with { type: "json" };
@@ -82,7 +83,8 @@ export default defineConfig(({ command }) => {
   }
 
   return {
-    plugins: [react()],
+    // Serve and emit the MSW worker script, startMockAPI() sets up the worker itself
+    plugins: [react(), mswEnabled && msw({ mode: "worker-only" })],
     build: {
       outDir: path.resolve(import.meta.dirname, "dist"),
       emptyOutDir: true,

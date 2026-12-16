@@ -51,7 +51,6 @@ export default defineConfig((configEnv) =>
           exclude: [
             "*.config.ts",
             "*.config.mjs",
-            "mockServiceWorker.js",
             "e2e-tests/**",
             "**/*.e2e.ts",
             "**/*.json",

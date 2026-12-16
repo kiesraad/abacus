@@ -24,7 +24,7 @@ expect.extend(matchers);
 
 beforeAll(() => {
   server.listen({
-    onUnhandledRequest: "error",
+    onUnhandledFrame: "error",
   });
 
   // mock scrollIntoView, used in progresslist

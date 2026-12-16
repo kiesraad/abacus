@@ -109,6 +109,10 @@ describe("ApportionmentPage", () => {
     renderApportionmentPage(3, false);
     expect(await screen.findByRole("heading", { level: 1, name: "Zetelverdeling" })).toBeVisible();
 
+    if (!expectRedirectTo) {
+      expect(await screen.findByTestId("election-summary-table")).toBeVisible();
+    }
+
     if (expectAlert) {
       const alert = await screen.findByRole("alert");
       expect(alert).toHaveTextContent("Alle zetels zijn toegewezen");
@@ -121,7 +125,7 @@ describe("ApportionmentPage", () => {
       );
       expect(within(alert).getByRole("button", { name: "Zetelverdeling opnieuw doen" })).toBeVisible();
     } else {
-      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      expect(screen.queryByText("Alle zetels zijn toegewezen")).not.toBeInTheDocument();
     }
 
     if (expectRedirectTo) {

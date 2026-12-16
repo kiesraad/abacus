@@ -143,7 +143,7 @@ mod user_list {
         );
         let body: serde_json::Value = response.json().await.unwrap();
         let users = body["users"].as_array().unwrap();
-        assert_eq!(users.len(), 14);
+        assert_eq!(users.len(), 18);
         assert!(users.iter().any(|ps| {
             [
                 "admin1",

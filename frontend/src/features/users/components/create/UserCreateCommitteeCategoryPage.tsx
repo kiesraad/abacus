@@ -24,7 +24,7 @@ export function UserCreateCommitteeCategoryPage() {
     event.preventDefault();
     const formData = new StringFormData(event.currentTarget);
     const committeeCategoryValue = formData.getString("committee-category");
-    if (committeeCategoryValue !== "csb" && committeeCategoryValue !== "hsb" && committeeCategoryValue !== "gsb") {
+    if (committeeCategoryValue !== "csb" && committeeCategoryValue !== "hsb" && committeeCategoryValue !== "gsb" && committeeCategoryValue !== "nbsb") {
       setError(t("users.mandatory"));
       return;
     }
@@ -78,6 +78,13 @@ export function UserCreateCommitteeCategoryPage() {
                   defaultValue="csb"
                   defaultChecked={committeeCategory === "csb"}
                   label={t("committee_category.CSB.full")}
+                />
+                <ChoiceList.Radio
+                  id="committee-category-nbsb"
+                  name="committee-category"
+                  defaultValue="nbsb"
+                  defaultChecked={committeeCategory === "nbsb"}
+                  label={t("committee_category.NBSB.full")}
                 />
               </ChoiceList>
             </FormLayout.Section>

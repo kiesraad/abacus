@@ -423,6 +423,21 @@ export const getElectionMockData = (
       return getHSBElectionMockData(election, committeeSession);
     case "CSB":
       return getCSBElectionMockData(election, committeeSession);
+    case "NBSB":
+      return getGSBElectionMockData(
+        {
+          ...baseElectionTK,
+          id: 1,
+          committee_category: "NBSB",
+          counting_method: undefined,
+          authority_id: "9010",
+          authority_name: "NBSB",
+          number_of_voters: 0,
+          ...election,
+        },
+        committeeSession,
+        investigations,
+      );
   }
 };
 
@@ -547,6 +562,8 @@ export function electionImportMockResponse({
         number_of_voters: 2000,
         political_groups: politicalGroupsMockData,
       };
+    case "NBSB":
+      throw new Error("NBSB mock data is not implemented yet (#4526)");
   }
 }
 
@@ -650,6 +667,8 @@ export function electionImportValidateMockResponse({
         election: baseElection,
         hash: redactedHash,
       };
+    case "NBSB":
+      throw new Error("NBSB mock data is not implemented yet (#4526)");
     case "GSB": {
       const gsb = gsbListMockData.find((region) => region.key.number === selectedRegion?.number);
       return {

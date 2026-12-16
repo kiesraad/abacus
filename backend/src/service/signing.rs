@@ -335,11 +335,13 @@ async fn create_keypair(
     Ok(keypair)
 }
 
-async fn generate_keypair(
+/// The committee in the certificate subject of the given election
+fn signing_committee(
     election: &ElectionWithPoliticalGroups,
-) -> Result<SigningKeyPair, SigningServiceError> {
-    let committee = match election.committee_category {
-        CommitteeCategory::GSB => Committee::Gsb {
+) -> Result<Committee, SigningServiceError> {
+    Ok(match election.committee_category {
+        // For NBSB, OSV2020-U uses `UID=PSB9010`, `CN=Gemeente NBSB` and `L=NBSB`.
+        CommitteeCategory::GSB | CommitteeCategory::NBSB => Committee::Gsb {
             authority_id: election.authority_id.clone(),
             authority_name: election.authority_name.clone(),
         },
@@ -351,12 +353,16 @@ async fn generate_keypair(
             "Cannot generate keypair for {}",
             election.committee_category
         )))?,
-    };
+    })
+}
 
+async fn generate_keypair(
+    election: &ElectionWithPoliticalGroups,
+) -> Result<SigningKeyPair, SigningServiceError> {
     let subject = CertificateSubject::new(
         election.election_id.clone(),
         env!("ABACUS_GIT_VERSION"),
-        committee,
+        signing_committee(election)?,
     );
 
     let valid_from = Utc::now().date_naive();
@@ -497,6 +503,21 @@ mod tests {
             None,
         )
         .await;
+    }
+
+    #[test]
+    fn signing_committee_nbsb() {
+        let mut election = election_fixture(
+            ElectionCategory::HouseOfRepresentatives,
+            CommitteeCategory::NBSB,
+            &[],
+        );
+        election.authority_name = "NBSB".to_string();
+
+        let committee = signing_committee(&election).unwrap();
+        assert_eq!(committee.uid(), "PSB9010");
+        assert_eq!(committee.locality(), "NBSB");
+        assert_eq!(committee.common_name(), "Gemeente NBSB");
     }
 
     #[test(sqlx::test)]

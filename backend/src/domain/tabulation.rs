@@ -346,6 +346,7 @@ impl CommitteeSpecificTotals {
             CommitteeCategory::CSB => CommitteeSpecificTotals::CSB {
                 number_of_voters: 0,
             },
+            CommitteeCategory::NBSB => todo!("NBSB totals (#4453)"),
         }
     }
 

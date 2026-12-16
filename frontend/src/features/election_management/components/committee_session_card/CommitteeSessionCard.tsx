@@ -60,6 +60,7 @@ function renderButtonLinks(committeeCategory: CommitteeCategory, props: ButtonLi
     case "HSB":
       return <ButtonLinksHSB {...props} />;
     case "GSB":
+    case "NBSB":
       return <ButtonLinksGSB {...props} />;
   }
 }

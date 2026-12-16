@@ -37,6 +37,7 @@ fn valid_empty_result(committee_category: CommitteeCategory) -> Results {
     match committee_category {
         CommitteeCategory::GSB => Results::CSOFirstSession(valid_empty_cso_result()),
         CommitteeCategory::CSB | CommitteeCategory::HSB => Results::GSB(valid_empty_gsb_result()),
+        CommitteeCategory::NBSB => todo!("NBSB results (#4528)"),
     }
 }
 
@@ -107,6 +108,7 @@ fn valid_counted_result(committee_category: CommitteeCategory) -> Results {
             votes_counts,
             ..valid_empty_gsb_result()
         }),
+        CommitteeCategory::NBSB => todo!("NBSB results (#4528)"),
     }
 }
 
@@ -145,6 +147,7 @@ fn invalid_result(committee_category: CommitteeCategory) -> Results {
             votes_counts,
             ..valid_empty_gsb_result()
         }),
+        CommitteeCategory::NBSB => todo!("NBSB results (#4528)"),
     }
 }
 
@@ -192,6 +195,7 @@ fn election(committee_category: CommitteeCategory) -> ElectionWithPoliticalGroup
         counting_method: match committee_category {
             CommitteeCategory::GSB => Some(VoteCountingMethod::CSO),
             CommitteeCategory::CSB | CommitteeCategory::HSB => None,
+            CommitteeCategory::NBSB => todo!("NBSB results (#4528)"),
         },
         election_id: "GR2025_TestLocation".to_string(),
         location: "Test Location".to_string(),
@@ -199,6 +203,7 @@ fn election(committee_category: CommitteeCategory) -> ElectionWithPoliticalGroup
             CommitteeCategory::GSB => "0000".to_string(),
             CommitteeCategory::HSB => "HSB0".to_string(),
             CommitteeCategory::CSB => "CSB".to_string(),
+            CommitteeCategory::NBSB => "9010".to_string(),
         },
         authority_name: "Test".to_string(),
         authority_region: "Test".to_string(),

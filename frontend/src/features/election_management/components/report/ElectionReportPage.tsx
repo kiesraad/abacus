@@ -23,6 +23,7 @@ import type { ElectionReportSectionProps } from "./utils";
 function ReportSection(props: ElectionReportSectionProps) {
   switch (props.election.committee_category) {
     case "GSB":
+    case "NBSB":
       return <GSBElectionReportSection {...props} />;
     case "HSB":
       return <HSBElectionReportSection {...props} />;

@@ -334,7 +334,7 @@ pub async fn list_results_for_committee_session(
     let committee_session = committee_session_repo::get(&mut tx, committee_session_id).await?;
     let election = election_repo::get(&mut tx, committee_session.election_id).await?;
     let results = match election.committee_category {
-        CommitteeCategory::GSB => {
+        CommitteeCategory::GSB | CommitteeCategory::NBSB => {
             list_results_for_gsb_committee_session(&mut tx, committee_session_id).await?
         }
         CommitteeCategory::CSB | CommitteeCategory::HSB => {

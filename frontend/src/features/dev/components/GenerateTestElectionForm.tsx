@@ -152,17 +152,20 @@ export function GenerateTestElectionForm() {
           <>
             <ChoiceList>
               <ChoiceList.Legend>{t("election.committee_category.title")}</ChoiceList.Legend>
-              {committeeCategoryValues.map((committeeCategory, index) => (
-                <ChoiceList.Radio
-                  id={committeeCategory}
-                  key={committeeCategory}
-                  name="committee_category"
-                  defaultChecked={index === 0}
-                  defaultValue={committeeCategory}
-                  label={t(`committee_category.${committeeCategory}.full`)}
-                  onChange={handleRadioChange}
-                />
-              ))}
+              {/* TODO #4532: generate NBSB test elections */}
+              {committeeCategoryValues
+                .filter((committeeCategory) => committeeCategory !== "NBSB")
+                .map((committeeCategory, index) => (
+                  <ChoiceList.Radio
+                    id={committeeCategory}
+                    key={committeeCategory}
+                    name="committee_category"
+                    defaultChecked={index === 0}
+                    defaultValue={committeeCategory}
+                    label={t(`committee_category.${committeeCategory}.full`)}
+                    onChange={handleRadioChange}
+                  />
+                ))}
             </ChoiceList>
             {formState.committee_category === "GSB" && (
               <ChoiceList>

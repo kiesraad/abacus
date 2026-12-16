@@ -137,6 +137,7 @@ impl Results {
             (CommitteeCategory::CSB, true) | (CommitteeCategory::HSB, true) => {
                 unreachable!("CSB and HSB cannot have a next session")
             }
+            (CommitteeCategory::NBSB, _) => todo!("NBSB results (#4528)"),
         }
     }
 

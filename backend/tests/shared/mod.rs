@@ -350,6 +350,7 @@ pub async fn create_any_result(
             CommitteeCategory::GSB => FixtureUser::TypistGSB,
             CommitteeCategory::HSB => FixtureUser::TypistHSB,
             CommitteeCategory::CSB => FixtureUser::TypistCSB,
+            CommitteeCategory::NBSB => todo!("NBSB typists (#4524)"),
         },
     )
     .await;
@@ -365,6 +366,7 @@ pub async fn create_any_result(
                 None => panic!("Invalid election {election_id:?}"),
             },
             CommitteeCategory::CSB | CommitteeCategory::HSB => example_gsb_data_entry(None),
+            CommitteeCategory::NBSB => todo!("NBSB results (#4528)"),
         },
     )
     .await;
@@ -374,6 +376,7 @@ pub async fn create_any_result(
             CommitteeCategory::GSB => FixtureUser::Typist2GSB,
             CommitteeCategory::HSB => FixtureUser::Typist2HSB,
             CommitteeCategory::CSB => FixtureUser::Typist2CSB,
+            CommitteeCategory::NBSB => todo!("NBSB typists (#4524)"),
         },
     )
     .await;
@@ -389,6 +392,7 @@ pub async fn create_any_result(
                 None => panic!("Invalid election {election_id:?}"),
             },
             CommitteeCategory::CSB | CommitteeCategory::HSB => example_gsb_data_entry(None),
+            CommitteeCategory::NBSB => todo!("NBSB results (#4528)"),
         },
     )
     .await;
@@ -441,6 +445,7 @@ pub async fn create_any_result_with_non_example_data_entry(
             CommitteeCategory::GSB => FixtureUser::TypistGSB,
             CommitteeCategory::HSB => FixtureUser::TypistHSB,
             CommitteeCategory::CSB => FixtureUser::TypistCSB,
+            CommitteeCategory::NBSB => todo!("NBSB typists (#4524)"),
         },
     )
     .await;
@@ -451,6 +456,7 @@ pub async fn create_any_result_with_non_example_data_entry(
             CommitteeCategory::GSB => FixtureUser::Typist2GSB,
             CommitteeCategory::HSB => FixtureUser::Typist2HSB,
             CommitteeCategory::CSB => FixtureUser::Typist2CSB,
+            CommitteeCategory::NBSB => todo!("NBSB typists (#4524)"),
         },
     )
     .await;

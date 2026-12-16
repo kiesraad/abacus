@@ -41,6 +41,7 @@ impl AsAuditEvent for ApportionmentStateChangeEvent {
 struct ApportionmentStateChange {
     election_id: ElectionId,
     state: String,
+    apportionment_details: ApportionmentState,
 }
 
 /// Checks preconditions for getting the apportionment state and returns stored state,
@@ -92,6 +93,7 @@ pub async fn update_state(
             &ApportionmentStateChangeEvent(ApportionmentStateChange {
                 election_id,
                 state: state.to_string(),
+                apportionment_details: state.clone(),
             }),
             None,
         )
@@ -453,6 +455,10 @@ mod tests {
             serde_json::json!({
                 "election_id": ELECTION_ID,
                 "state": "RegisteringDeceasedCandidates",
+                "apportionment_details": {
+                  "deceased_candidates": [{"candidate_number": 4, "pg_number": 4}],
+                  "type": "RegisteringDeceasedCandidates"
+                }
             }),
             None,
         )

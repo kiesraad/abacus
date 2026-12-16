@@ -19,7 +19,7 @@ use crate::{
         RemainderAssignment,
     },
     structs::{
-        AbsoluteMajorityDrawingLots, CandidateNominationInput, DeceasedCandidates,
+        AbsoluteMajorityDrawingLots, CandidateNominationInput, CandidateVotes, DeceasedCandidates,
         ListDrawingLotsVariant, ListNumber,
     },
 };
@@ -254,9 +254,15 @@ fn get_number_of_candidates<T: ListVotes>(
         .find(|list_votes| list_votes.number() == list_number)
         .expect("List votes exists");
 
-    let deceased_count = deceased_candidates.get(&list_number).map_or(0, |v| v.len());
-    u32::try_from(list_votes.candidate_votes().len() - deceased_count)
-        .expect("Number of candidates fits in u32")
+    // Only count candidates that are on the list and not deceased
+    let deceased = deceased_candidates.get(&list_number);
+    let candidate_count = list_votes
+        .candidate_votes()
+        .iter()
+        .filter(|cv| !deceased.is_some_and(|numbers| numbers.contains(&cv.number())))
+        .count();
+
+    u32::try_from(candidate_count).expect("Number of candidates fits in u32")
 }
 
 /// Returns a vector with tuples of list numbers and how many more seats it was assigned
@@ -539,6 +545,18 @@ pub(crate) mod tests {
             assert_eq!(
                 get_number_of_candidates(&list_votes, 1, &deceased_candidates),
                 0
+            );
+        }
+
+        #[test]
+        fn test_does_not_count_invalid_deceased_candidates() {
+            let list_votes = [ListVotesMock::from_test_data_auto(1, vec![100, 80])];
+
+            let deceased_candidates = HashMap::from([(1, HashSet::from([2, 3, 4, 5, 6, 7, 8]))]);
+
+            assert_eq!(
+                get_number_of_candidates(&list_votes, 1, &deceased_candidates),
+                1
             );
         }
 

@@ -120,6 +120,7 @@ pub enum AuditEventType {
     FileCreated,
     FileDeleted,
     // apportionment
+    ApportionmentError,
     ApportionmentProcessed,
     ApportionmentStateUpdated,
     // investigation events

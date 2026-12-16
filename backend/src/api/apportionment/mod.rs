@@ -12,17 +12,19 @@ pub use self::{
     structs::{ApportionmentInputData, ElectionApportionmentResponse},
 };
 use crate::{
-    APIError, AppState,
+    APIError, AppState, AsAuditEvent, AuditEventLevel, AuditEventType,
     api::middleware::authentication::RouteAuthorization,
-    domain::role::Role,
+    domain::{apportionment_state::DeceasedCandidate, election::ElectionId, role::Role},
     error::{ApiErrorResponse, ErrorReference, ErrorResponse},
 };
+use serde::Serialize;
 
 /// Errors that can occur before apportionment
 #[derive(Debug, Clone, PartialEq)]
 pub enum ApportionmentApiError {
     ApportionmentNotCompleted,
     CommitteeSessionNotCompleted,
+    InvalidDeceasedCandidate,
     InvalidLotDrawing(String),
     InvalidState(String),
     NotCSBElection,
@@ -49,6 +51,14 @@ impl ApiErrorResponse for ApportionmentApiError {
                 ErrorResponse::new(
                     "Committee session not completed",
                     ErrorReference::ApportionmentCommitteeSessionNotCompleted,
+                    false,
+                ),
+            ),
+            ApportionmentApiError::InvalidDeceasedCandidate => (
+                StatusCode::UNPROCESSABLE_ENTITY,
+                ErrorResponse::new(
+                    "Invalid deceased candidate given",
+                    ErrorReference::InvalidDeceasedCandidate,
                     false,
                 ),
             ),
@@ -108,6 +118,19 @@ impl From<ApportionmentApiError> for APIError {
     fn from(err: ApportionmentApiError) -> Self {
         APIError::Delegated(Box::new(err))
     }
+}
+
+#[derive(Serialize)]
+pub struct ApportionmentError(pub InvalidDeceasedCandidateAuditData);
+impl AsAuditEvent for ApportionmentError {
+    const EVENT_TYPE: AuditEventType = AuditEventType::ApportionmentError;
+    const EVENT_LEVEL: AuditEventLevel = AuditEventLevel::Error;
+}
+
+#[derive(Serialize)]
+pub struct InvalidDeceasedCandidateAuditData {
+    pub election_id: ElectionId,
+    pub deceased_candidate: DeceasedCandidate,
 }
 
 pub fn router() -> OpenApiRouter<AppState> {

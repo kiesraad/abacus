@@ -5,7 +5,12 @@ export function isAdministrator(role?: Role) {
 }
 
 export function isCoordinator(role?: Role) {
-  return role === "coordinator_gsb" || role === "coordinator_hsb" || role === "coordinator_csb" || role === "coordinator_nbsb";
+  return (
+    role === "coordinator_gsb" ||
+    role === "coordinator_hsb" ||
+    role === "coordinator_csb" ||
+    role === "coordinator_nbsb"
+  );
 }
 
 export function isTypist(role?: Role) {

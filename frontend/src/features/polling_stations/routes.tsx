@@ -10,13 +10,25 @@ export const pollingStationsRoutes: RouteObject[] = [
   {
     Component: PollingStationsLayout,
     children: [
-      { index: true, Component: PollingStationListPage, handle: { roles: ["administrator", "coordinator_gsb"] } },
-      { path: "create", Component: PollingStationCreatePage, handle: { roles: ["administrator", "coordinator_gsb"] } },
-      { path: "import", Component: PollingStationImportPage, handle: { roles: ["administrator", "coordinator_gsb"] } },
+      {
+        index: true,
+        Component: PollingStationListPage,
+        handle: { roles: ["administrator", "coordinator_gsb", "coordinator_nbsb"] },
+      },
+      {
+        path: "create",
+        Component: PollingStationCreatePage,
+        handle: { roles: ["administrator", "coordinator_gsb", "coordinator_nbsb"] },
+      },
+      {
+        path: "import",
+        Component: PollingStationImportPage,
+        handle: { roles: ["administrator", "coordinator_gsb", "coordinator_nbsb"] },
+      },
       {
         path: ":pollingStationId/update",
         Component: PollingStationUpdatePage,
-        handle: { roles: ["administrator", "coordinator_gsb"] },
+        handle: { roles: ["administrator", "coordinator_gsb", "coordinator_nbsb"] },
       },
     ],
   },

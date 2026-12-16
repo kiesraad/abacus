@@ -15,7 +15,9 @@ export const usersRoutes: RouteObject[] = [
       {
         index: true,
         Component: UserListPage,
-        handle: { roles: ["administrator", "coordinator_csb", "coordinator_hsb", "coordinator_gsb"] },
+        handle: {
+          roles: ["administrator", "coordinator_csb", "coordinator_hsb", "coordinator_gsb", "coordinator_nbsb"],
+        },
       },
       {
         path: "create",
@@ -24,29 +26,39 @@ export const usersRoutes: RouteObject[] = [
           {
             index: true,
             Component: UserCreateRolePage,
-            handle: { roles: ["administrator", "coordinator_csb", "coordinator_hsb", "coordinator_gsb"] },
+            handle: {
+              roles: ["administrator", "coordinator_csb", "coordinator_hsb", "coordinator_gsb", "coordinator_nbsb"],
+            },
           },
           {
             path: "type",
             Component: UserCreateTypePage,
-            handle: { roles: ["administrator", "coordinator_csb", "coordinator_hsb", "coordinator_gsb"] },
+            handle: {
+              roles: ["administrator", "coordinator_csb", "coordinator_hsb", "coordinator_gsb", "coordinator_nbsb"],
+            },
           },
           {
             path: "committee",
             Component: UserCreateCommitteeCategoryPage,
-            handle: { roles: ["administrator", "coordinator_csb", "coordinator_hsb", "coordinator_gsb"] },
+            handle: {
+              roles: ["administrator", "coordinator_csb", "coordinator_hsb", "coordinator_gsb", "coordinator_nbsb"],
+            },
           },
           {
             path: "details",
             Component: UserCreateDetailsPage,
-            handle: { roles: ["administrator", "coordinator_csb", "coordinator_hsb", "coordinator_gsb"] },
+            handle: {
+              roles: ["administrator", "coordinator_csb", "coordinator_hsb", "coordinator_gsb", "coordinator_nbsb"],
+            },
           },
         ],
       },
       {
         path: ":userId/update",
         Component: UserUpdatePage,
-        handle: { roles: ["administrator", "coordinator_csb", "coordinator_hsb", "coordinator_gsb"] },
+        handle: {
+          roles: ["administrator", "coordinator_csb", "coordinator_hsb", "coordinator_gsb", "coordinator_nbsb"],
+        },
       },
     ],
   },

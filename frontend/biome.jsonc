@@ -46,7 +46,6 @@
       "!dist-storybook/**",
       "!playwright-report/**",
       "!eslint.config.js",
-      "!mockServiceWorker.js",
       "!vitest.shims.d.ts"
     ],
     "domains": {

@@ -1,0 +1,62 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT\n            user_id as \"id!: u32\",\n            user_fullname as \"fullname!: String\",\n            username as \"username!: String\",\n            user_role as \"role!: Role\"\n        FROM audit_log\n        WHERE user_id IS NOT NULL\n            AND user_fullname IS NOT NULL\n            AND username IS NOT NULL\n            AND user_role IS NOT NULL\n        GROUP BY user_id\n        ORDER BY username",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!: u32",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "audit_log",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "name": "fullname!: String",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audit_log",
+            "name": "user_fullname"
+          }
+        }
+      },
+      {
+        "name": "username!: String",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audit_log",
+            "name": "username"
+          }
+        }
+      },
+      {
+        "name": "role!: Role",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audit_log",
+            "name": "user_role"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "179fb46981589a16729471b919fa50415d7ba0bcc134a4103c307a79b2414ecc"
+}

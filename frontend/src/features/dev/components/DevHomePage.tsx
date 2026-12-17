@@ -167,6 +167,12 @@ const users: Record<string, [string, string, string][]> = {
     ["typist5", "Typist5Password05", `${t("typist_hsb")} 5`],
     ["typist6", "Typist6Password06", `${t("typist_hsb")} 6`],
   ],
+  NBSB: [
+    ["coordinator7", "Coordinator7Password07", `${t("coordinator_nbsb")} 7`],
+    ["coordinator8", "Coordinator8Password08", `${t("coordinator_nbsb")} 8`],
+    ["typist7", "Typist7Password07", `${t("typist_nbsb")} 7`],
+    ["typist8", "Typist8Password08", `${t("typist_nbsb")} 8`],
+  ],
 };
 
 function DevLinks() {

@@ -11,12 +11,12 @@ export const detailRoutes: RouteObject[] = [
       {
         index: true,
         Component: DetailIndexPage,
-        handle: { roles: ["coordinator_csb", "coordinator_hsb", "coordinator_gsb"] },
+        handle: { roles: ["coordinator_csb", "coordinator_hsb", "coordinator_gsb", "coordinator_nbsb"] },
       },
       {
         path: ":sectionId",
         Component: DetailSectionPage,
-        handle: { roles: ["coordinator_csb", "coordinator_hsb", "coordinator_gsb"] },
+        handle: { roles: ["coordinator_csb", "coordinator_hsb", "coordinator_gsb", "coordinator_nbsb"] },
       },
     ],
   },

@@ -20,6 +20,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         CoordinatorCSB,
         CoordinatorHSB,
         CoordinatorGSB,
+        CoordinatorNBSB,
     ];
 
     OpenApiRouter::default()

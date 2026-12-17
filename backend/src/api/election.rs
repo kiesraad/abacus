@@ -52,7 +52,7 @@ pub fn router() -> OpenApiRouter<AppState> {
 
     const ALL_ROLES: &[Role] = Role::VARIANTS;
     const ADMIN: &[Role] = &[Administrator];
-    const ADMIN_GSB_COORDINATOR: &[Role] = &[Administrator, CoordinatorGSB];
+    const ADMIN_GSB_COORDINATOR: &[Role] = &[Administrator, CoordinatorGSB, CoordinatorNBSB];
     const HSB_CSB_COORDINATOR: &[Role] = &[CoordinatorHSB, CoordinatorCSB];
 
     OpenApiRouter::default()
@@ -174,6 +174,7 @@ pub async fn election_list(
         Role::CoordinatorCSB | Role::TypistCSB => Some(CommitteeCategory::CSB),
         Role::CoordinatorHSB | Role::TypistHSB => Some(CommitteeCategory::HSB),
         Role::CoordinatorGSB | Role::TypistGSB => Some(CommitteeCategory::GSB),
+        Role::CoordinatorNBSB | Role::TypistNBSB => Some(CommitteeCategory::NBSB),
         Role::Administrator => None,
     };
 

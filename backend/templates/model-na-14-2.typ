@@ -27,8 +27,7 @@
   is_municipality[Gemeentelijk stembureau][Stembureau voor het openbaar lichaam],
   [#get_election_title(input.election), #format_date(input.election.election_date)],
   [
-    Gecorrigeerde telresultaten per lijst en kandidaat –
-    Model Na 14-2
+    Gecorrigeerde telresultaten per lijst en kandidaat – Model Na 14-2
   ],
 )
 

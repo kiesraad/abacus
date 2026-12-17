@@ -76,7 +76,7 @@ for (const variant of gsbVariants) {
       await uploadCandidatesAndInputHash(page, eml230b);
 
       // upload polling stations
-      await uploadPollingStations(page);
+      await uploadPollingStations(page, "Importeer stembureaus gemeente Test");
 
       // Counting method page
       const countingMethodPage = new CountingMethodTypePgObj(page);
@@ -88,7 +88,7 @@ for (const variant of gsbVariants) {
 
       // Number of voters page
       const numberOfVotersPage = new NumberOfVotersPgObj(page);
-      await expect(numberOfVotersPage.header).toBeVisible();
+      await expect(numberOfVotersPage.getHeaderByName("Hoeveel kiesgerechtigden telt het GSB?")).toBeVisible();
       await expect(numberOfVotersPage.hint).toBeVisible();
       await numberOfVotersPage.next.click();
 
@@ -106,7 +106,7 @@ for (const variant of gsbVariants) {
 
       // Now go back and fill the number of voters with a custom value
       await page.goBack();
-      await expect(numberOfVotersPage.header).toBeVisible();
+      await expect(numberOfVotersPage.getHeaderByName("Hoeveel kiesgerechtigden telt het GSB?")).toBeVisible();
       await expect(numberOfVotersPage.hint).toBeVisible();
       await numberOfVotersPage.input.fill("1234");
       await numberOfVotersPage.next.click();
@@ -156,7 +156,7 @@ for (const variant of gsbVariants) {
 
       // skip polling stations
       const uploadPollingStationsPage = new UploadPollingStationsFilePgObj(page);
-      await expect(uploadPollingStationsPage.header).toBeVisible();
+      await expect(uploadPollingStationsPage.getHeaderByName("Importeer stembureaus")).toBeVisible();
       await uploadPollingStationsPage.skipButton.click();
 
       // Counting method page
@@ -167,7 +167,7 @@ for (const variant of gsbVariants) {
 
       // Number of voters page
       const numberOfVotersPage = new NumberOfVotersPgObj(page);
-      await expect(numberOfVotersPage.header).toBeVisible();
+      await expect(numberOfVotersPage.getHeaderByName("Hoeveel kiesgerechtigden telt het GSB?")).toBeVisible();
       await expect(numberOfVotersPage.hint).toBeHidden();
       await numberOfVotersPage.next.click();
 
@@ -237,12 +237,12 @@ test.describe("TK NBSB election creation", () => {
 
     // skip polling stations
     const uploadPollingStationsPage = new UploadPollingStationsFilePgObj(page);
-    await expect(uploadPollingStationsPage.header).toBeVisible();
+    await expect(uploadPollingStationsPage.getHeaderByName("Importeer briefstembureaus")).toBeVisible();
     await uploadPollingStationsPage.skipButton.click();
 
     // Number of voters page
     const numberOfVotersPage = new NumberOfVotersPgObj(page);
-    await expect(numberOfVotersPage.header).toBeVisible();
+    await expect(numberOfVotersPage.getHeaderByName("Hoeveel kiesgerechtigden telt het NBSB?")).toBeVisible();
     await expect(numberOfVotersPage.hint).toBeHidden();
     await numberOfVotersPage.next.click();
 
@@ -606,7 +606,7 @@ test.describe("navigation", () => {
 
     // Now we should be at the polling station upload page
     const uploadPollingStationsPage = new UploadPollingStationsFilePgObj(page);
-    await expect(uploadPollingStationsPage.header).toBeVisible();
+    await expect(uploadPollingStationsPage.getHeaderByName("Importeer stembureaus")).toBeVisible();
 
     // Back button
     await page.goBack();
@@ -637,7 +637,7 @@ test.describe("navigation", () => {
 
     // Now we should be at the polling station upload page
     const uploadPollingStationsPage = new UploadPollingStationsFilePgObj(page);
-    await expect(uploadPollingStationsPage.header).toBeVisible();
+    await expect(uploadPollingStationsPage.getHeaderByName("Importeer stembureaus")).toBeVisible();
 
     // Now upload a new election
     const uploadElectionDefinitionPage = new UploadElectionDefinitionPgObj(page);
@@ -670,7 +670,7 @@ test.describe("navigation", () => {
     await uploadCandidatesAndInputHash(page, eml230b);
 
     // upload polling stations
-    await uploadPollingStations(page);
+    await uploadPollingStations(page, "Importeer stembureaus gemeente Test");
 
     // Counting method page
     const countingMethodPage = new CountingMethodTypePgObj(page);
@@ -680,7 +680,7 @@ test.describe("navigation", () => {
 
     // Number of voters page
     const numberOfVotersPage = new NumberOfVotersPgObj(page);
-    await expect(numberOfVotersPage.header).toBeVisible();
+    await expect(numberOfVotersPage.getHeaderByName("Hoeveel kiesgerechtigden telt het GSB?")).toBeVisible();
     await numberOfVotersPage.next.click();
 
     // Now we should be at the check and save page
@@ -715,7 +715,7 @@ test.describe("polling stations", () => {
 
     await uploadCandidatesAndInputHash(page, eml230b);
 
-    await uploadPollingStations(page, eml110b_zero_voters);
+    await uploadPollingStations(page, "Importeer stembureaus gemeente Test", eml110b_zero_voters);
 
     const countingMethodPage = new CountingMethodTypePgObj(page);
     await expect(countingMethodPage.getHeader("Test")).toBeVisible();
@@ -723,7 +723,7 @@ test.describe("polling stations", () => {
     await countingMethodPage.next.click();
 
     const numberOfVotersPage = new NumberOfVotersPgObj(page);
-    await expect(numberOfVotersPage.header).toBeVisible();
+    await expect(numberOfVotersPage.getHeaderByName("Hoeveel kiesgerechtigden telt het GSB?")).toBeVisible();
     await expect(numberOfVotersPage.input).toHaveValue("");
     await numberOfVotersPage.input.fill("45678");
     await numberOfVotersPage.next.click();
@@ -758,7 +758,7 @@ test.describe("polling stations", () => {
 
     // upload wrong file
     const uploadPollingStationsPage = new UploadPollingStationsFilePgObj(page);
-    await expect(uploadPollingStationsPage.header).toBeVisible();
+    await expect(uploadPollingStationsPage.getHeaderByName("Importeer stembureaus")).toBeVisible();
     await uploadPollingStationsPage.uploadFile(eml110a.path);
     await expect(uploadPollingStationsPage.fieldset).toContainText(eml110a.filename);
     await expect(uploadPollingStationsPage.invalidFileAlert).toBeVisible();

@@ -283,7 +283,7 @@ for (const variant of variants) {
 
       await uploadCandidatesAndInputHash(page, variant.candidateDefinition);
 
-      await uploadPollingStations(page, eml110b_single);
+      await uploadPollingStations(page, `Importeer stembureaus gemeente ${variant.regionName}`, eml110b_single);
 
       const countingMethodPage = new CountingMethodTypePgObj(page);
       await expect(countingMethodPage.getHeader(variant.regionName)).toBeVisible();
@@ -297,7 +297,7 @@ for (const variant of variants) {
       await countingMethodPage.next.click();
 
       const numberOfVotersPage = new NumberOfVotersPgObj(page);
-      await expect(numberOfVotersPage.header).toBeVisible();
+      await expect(numberOfVotersPage.getHeaderByName("Hoeveel kiesgerechtigden telt het GSB?")).toBeVisible();
       await expect(numberOfVotersPage.input).toHaveValue("612694"); // value comes from eml110b
       await numberOfVotersPage.input.fill("61269");
       await numberOfVotersPage.next.click();

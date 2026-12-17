@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
-import { isSuccess } from "@/api/ApiResult";
+import { isSuccess, NotFoundError } from "@/api/ApiResult";
 import { useCrud } from "@/api/useCrud";
 import { NumberOfVotersForm } from "@/components/election/NumberOfVotersForm";
 import { Footer } from "@/components/footer/Footer";
@@ -18,6 +18,10 @@ export function NumberOfVotersPage() {
   const [error, setError] = useState<string | undefined>();
   const updatePath: ELECTION_NUMBER_OF_VOTERS_CHANGE_REQUEST_PATH = `/api/elections/${election.id}/voters`;
   const { update } = useCrud({ updatePath, throwAllErrors: true });
+
+  if (election.committee_category !== "GSB" && election.committee_category !== "NBSB") {
+    throw new NotFoundError();
+  }
 
   function handleSubmit(numberOfVoters: number) {
     if (numberOfVoters > 0) {
@@ -46,7 +50,8 @@ export function NumberOfVotersPage() {
         <article>
           <NumberOfVotersForm
             defaultValue={election.number_of_voters}
-            instructions={t("election_management.enter_number_of_voters")}
+            title={t(`election_management.how_many_voters.${election.committee_category}`)}
+            instructions={t(`election_management.enter_number_of_voters.${election.committee_category}`)}
             hint={t("election_management.enter_a_number")}
             button={t("save")}
             onSubmit={handleSubmit}

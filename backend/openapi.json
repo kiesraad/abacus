@@ -124,7 +124,7 @@
     },
     "/api/backup": {
       "post": {
-        "summary": "administrator, coordinator_csb, coordinator_hsb, coordinator_gsb",
+        "summary": "administrator, coordinator_csb, coordinator_hsb, coordinator_gsb, coordinator_nbsb",
         "operationId": "create_backup",
         "responses": {
           "201": {
@@ -184,7 +184,8 @@
               "administrator",
               "coordinator_csb",
               "coordinator_hsb",
-              "coordinator_gsb"
+              "coordinator_gsb",
+              "coordinator_nbsb"
             ]
           }
         ]
@@ -5625,7 +5626,7 @@
     },
     "/api/log": {
       "get": {
-        "summary": "List audit events (administrator, coordinator_csb, coordinator_hsb, coordinator_gsb)",
+        "summary": "List audit events (administrator, coordinator_csb, coordinator_hsb, coordinator_gsb, coordinator_nbsb)",
         "operationId": "audit_log_list",
         "parameters": [
           {
@@ -5747,7 +5748,8 @@
               "administrator",
               "coordinator_csb",
               "coordinator_hsb",
-              "coordinator_gsb"
+              "coordinator_gsb",
+              "coordinator_nbsb"
             ]
           }
         ]
@@ -5755,7 +5757,7 @@
     },
     "/api/log-users": {
       "get": {
-        "summary": "Lists all users that appear in the audit log (administrator, coordinator_csb, coordinator_hsb, coordinator_gsb)",
+        "summary": "Lists all users that appear in the audit log (administrator, coordinator_csb, coordinator_hsb, coordinator_gsb, coordinator_nbsb)",
         "operationId": "audit_log_list_users",
         "responses": {
           "200": {
@@ -5808,7 +5810,8 @@
               "administrator",
               "coordinator_csb",
               "coordinator_hsb",
-              "coordinator_gsb"
+              "coordinator_gsb",
+              "coordinator_nbsb"
             ]
           }
         ]

@@ -22,7 +22,11 @@ export const electionManagementRoutes: RouteObject[] = [
     Component: CommitteeSessionDetailsPage,
     handle: { roles: ["coordinator_csb", "coordinator_hsb", "coordinator_gsb", "coordinator_nbsb"] },
   },
-  { path: "number-of-voters", Component: NumberOfVotersPage, handle: { roles: ["administrator", "coordinator_gsb"] } },
+  {
+    path: "number-of-voters",
+    Component: NumberOfVotersPage,
+    handle: { roles: ["administrator", "coordinator_gsb", "coordinator_nbsb"] },
+  },
   {
     path: "certificate",
     Component: ElectionCertificatePage,

@@ -49,7 +49,7 @@ aws-lc-rs = "1"
 # the `signedAttrs` DER rather than the EML bytes, and pulls in the `rsa` crate.
 cms = { version = "=0.3.0-rc.2", default-features = false, features = ["std"] }
 rustls-pki-types = "1"
-if-addrs = "0.15"
+if-addrs = "0.16"
 rustls = "0.23"
 axum-server = { version = "0.9", default-features = false, features = ["tls-rustls-no-provider"] }
 

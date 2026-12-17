@@ -37,12 +37,17 @@ export function ImportedElectionInformation({
           <strong>{t("election.committee_category.title")}:</strong>{" "}
           {t(`committee_category.${committeeCategory}.short`)}
         </li>
-        <li id="election-location">
-          <strong>{t("area_designation")}:</strong> {election.authority_region}
-        </li>
+        {election.committee_category !== "NBSB" && (
+          <li id="election-location">
+            <strong>{t("area_designation")}:</strong> {election.authority_region}
+          </li>
+        )}
         {election.district.district === "Specific" && (
           <li id="election-district">
-            <strong>{t("election.district")}:</strong> {getDistrictLabel(election.district)}
+            <strong>{t("election.district")}:</strong>{" "}
+            {committeeCategory === "NBSB"
+              ? `${election.district.key.number} - ${t("voters_outside_the_Netherlands")}`
+              : getDistrictLabel(election.district)}
           </li>
         )}
       </ul>

@@ -17,6 +17,7 @@ import {
   houseOfRepresentativesElectionMockData,
   hsbElectionMockData,
   hsbListMockData,
+  nbsbElectionMockData,
   provincialElectionMockData,
   provincialElectionPS2MockData,
   waterAuthorityElectionMockData,
@@ -31,6 +32,7 @@ import {
   GSBPSElectionImportRequestHandler,
   GSBTKElectionImportRequestHandler,
   HSBTKElectionImportRequestHandler,
+  NBSBTKElectionImportRequestHandler,
 } from "@/testing/api-mocks/RequestHandlers";
 import { getRouter, type Router } from "@/testing/router";
 import { overrideOnce, server } from "@/testing/server";
@@ -201,13 +203,12 @@ async function selectRegion(election: Election, region: RegionDetails) {
   await user.click(screen.getByRole("cell", { name: region.name }));
 }
 
-async function uploadPollingStationList(file: File, location: string, options: ElectionImportValidateMockOptions) {
+async function uploadPollingStationList(file: File, options: ElectionImportValidateMockOptions, location?: string) {
   mockValidateResponse(options);
 
   // Wait for the polling station list page to be loaded
-  expect(
-    await screen.findByRole("heading", { level: 2, name: `Importeer stembureaus gemeente ${location}` }),
-  ).toBeVisible();
+  const expectedHeading = location ? `Importeer stembureaus gemeente ${location}` : "Importeer briefstembureaus";
+  expect(await screen.findByRole("heading", { level: 2, name: expectedHeading })).toBeVisible();
   await uploadFile(file);
 }
 
@@ -460,7 +461,7 @@ describe("Election create pages", () => {
       await importDefinitions(router, file);
 
       // upload polling station list file
-      await uploadPollingStationList(file, "Heemdamseburg", { matchingElection: false });
+      await uploadPollingStationList(file, { matchingElection: false }, "Heemdamseburg");
 
       // We should be at the check polling stations page
       expect(await screen.findByRole("heading", { level: 2, name: "Controleer stembureaus" })).toBeVisible();
@@ -603,11 +604,15 @@ describe("Election create pages", () => {
       const location = selectedRegion?.name ?? election.location;
 
       // polling stations
-      await uploadPollingStationList(file, location, {
-        election,
-        matchingElection: true,
-        numberOfVoters: eligibleVoters,
-      });
+      await uploadPollingStationList(
+        file,
+        {
+          election,
+          matchingElection: true,
+          numberOfVoters: eligibleVoters,
+        },
+        location,
+      );
       expect(await screen.findByRole("heading", { level: 2, name: "Controleer stembureaus" })).toBeVisible();
       expect(await screen.findByRole("table")).toBeVisible();
       expect(await screen.findAllByRole("row")).toHaveLength(8);
@@ -616,6 +621,34 @@ describe("Election create pages", () => {
 
       // vote counting
       await setCountingMethod(location, countingMethod);
+
+      // eligible voters
+      expect(await screen.findByRole("heading", { name: "Hoeveel kiesgerechtigden telt het GSB?" })).toBeVisible();
+      expect(screen.getByRole("textbox", { name: "Aantal kiesgerechtigden" })).toHaveValue(eligibleVoters.toString());
+      await user.click(screen.getByRole("button", { name: "Volgende" }));
+
+      // check and save
+      await saveElection(election, router);
+    });
+
+    test("NBSB for house of representatives election", async () => {
+      server.use(NBSBTKElectionImportRequestHandler);
+      const router = renderWithRouter();
+      const user = userEvent.setup();
+      const election = nbsbElectionMockData;
+      await importDefinitions(router, file, election, "TK2025");
+
+      // polling stations
+      await uploadPollingStationList(file, {
+        election,
+        matchingElection: true,
+        numberOfVoters: eligibleVoters,
+      });
+      expect(await screen.findByRole("heading", { level: 2, name: "Controleer briefstembureaus" })).toBeVisible();
+      expect(await screen.findByRole("table")).toBeVisible();
+      expect(await screen.findAllByRole("row")).toHaveLength(4);
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Volgende" }));
 
       // eligible voters
       expect(await screen.findByRole("heading", { name: "Hoeveel kiesgerechtigden telt het GSB?" })).toBeVisible();

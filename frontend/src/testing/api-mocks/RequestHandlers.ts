@@ -469,6 +469,16 @@ export const GSBTKElectionImportRequestHandler = http.post<
   }),
 );
 
+export const NBSBTKElectionImportRequestHandler = http.post<
+  ParamsToString<ELECTION_IMPORT_REQUEST_PARAMS>,
+  ELECTION_IMPORT_REQUEST_BODY,
+  ElectionWithPoliticalGroups
+>("/api/elections/import" satisfies ELECTION_IMPORT_REQUEST_PATH, () =>
+  HttpResponse.json(electionImportMockResponse({ committeeCategory: "NBSB", category: "HouseOfRepresentatives" }), {
+    status: 201,
+  }),
+);
+
 export const HSBTKElectionImportRequestHandler = http.post<
   ParamsToString<ELECTION_IMPORT_REQUEST_PARAMS>,
   ELECTION_IMPORT_REQUEST_BODY,
@@ -800,6 +810,7 @@ export const handlers: HttpHandler[] = [
   GSBGRElectionImportRequestHandler,
   GSBPSElectionImportRequestHandler,
   GSBTKElectionImportRequestHandler,
+  NBSBTKElectionImportRequestHandler,
   HSBTKElectionImportRequestHandler,
   CSBABElectionImportRequestHandler,
   CSBGRElectionImportRequestHandler,

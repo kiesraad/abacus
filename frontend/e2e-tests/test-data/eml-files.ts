@@ -353,9 +353,33 @@ export const eml230b_PS2: Eml230b = {
   ],
 };
 
-export const eml230b_TK: Eml230b = {
-  filename: "eml230b_test_TK.eml.xml",
-  path: "../backend/src/eml/tests/eml230b_test_TK.eml.xml",
+export const eml230b_TK_district_1: Eml230b = {
+  filename: "eml230b_test_TK_district_1.eml.xml",
+  path: "../backend/src/eml/tests/eml230b_test_TK_district_1.eml.xml",
+  electionIdentifier: "TK2025",
+  fullHash: [
+    "fe40",
+    "79c5",
+    "0d6d",
+    "f903",
+    "8ed5",
+    "2568",
+    "a617",
+    "0d75",
+    "757e",
+    "f993",
+    "7cf7",
+    "90d8",
+    "3a75",
+    "e7a8",
+    "f7d2",
+    "69b3",
+  ],
+};
+
+export const eml230b_TK_district_2: Eml230b = {
+  filename: "eml230b_test_TK_district_2.eml.xml",
+  path: "../backend/src/eml/tests/eml230b_test_TK_district_2.eml.xml",
   electionIdentifier: "TK2025",
   fullHash: [
     "3957",

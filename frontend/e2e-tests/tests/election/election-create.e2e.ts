@@ -32,7 +32,8 @@ import {
   eml110b_zero_voters,
   eml230b,
   eml230b_AB,
-  eml230b_TK,
+  eml230b_TK_district_1,
+  eml230b_TK_district_2,
 } from "e2e-tests/test-data/eml-files";
 import { test } from "../../fixtures";
 
@@ -213,6 +214,82 @@ for (const variant of gsbVariants) {
   });
 }
 
+test.describe("TK NBSB election creation", () => {
+  // TODO: Add test importing polling stations directly as well #4526
+  test("it uploads an election file, candidate list but adds polling stations afterwards", async ({ adminOne }) => {
+    const { page } = adminOne;
+    await page.goto("/elections");
+    const overviewPage = new ElectionsOverviewPgObj(page);
+    await overviewPage.create.click();
+
+    // upload election and check hash
+    await uploadElectionAndInputHash(page, eml110a_TK);
+
+    // committee category
+    const committeeCategoryPage = new CommitteeCategoryPgObj(page);
+    await expect(committeeCategoryPage.header).toBeVisible();
+    await committeeCategoryPage.nbsb.check();
+    await expect(committeeCategoryPage.nbsb).toBeChecked();
+    await committeeCategoryPage.next.click();
+
+    // upload candidates list and check
+    await uploadCandidatesAndInputHash(page, eml230b_TK_district_1);
+
+    // skip polling stations
+    const uploadPollingStationsPage = new UploadPollingStationsFilePgObj(page);
+    await expect(uploadPollingStationsPage.header).toBeVisible();
+    await uploadPollingStationsPage.skipButton.click();
+
+    // Number of voters page
+    const numberOfVotersPage = new NumberOfVotersPgObj(page);
+    await expect(numberOfVotersPage.header).toBeVisible();
+    await expect(numberOfVotersPage.hint).toBeHidden();
+    await numberOfVotersPage.next.click();
+
+    // Expect error, input a value and try clicking Next again
+    await expect(numberOfVotersPage.error).toBeVisible();
+    await numberOfVotersPage.input.fill("1234");
+    await numberOfVotersPage.next.click();
+
+    // Now we should be at the check and save page
+    const checkAndSavePage = new CheckAndSavePgObj(page);
+    await expect(checkAndSavePage.header).toBeVisible();
+    await expect(checkAndSavePage.electionName).toContainText("Verkiezing: Tweede Kamer 2025");
+    await expect(checkAndSavePage.committeeCategory).toContainText("Type stembureau: Nationaal briefstembureau");
+    await expect(checkAndSavePage.electionLocation).toBeHidden();
+    await expect(checkAndSavePage.electionDistrict).toContainText("Kieskring: 1 - Kiezers buiten Nederland");
+    await expect(checkAndSavePage.numberOfListsAndCandidates).toContainText("3 lijsten en 18 kandidaten");
+    await expect(checkAndSavePage.numberOfPollingStations).toBeHidden();
+    await expect(checkAndSavePage.numberOfVoters).toContainText("1.234 kiesgerechtigden");
+
+    await checkAndSavePage.saveElection();
+
+    const electionHomePage = new ElectionHome(page);
+    const sessionCard = electionHomePage.getCommitteeSessionCard(1);
+    await expect(electionHomePage.header).toHaveText("Tweede Kamer 2025");
+    await expect(electionHomePage.getAlertElectionCreated("NBSB", "Tweede Kamer 2025")).toBeVisible();
+    await expect(sessionCard).toContainText("Zitting voorbereiden");
+    // TODO: Add importing polling stations #4526
+    // await electionHomePage.alertLinkToPollingStations.click();
+
+    // const pollingStationsPage = new PollingStationListEmptyPgObj(page);
+    // await pollingStationsPage.importButton.click();
+    // const importPage = new PollingStationImportPgObj(page);
+    // await importPage.uploadFile(eml110b.path);
+    // await importPage.importButton.click();
+    //
+    // const listPage = new PollingStationListPgObj(page);
+    // await expect(listPage.header).toBeVisible();
+    // await expect(listPage.alert).toContainText(/Er zijn \d+ stembureaus geïmporteerd/);
+    //
+    // const navBar = new AdminNavBar(page);
+    // await navBar.getElectionBreadcrumb(eml110a.electionName).click();
+    //
+    // await expect(electionHomePage.header).toBeVisible();
+    // await expect(sessionCard).toContainText("Klaar voor invoer");
+  });
+});
+
 test.describe("TK HSB election creation", () => {
   test("it creates an election", async ({ adminOne }) => {
     const { page } = adminOne;
@@ -237,7 +314,7 @@ test.describe("TK HSB election creation", () => {
     await selectRegionPage.clickRegionFromList("2");
 
     // upload candidates list and check
-    await uploadCandidatesAndInputHash(page, eml230b_TK);
+    await uploadCandidatesAndInputHash(page, eml230b_TK_district_2);
 
     // Now we should be at the check and save page
     const checkAndSavePage = new CheckAndSavePgObj(page);

@@ -1,7 +1,7 @@
 import { type ChangeEvent, type ReactNode, useState } from "react";
 import { useNavigate } from "react-router";
 
-import { ApiError, isSuccess } from "@/api/ApiResult";
+import { ApiError, isSuccess, NotFoundError } from "@/api/ApiResult";
 import { useCrud } from "@/api/useCrud";
 import { PageTitle } from "@/components/page_title/PageTitle";
 import { PollingStationsPreview } from "@/components/polling_station/PollingStationsPreview";
@@ -39,6 +39,10 @@ export function PollingStationImportPage() {
   const importPath: POLLING_STATION_IMPORT_REQUEST_PATH = `/api/elections/${election.id}/polling_stations/import`;
   const { create: postImport } = useCrud<PollingStationListResponse>({ createPath: importPath });
   const { create: postValidate } = useCrud<PollingStationValidateImportResponse>({ createPath: validatePath });
+
+  if (election.committee_category !== "GSB" && election.committee_category !== "NBSB") {
+    throw new NotFoundError();
+  }
 
   /**
    * Import the polling stations
@@ -125,7 +129,7 @@ export function PollingStationImportPage() {
   // Show polling stations and import button
   if (validationResponse && file) {
     content = (
-      <Form title={t("election.polling_stations.check.title")}>
+      <Form title={t(`election.polling_stations.check.title.${election.committee_category}`)}>
         <FormLayout>
           <FormLayout.Section>
             {error && (

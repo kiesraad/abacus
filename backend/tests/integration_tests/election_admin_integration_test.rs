@@ -3,6 +3,7 @@
 use abacus::{domain::election::CommitteeCategory, eml::EmlHash};
 use axum::http::StatusCode;
 use sqlx::SqlitePool;
+use strum::VariantArray;
 use test_log::test;
 
 use crate::{
@@ -96,55 +97,35 @@ const ELECTIONS: &[ElectionVariant] = &[
     ElectionVariant {
         name: "TK",
         category: "HouseOfRepresentatives",
-        // TODO #4232: Add CSB when supported for TK
-        committee_categories_supported: &[CommitteeCategory::GSB, CommitteeCategory::HSB],
+        committee_categories_supported: &[
+            CommitteeCategory::GSB,
+            CommitteeCategory::NBSB,
+            CommitteeCategory::HSB,
+        ],
         sub_committees: 2,
         gsb_district: District {
-            number: 125,
-            authority_id: "0125",
-            authority_name: "Middelgein",
+            number: 123,
+            authority_id: "0123",
+            authority_name: "Heemdamseburg",
         },
         hsb_district: Some(District {
-            number: 2,
-            authority_id: "HSB2",
-            authority_name: "'s-Gravenveen",
+            number: 1,
+            authority_id: "HSB1",
+            authority_name: "Heemdamseburg",
         }),
         election_data: include_str!("../../src/eml/tests/eml110a_test_TK.eml.xml"),
-        candidate_data: include_str!("../../src/eml/tests/eml230b_test_TK.eml.xml"),
+        candidate_data: include_str!("../../src/eml/tests/eml230b_test_TK_district_1.eml.xml"),
     },
 ];
 
 const ELECTION_GR: &ElectionVariant = &ELECTIONS[0];
-
-/// Committee categories for which elections can be created
-// TODO #4526: once NBSB elections can be created, remove this and revert the
-// loops below to `CommitteeCategory::VARIANTS`, so these tests fail again
-// when a committee category is added
-const CREATABLE_CATEGORIES: &[CommitteeCategory] = &[
-    CommitteeCategory::GSB,
-    CommitteeCategory::HSB,
-    CommitteeCategory::CSB,
-];
-
-#[test(sqlx::test(fixtures(path = "../../fixtures", scripts("users"))))]
-async fn test_election_validate_nbsb_not_supported(pool: SqlitePool) {
-    let addr = serve_api(pool).await;
-    let admin_cookie = login(&addr, Admin).await;
-
-    let body = serde_json::json!({
-        "committee_category": CommitteeCategory::NBSB,
-        "election_data": ELECTIONS[4].election_data,
-    });
-    let response = post_election_import_validate(&addr, &admin_cookie, body).await;
-    assert_eq!(response.status(), StatusCode::UNPROCESSABLE_ENTITY);
-}
 
 #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("users"))))]
 async fn test_election_validate(pool: SqlitePool) {
     let addr = serve_api(pool).await;
     let admin_cookie = login(&addr, Admin).await;
 
-    for committee_category in CREATABLE_CATEGORIES {
+    for committee_category in CommitteeCategory::VARIANTS {
         for variant in ELECTIONS {
             // Validate the election definition, without and with candidates
             for with_candidates in [false, true] {
@@ -187,13 +168,15 @@ async fn test_election_validate(pool: SqlitePool) {
                 );
                 assert_eq!(body["election"]["category"], variant.category, "{case}");
 
-                // Only GSB responses have these fields
+                // Only GSB and NBSB responses have this field
                 assert_eq!(
                     body.get("number_of_voters").is_some(),
-                    *committee_category == CommitteeCategory::GSB,
+                    *committee_category == CommitteeCategory::GSB
+                        || *committee_category == CommitteeCategory::NBSB,
                     "{case}"
                 );
 
+                // Only GSB response has these field
                 assert_eq!(
                     body.get("gsb_list").is_some(),
                     matches!(committee_category, CommitteeCategory::GSB),
@@ -223,7 +206,7 @@ async fn test_election_import(pool: SqlitePool) {
     let addr = serve_api(pool).await;
     let admin_cookie = login(&addr, Admin).await;
 
-    for committee_category in CREATABLE_CATEGORIES {
+    for committee_category in CommitteeCategory::VARIANTS {
         for variant in ELECTIONS {
             let case = format!("{} {} import", committee_category, variant.name);
             let mut body = serde_json::json!({
@@ -237,6 +220,8 @@ async fn test_election_import(pool: SqlitePool) {
                 body["number_of_voters"] = 1234.into();
                 body["counting_method"] = "CSO".into();
                 body["selected_region"] = serde_json::json!({ "category": "Municipality", "number": variant.gsb_district.number });
+            } else if *committee_category == CommitteeCategory::NBSB {
+                body["number_of_voters"] = 1234.into();
             } else if let (CommitteeCategory::HSB, Some(hsb)) =
                 (committee_category, &variant.hsb_district)
             {
@@ -284,6 +269,11 @@ async fn test_election_import(pool: SqlitePool) {
                     election["authority_name"], variant.gsb_district.authority_name,
                     "{case}"
                 );
+                assert_eq!(status, "created", "{case}");
+            } else if *committee_category == CommitteeCategory::NBSB {
+                assert_eq!(election["number_of_voters"], 1234, "{case}");
+                assert_eq!(election["authority_id"], "9010", "{case}");
+                assert_eq!(election["authority_name"], "NBSB", "{case}");
                 assert_eq!(status, "created", "{case}");
             } else {
                 assert!(election["counting_method"].is_null(), "{case}");
@@ -363,7 +353,7 @@ async fn test_election_validate_invalid_election_data(pool: SqlitePool) {
         ("missing election domain", include_str!("../../src/eml/tests/eml110a_invalid_election_missing_election_domain.eml.xml")),
         ("hash file instead of election definition", "5738 d520 a7f2 89b8 8875 ebfe cfc8 6012 d7b6 f65f 3271 d0e1 180b ccdd 8134 cd5d"),
     ];
-    for committee_category in CREATABLE_CATEGORIES {
+    for committee_category in CommitteeCategory::VARIANTS {
         for (name, election_data) in cases {
             let response = post_election_import_validate(
                 &addr,
@@ -398,12 +388,12 @@ async fn test_election_validate_invalid_candidate_data(pool: SqlitePool) {
         ("empty affiliates", include_str!("../../src/eml/tests/eml230b_invalid_empty_affiliates.eml.xml")),
         ("empty candidates", include_str!("../../src/eml/tests/eml230b_invalid_empty_candidates.eml.xml")),
     ];
-    for committee_category in CREATABLE_CATEGORIES {
+    for committee_category in CommitteeCategory::VARIANTS {
         for (name, candidate_data) in cases {
             let election_variant = match committee_category {
                 CommitteeCategory::GSB | CommitteeCategory::CSB => &ELECTIONS[0],
                 CommitteeCategory::HSB => &ELECTIONS[4],
-                CommitteeCategory::NBSB => unreachable!("NBSB elections cannot be created"),
+                CommitteeCategory::NBSB => &ELECTIONS[4],
             };
 
             let mut body = serde_json::json!({
@@ -432,7 +422,7 @@ async fn test_election_import_wrong_hash(pool: SqlitePool) {
     let addr = serve_api(pool).await;
     let admin_cookie = login(&addr, Admin).await;
 
-    for committee_category in CREATABLE_CATEGORIES {
+    for committee_category in CommitteeCategory::VARIANTS {
         for endpoint in ["validate", "import"] {
             for (field, valid_hash) in [
                 (
@@ -460,6 +450,8 @@ async fn test_election_import_wrong_hash(pool: SqlitePool) {
                     if *committee_category == CommitteeCategory::GSB {
                         body["number_of_voters"] = 1234.into();
                         body["counting_method"] = "CSO".into();
+                    } else if *committee_category == CommitteeCategory::NBSB {
+                        body["number_of_voters"] = 1234.into();
                     }
                     body[field] = serde_json::json!(hash);
                     let response = match endpoint {

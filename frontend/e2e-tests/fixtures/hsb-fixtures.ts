@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect } from "@playwright/test";
 import { createHSBElection } from "e2e-tests/helpers-utils/api-helpers/election-api-helpers";
-import { eml110a_TK, eml230b_TK, eml510b_TK } from "e2e-tests/test-data/eml-files";
+import { eml110a_TK, eml230b_TK_district_2, eml510b_TK } from "e2e-tests/test-data/eml-files";
 import type {
   AddSubCommitteeCertificateResponse,
   Election,
@@ -23,7 +23,7 @@ type HSBFixtures = {
 
 export const hsbFixtures = userFixtures.extend<HSBFixtures>({
   electionHSBTKWithSubCommitteesCertificate: async ({ adminOne, coordinatorOneHSB }, use) => {
-    const election = await createHSBElection(adminOne, eml110a_TK, eml230b_TK, {
+    const election = await createHSBElection(adminOne, eml110a_TK, eml230b_TK_district_2, {
       category: "ElectoralDistrict",
       number: 2,
     });

@@ -61,7 +61,7 @@ import {
   eml230b_AB,
   eml230b_PS1,
   eml230b_PS2,
-  eml230b_TK,
+  eml230b_TK_district_2,
 } from "e2e-tests/test-data/eml-files";
 import {
   checksAndCorrectionsDataEntryDSO,
@@ -162,7 +162,7 @@ const variants: TestVariant[] = [
   {
     name: "TK-CSO",
     electionDefinition: eml110a_TK,
-    candidateDefinition: eml230b_TK,
+    candidateDefinition: eml230b_TK_district_2,
     countingMethod: "CSO",
     regionNumber: "0126",
     regionName: "'s-Gravenveen",
@@ -174,7 +174,7 @@ const variants: TestVariant[] = [
   {
     name: "TK-DSO",
     electionDefinition: eml110a_TK,
-    candidateDefinition: eml230b_TK,
+    candidateDefinition: eml230b_TK_district_2,
     countingMethod: "DSO",
     regionNumber: "0125",
     regionName: "Middelgein",

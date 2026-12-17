@@ -8801,6 +8801,27 @@
           {
             "allOf": [
               {
+                "$ref": "#/components/schemas/NBSBElectionCreationRequest"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "committee_category"
+                ],
+                "properties": {
+                  "committee_category": {
+                    "type": "string",
+                    "enum": [
+                      "NBSB"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
                 "$ref": "#/components/schemas/HSBElectionCreationRequest"
               },
               {
@@ -8868,6 +8889,27 @@
           {
             "allOf": [
               {
+                "$ref": "#/components/schemas/NBSBElectionCreationValidateRequest"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "committee_category"
+                ],
+                "properties": {
+                  "committee_category": {
+                    "type": "string",
+                    "enum": [
+                      "NBSB"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
                 "$ref": "#/components/schemas/HSBElectionCreationValidateRequest"
               },
               {
@@ -8926,6 +8968,27 @@
                     "type": "string",
                     "enum": [
                       "GSB"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NBSBElectionDefinitionValidateResponse"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "committee_category"
+                ],
+                "properties": {
+                  "committee_category": {
+                    "type": "string",
+                    "enum": [
+                      "NBSB"
                     ]
                   }
                 }
@@ -10407,6 +10470,117 @@
           },
           "username": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "NBSBElectionCreationRequest": {
+        "type": "object",
+        "required": [
+          "election_hash",
+          "election_data",
+          "candidate_hash",
+          "candidate_data",
+          "number_of_voters"
+        ],
+        "properties": {
+          "candidate_data": {
+            "type": "string"
+          },
+          "candidate_hash": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "election_data": {
+            "type": "string"
+          },
+          "election_hash": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "number_of_voters": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "polling_station_data": {
+            "type": "string"
+          },
+          "polling_station_file_name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "NBSBElectionCreationValidateRequest": {
+        "type": "object",
+        "required": [
+          "election_data"
+        ],
+        "properties": {
+          "candidate_data": {
+            "type": "string"
+          },
+          "candidate_hash": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "election_data": {
+            "type": "string"
+          },
+          "election_hash": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "number_of_voters": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "polling_station_data": {
+            "type": "string"
+          },
+          "polling_station_file_name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "NBSBElectionDefinitionValidateResponse": {
+        "type": "object",
+        "required": [
+          "hash",
+          "election",
+          "number_of_voters"
+        ],
+        "properties": {
+          "election": {
+            "$ref": "#/components/schemas/NewElection"
+          },
+          "hash": {
+            "$ref": "#/components/schemas/RedactedEmlHash"
+          },
+          "number_of_voters": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "polling_station_definition_matches_election": {
+            "type": "boolean"
+          },
+          "polling_stations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PollingStationRequest"
+            }
           }
         },
         "additionalProperties": false

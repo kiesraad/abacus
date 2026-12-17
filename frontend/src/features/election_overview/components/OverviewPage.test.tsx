@@ -48,6 +48,7 @@ describe("OverviewPage", () => {
       ["Provinciale Staten Oost-Holland 2027", "Juinen", ""],
       ["Tweede Kamer 2025", "Juinen", ""],
       ["Tweede Kamer 2025", "Juinen", ""],
+      ["Tweede Kamer 2025", "NBSB", ""],
     ]);
 
     const tableRows = within(table).queryAllByRole("row");
@@ -77,6 +78,7 @@ describe("OverviewPage", () => {
       ["Provinciale Staten Oost-Holland 2027", "GSB 0036 Juinen", ""],
       ["Tweede Kamer 2025", "GSB 0037 Juinen", ""],
       ["Tweede Kamer 2025", "HSB Juinen", ""],
+      ["Tweede Kamer 2025", "NBSB", ""],
     ]);
 
     const tableRows = within(table).queryAllByRole("row");
@@ -106,6 +108,7 @@ describe("OverviewPage", () => {
       ["Provinciale Staten Oost-Holland 2027", "GSB 0036 Juinen", ""],
       ["Tweede Kamer 2025", "GSB 0037 Juinen", ""],
       ["Tweede Kamer 2025", "HSB Juinen", ""],
+      ["Tweede Kamer 2025", "NBSB", ""],
     ]);
 
     const tableRows = within(table).queryAllByRole("row");

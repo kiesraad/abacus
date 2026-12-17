@@ -22,6 +22,7 @@ function getSubtitle(election: NewElection) {
   if (["PS2", "TK"].includes(election.sub_category)) {
     switch (election.committee_category) {
       case "GSB":
+      case "NBSB":
       case "HSB":
         if (election.district.district === "Specific") {
           return getDistrictLabel(election.district, true);
@@ -128,6 +129,7 @@ export function UploadCandidatesDefinition() {
             await navigate("/elections/create/check-and-save");
             break;
           case "GSB":
+          case "NBSB":
             await navigate("/elections/create/polling-stations");
             break;
         }

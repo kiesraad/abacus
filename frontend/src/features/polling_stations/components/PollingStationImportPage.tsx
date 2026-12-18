@@ -105,7 +105,13 @@ export function PollingStationImportPage() {
 
   // Show file upload button
   let content = (
-    <Form title={t("polling_station.import_subtitle", { location: election.location })}>
+    <Form
+      title={
+        election.committee_category === "GSB"
+          ? t("election.import_polling_station_eml.GSB", { location: election.location })
+          : t("election.import_polling_station_eml.NBSB")
+      }
+    >
       <FormLayout>
         <FormLayout.Section>
           {error && (

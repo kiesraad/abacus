@@ -178,7 +178,7 @@ export const eml110b_zero_voters = {
 
 export const eml110b_TK_NBSB = {
   filename: "eml110b_TK_NBSB.eml.xml",
-  path: "e2e-tests/test-data/eml-files/eml110b_TK_NBSB.eml.xml",
+  path: "../backend/src/eml/tests/eml110b_TK_NBSB.eml.xml",
 };
 
 export type Eml230b = {

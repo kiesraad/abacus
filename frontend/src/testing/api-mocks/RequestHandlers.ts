@@ -168,6 +168,7 @@ import {
   electionListMockResponse,
   hsbElectionDetailsMockResponse,
   investigationListMockResponse,
+  nbsbElectionDetailsMockResponse,
 } from "./ElectionMockData";
 import { CSBStatusResponseMock, HSBStatusResponseMock, statusResponseMock } from "./ElectionStatusMockData";
 import { logMockResponse } from "./LogMockData";
@@ -370,6 +371,15 @@ export const DismissPublicKeyUploadReminderRequestHandler = http.put<
 >(
   "/api/elections/1/dismiss_public_key_upload_reminder" satisfies DISMISS_PUBLIC_KEY_UPLOAD_REMINDER_REQUEST_PATH,
   () => new HttpResponse(null, { status: 204 }),
+);
+
+// get election details handler
+export const NBSBElectionRequestHandler = http.get<
+  ParamsToString<ELECTION_DETAILS_REQUEST_PARAMS>,
+  null,
+  ElectionDetailsResponse | ErrorResponse
+>("/api/elections/8" satisfies ELECTION_DETAILS_REQUEST_PATH, () =>
+  HttpResponse.json(nbsbElectionDetailsMockResponse, { status: 200 }),
 );
 
 // get election details handler
@@ -799,6 +809,7 @@ export const handlers: HttpHandler[] = [
   ElectionRequestHandler,
   ElectionCertificateDetailsRequestHandler,
   DismissPublicKeyUploadReminderRequestHandler,
+  NBSBElectionRequestHandler,
   HSBElectionRequestHandler,
   CSBElectionRequestHandler,
   CSBSubCommitteeCertificatesRequestHandler,

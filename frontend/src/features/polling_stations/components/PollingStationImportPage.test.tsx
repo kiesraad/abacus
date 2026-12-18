@@ -3,16 +3,16 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { ElectionProvider } from "@/hooks/election/ElectionProvider";
 import * as useMessages from "@/hooks/messages/useMessages";
 import { pollingStationRequestMockData } from "@/testing/api-mocks/PollingStationRequestMockData";
-import { ElectionRequestHandler } from "@/testing/api-mocks/RequestHandlers";
+import { ElectionRequestHandler, NBSBElectionRequestHandler } from "@/testing/api-mocks/RequestHandlers";
 import { overrideOnce, server } from "@/testing/server";
 import { render, screen } from "@/testing/test-utils";
 import type { PollingStationValidateImportResponse } from "@/types/generated/openapi";
 import * as uploadFileSize from "@/utils/uploadFileSize";
 import { PollingStationImportPage } from "./PollingStationImportPage";
 
-async function renderPage() {
+async function renderPage(electionId = 1) {
   render(
-    <ElectionProvider electionId={1}>
+    <ElectionProvider electionId={electionId}>
       <PollingStationImportPage />
     </ElectionProvider>,
   );
@@ -43,8 +43,25 @@ describe("PollingStationImportPage", () => {
     });
   });
 
-  test("Shows form", async () => {
+  test("GSB: Shows form", async () => {
     await renderPage();
+
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Importeer stembureaus gemeente Heemdamseburg" }),
+    ).toBeVisible();
+    const input = await screen.findByLabelText("Bestand kiezen");
+    expect(input).toBeVisible();
+    expect(await screen.findByLabelText("Geen bestand gekozen")).toBeVisible();
+  });
+
+  test("NBSB: Shows form", async () => {
+    server.use(NBSBElectionRequestHandler);
+    await renderPage(8);
+
+    expect(await screen.findByRole("heading", { level: 2, name: "Importeer briefstembureaus" })).toBeVisible();
+    const input = await screen.findByLabelText("Bestand kiezen");
+    expect(input).toBeVisible();
+    expect(await screen.findByLabelText("Geen bestand gekozen")).toBeVisible();
   });
 
   test("Shows an error when uploading invalid polling stations file", async () => {

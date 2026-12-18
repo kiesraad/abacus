@@ -119,6 +119,7 @@ const ELECTIONS: &[ElectionVariant] = &[
 ];
 
 const ELECTION_GR: &ElectionVariant = &ELECTIONS[0];
+const ELECTION_TK: &ElectionVariant = &ELECTIONS[4];
 
 #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("users"))))]
 async fn test_election_validate(pool: SqlitePool) {
@@ -503,7 +504,39 @@ async fn test_gsb_election_import_save_with_polling_stations(pool: SqlitePool) {
 }
 
 #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("users"))))]
-async fn test_election_polling_stations_validate(pool: SqlitePool) {
+async fn test_nbsb_election_import_save_with_polling_stations(pool: SqlitePool) {
+    let addr = serve_api(pool).await;
+    let admin_cookie = login(&addr, Admin).await;
+
+    let response = post_election_import(
+        &addr,
+        &admin_cookie,
+        serde_json::json!({
+            "committee_category": "NBSB",
+            "election_hash": EmlHash::from(ELECTION_TK.election_data.as_bytes()).chunks,
+            "election_data": ELECTION_TK.election_data,
+            "candidate_hash": EmlHash::from(ELECTION_TK.candidate_data.as_bytes()).chunks,
+            "candidate_data": ELECTION_TK.candidate_data,
+            "polling_station_data": include_str!("../../src/eml/tests/eml110b_TK_NBSB.eml.xml"),
+            "polling_station_file_name": "eml110b_TK_NBSB.eml.xml",
+            "number_of_voters": 1234,
+        }),
+    )
+    .await;
+
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let body: serde_json::Value = response.json().await.unwrap();
+    let election_id = u32::try_from(body["id"].as_u64().unwrap()).unwrap();
+    let election_details = get_election_details(&addr, &admin_cookie, election_id).await;
+    // When importing polling stations, the committee session status changes to "in_preparation"
+    assert_eq!(
+        election_details["current_committee_session"]["status"],
+        "in_preparation"
+    );
+}
+
+#[test(sqlx::test(fixtures(path = "../../fixtures", scripts("users"))))]
+async fn test_gsb_election_polling_stations_validate(pool: SqlitePool) {
     let addr = serve_api(pool).await;
     let admin_cookie = login(&addr, Admin).await;
 
@@ -541,7 +574,44 @@ async fn test_election_polling_stations_validate(pool: SqlitePool) {
 }
 
 #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("users"))))]
-async fn test_election_polling_stations_invalid(pool: SqlitePool) {
+async fn test_nbsb_election_polling_stations_validate(pool: SqlitePool) {
+    let addr = serve_api(pool).await;
+    let admin_cookie = login(&addr, Admin).await;
+
+    #[rustfmt::skip]
+    let cases = [
+        ("eml110b_TK_NBSB.eml.xml", include_str!("../../src/eml/tests/eml110b_TK_NBSB.eml.xml"), true),
+        ("eml110b_not_matching_election_id.eml.xml", include_str!("../../src/eml/tests/eml110b_not_matching_election_id.eml.xml"), false)
+    ];
+
+    for (file_name, polling_station_data, matches_election) in cases {
+        let response = post_election_import_validate(
+            &addr,
+            &admin_cookie,
+            serde_json::json!({
+                "committee_category": "NBSB",
+                "election_hash": EmlHash::from(ELECTION_TK.election_data.as_bytes()).chunks,
+                "election_data": ELECTION_TK.election_data,
+                "candidate_hash": EmlHash::from(ELECTION_TK.candidate_data.as_bytes()).chunks,
+                "candidate_data": ELECTION_TK.candidate_data,
+                "polling_station_data": polling_station_data,
+                "polling_station_file_name": file_name,
+                "number_of_voters": 1234,
+            }),
+        )
+        .await;
+
+        assert_eq!(response.status(), StatusCode::OK, "{file_name}");
+        let body: serde_json::Value = response.json().await.unwrap();
+        assert_eq!(
+            body["polling_station_definition_matches_election"], matches_election,
+            "{file_name}"
+        );
+    }
+}
+
+#[test(sqlx::test(fixtures(path = "../../fixtures", scripts("users"))))]
+async fn test_gsb_election_polling_stations_invalid(pool: SqlitePool) {
     let addr = serve_api(pool).await;
     let admin_cookie = login(&addr, Admin).await;
 
@@ -563,6 +633,43 @@ async fn test_election_polling_stations_invalid(pool: SqlitePool) {
                 "polling_station_data": polling_station_data,
                 "number_of_voters": 1234,
                 "counting_method": "CSO",
+            });
+            if let Some(file_name) = file_name {
+                body["polling_station_file_name"] = file_name.into();
+            }
+            let response = match endpoint {
+                "validate" => post_election_import_validate(&addr, &admin_cookie, body).await,
+                _ => post_election_import(&addr, &admin_cookie, body).await,
+            };
+            assert_eq!(response.status(), StatusCode::BAD_REQUEST, "{case}");
+            let body: serde_json::Value = response.json().await.unwrap();
+            assert_eq!(body["reference"], "EmlImportError", "{case}");
+        }
+    }
+}
+
+#[test(sqlx::test(fixtures(path = "../../fixtures", scripts("users"))))]
+async fn test_nbsb_election_polling_stations_invalid(pool: SqlitePool) {
+    let addr = serve_api(pool).await;
+    let admin_cookie = login(&addr, Admin).await;
+
+    #[rustfmt::skip]
+    let cases = [
+        ("missing file name", include_str!("../../src/eml/tests/eml110b_TK_NBSB.eml.xml"), None),
+        ("election definition sent as polling stations", ELECTION_TK.election_data, Some("eml110a_TK_NBSB.eml.xml")),
+    ];
+
+    for endpoint in ["validate", "import"] {
+        for (name, polling_station_data, file_name) in cases {
+            let case = format!("{endpoint}: {name}");
+            let mut body = serde_json::json!({
+                "committee_category": "NBSB",
+                "election_hash": EmlHash::from(ELECTION_TK.election_data.as_bytes()).chunks,
+                "election_data": ELECTION_TK.election_data,
+                "candidate_hash": EmlHash::from(ELECTION_TK.candidate_data.as_bytes()).chunks,
+                "candidate_data": ELECTION_TK.candidate_data,
+                "polling_station_data": polling_station_data,
+                "number_of_voters": 1234,
             });
             if let Some(file_name) = file_name {
                 body["polling_station_file_name"] = file_name.into();

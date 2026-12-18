@@ -19,7 +19,7 @@ workflows:
         - 'cargo-bins/cargo-binstall@v1.29.0'
     '.github/workflows/cla.yml':
         - 'kiesraad/cla-bot@40435ce736a10b83ace6f708a8e3d364052fd8e7'
-        - 'marocchino/sticky-pull-request-comment@v3.0.5'
+        - 'marocchino/sticky-pull-request-comment@v4.0.0'
     '.github/workflows/codecov.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
@@ -29,7 +29,7 @@ workflows:
         - 'swatinem/rust-cache@v2.9.3'
     '.github/workflows/codeql-analysis.yml':
         - 'actions/checkout@v7.0.1'
-        - 'github/codeql-action@v4.39.5'
+        - 'github/codeql-action@v4.39.6'
     '.github/workflows/fuzz.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
@@ -147,9 +147,9 @@ dependencies:
         repo_id: 200299178
         uses:
             - 'actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd'
-    'github/codeql-action@v4.39.5':
-        ref: 'v4.39.5'
-        commit: 'sha1-915412ff23e8b7659517e607487dbeae018f2934'
+    'github/codeql-action@v4.39.6':
+        ref: 'v4.39.6'
+        commit: 'sha1-819595899d1cfe1cc8699600736abce75d59edb3'
         owner_id: 9919
         repo_id: 259445878
     'kiesraad/cla-bot@40435ce736a10b83ace6f708a8e3d364052fd8e7':
@@ -157,9 +157,9 @@ dependencies:
         commit: 'sha1-40435ce736a10b83ace6f708a8e3d364052fd8e7'
         owner_id: 68916512
         repo_id: 835644179
-    'marocchino/sticky-pull-request-comment@v3.0.5':
-        ref: 'v3.0.5'
-        commit: 'sha1-5770ad5eb8f42dd2c4f34da00c94c5381e49af88'
+    'marocchino/sticky-pull-request-comment@v4.0.0':
+        ref: 'v4.0.0'
+        commit: 'sha1-ce9fea08e4be7d9049893dc16adce10d344b6b2c'
         owner_id: 128431
         repo_id: 223043916
     'pnpm/setup@v3.2.0':

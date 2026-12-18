@@ -71,7 +71,7 @@ export function ElectionInformationTable({
             {election.authority_id} - {election.authority_region}
           </Table.Cell>
         </Table.Row>
-        {election.committee_category === "GSB" && (
+        {(election.committee_category === "GSB" || election.committee_category === "NBSB") && (
           <Table.Row to={rowLink}>
             <Table.HeaderCell scope="row" className="normal">
               {t("number_of_voters")}
@@ -87,7 +87,7 @@ export function ElectionInformationTable({
           </Table.HeaderCell>
           <Table.Cell>{t(`committee_category.${election.committee_category}.short`)}</Table.Cell>
         </Table.Row>
-        {election.committee_category === "GSB" && (
+        {(election.committee_category === "GSB" || election.committee_category === "NBSB") && (
           <>
             {role === "administrator" && (
               <Table.Row to="certificate">

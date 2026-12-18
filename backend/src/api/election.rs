@@ -624,6 +624,7 @@ fn validate_nbsb_election(
         let eml = parse_polling_stations_eml_str(data)?;
         let election_identifier = election_identifier_from_eml(&eml)?;
         polling_stations = Some(polling_stations_from_eml(&eml)?);
+        // TODO: The number of voters is always 0 in the polling station file with postal polling stations, remove?
         number_of_voters = number_of_voters_from_polling_stations_eml(&eml)?;
         polling_station_definition_matches_election =
             Some(election_identifier.matches_new_election(&election));

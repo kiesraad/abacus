@@ -1,9 +1,8 @@
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
-import { electionImportMockResponse, electionImportValidateMockResponse } from "@/testing/api-mocks/ElectionMockData";
 import { overrideOnce } from "@/testing/server";
-import { render, renderReturningRouter, screen, waitFor } from "@/testing/test-utils";
-import type { CommitteeCategory, ElectionCategory, NewElection } from "@/types/generated/openapi";
+import { render, renderReturningRouter, screen } from "@/testing/test-utils";
+import type { CommitteeCategory, NewElection } from "@/types/generated/openapi";
 import * as uploadFileSize from "@/utils/uploadFileSize";
 import * as useElectionCreateContext from "../hooks/useElectionCreateContext";
 import { ElectionCreateContextProvider } from "./ElectionCreateContextProvider";
@@ -43,47 +42,6 @@ describe("UploadPollingStationDefinition component", () => {
     const router = renderReturningRouter(<UploadPollingStationDefinition />);
 
     expect(router.state.location.pathname).toEqual("/elections/create");
-  });
-
-  test.each<[CommitteeCategory, string]>([
-    ["NBSB", "/elections/create/number-of-voters"],
-    ["GSB", "/elections/create/counting-method-type"],
-  ])("%s", async (committeeCategory, expected) => {
-    const state = {
-      electionDefinitionData: "mocked",
-      electionDefinitionHash: ["1234"],
-      candidateDefinitionFileName: filename,
-      candidateDefinitionData: "mocked",
-      candidateDefinitionHash: ["1234"],
-      election: { ...election, category: "HouseOfRepresentatives" as ElectionCategory },
-      committeeCategory,
-    };
-
-    const dispatch = vi.fn();
-    vi.spyOn(useElectionCreateContext, "useElectionCreateContext").mockReturnValue({ state, dispatch });
-    overrideOnce(
-      "post",
-      "/api/elections/import/validate",
-      200,
-      electionImportValidateMockResponse({
-        election: electionImportMockResponse({
-          category: "HouseOfRepresentatives",
-          committeeCategory: committeeCategory,
-        }),
-      }),
-    );
-
-    const router = renderReturningRouter(
-      <ElectionCreateContextProvider>
-        <UploadPollingStationDefinition />
-      </ElectionCreateContextProvider>,
-    );
-    await uploadFile(file);
-
-    await waitFor(() => {
-      expect(dispatch).toHaveBeenCalled();
-    });
-    expect(router.state.location.pathname).toEqual(expected);
   });
 
   test("Shows an error when uploading invalid polling stations file", async () => {

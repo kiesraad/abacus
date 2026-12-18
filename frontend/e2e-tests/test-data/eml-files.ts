@@ -134,7 +134,7 @@ export const eml110a_PS2: Eml110a = {
 export const eml110a_TK: Eml110a = {
   filename: "eml110a_test_TK.eml.xml",
   path: "../backend/src/eml/tests/eml110a_test_TK.eml.xml",
-  electionName: "Tweede Kamer der Staten-Generaal 2025",
+  electionName: "Tweede Kamer 2025",
   electionDate: "woensdag 29 oktober 2025",
   fullHash: [
     "e1a1",
@@ -174,6 +174,11 @@ export const eml110b_single = {
 export const eml110b_zero_voters = {
   filename: "eml110b_zero_number_of_voters.eml.xml",
   path: "e2e-tests/test-data/eml-files/eml110b_zero_number_of_voters.eml.xml",
+};
+
+export const eml110b_TK_NBSB = {
+  filename: "eml110b_TK_NBSB.eml.xml",
+  path: "e2e-tests/test-data/eml-files/eml110b_TK_NBSB.eml.xml",
 };
 
 export type Eml230b = {

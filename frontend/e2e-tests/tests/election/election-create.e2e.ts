@@ -99,7 +99,7 @@ for (const variant of gsbVariants) {
 
       await expect(checkAndSavePage.electionName).toContainText("Verkiezing: Gemeenteraad Test 2022");
       await expect(checkAndSavePage.committeeCategory).toContainText("Type stembureau: Gemeentelijk stembureau");
-      await expect(checkAndSavePage.electionLocation).toContainText("Gebiedsaanduiding: Test");
+      await expect(checkAndSavePage.areaDesignation).toContainText("Gebiedsaanduiding: Test");
       await expect(checkAndSavePage.numberOfListsAndCandidates).toContainText("3 lijsten en 18 kandidaten");
       await expect(checkAndSavePage.numberOfPollingStations).toContainText("420 stembureaus");
       await expect(checkAndSavePage.countingMethod).toContainText(variant.label);
@@ -182,7 +182,7 @@ for (const variant of gsbVariants) {
       await expect(checkAndSavePage.header).toBeVisible();
       await expect(checkAndSavePage.electionName).toContainText("Verkiezing: Gemeenteraad Test 2022");
       await expect(checkAndSavePage.committeeCategory).toHaveText("Type stembureau: Gemeentelijk stembureau");
-      await expect(checkAndSavePage.electionLocation).toContainText("Gebiedsaanduiding: Test");
+      await expect(checkAndSavePage.areaDesignation).toContainText("Gebiedsaanduiding: Test");
       await expect(checkAndSavePage.numberOfListsAndCandidates).toContainText("3 lijsten en 18 kandidaten");
       await expect(checkAndSavePage.numberOfPollingStations).toBeHidden();
       await expect(checkAndSavePage.countingMethod).toContainText(variant.label);
@@ -254,8 +254,8 @@ test.describe("TK NBSB election creation", () => {
     await expect(checkAndSavePage.header).toBeVisible();
     await expect(checkAndSavePage.electionName).toContainText("Verkiezing: Tweede Kamer 2025");
     await expect(checkAndSavePage.committeeCategory).toContainText("Type stembureau: Nationaal briefstembureau");
-    await expect(checkAndSavePage.electionLocation).toBeHidden();
-    await expect(checkAndSavePage.electionDistrict).toContainText("Kieskring: 1 - Kiezers buiten Nederland");
+    await expect(checkAndSavePage.areaDesignation).toContainText("Kiezers buiten Nederland");
+    await expect(checkAndSavePage.electionDistrict).toContainText("Kieskring: 1 - Heemdamseburg");
     await expect(checkAndSavePage.numberOfListsAndCandidates).toContainText("3 lijsten en 18 kandidaten");
     await expect(checkAndSavePage.numberOfPollingStations).toContainText("4 stembureaus");
     await expect(checkAndSavePage.numberOfVoters).toContainText("1.234 kiesgerechtigden");
@@ -315,8 +315,8 @@ test.describe("TK NBSB election creation", () => {
     await expect(checkAndSavePage.header).toBeVisible();
     await expect(checkAndSavePage.electionName).toContainText("Verkiezing: Tweede Kamer 2025");
     await expect(checkAndSavePage.committeeCategory).toContainText("Type stembureau: Nationaal briefstembureau");
-    await expect(checkAndSavePage.electionLocation).toBeHidden();
-    await expect(checkAndSavePage.electionDistrict).toContainText("Kieskring: 1 - Kiezers buiten Nederland");
+    await expect(checkAndSavePage.areaDesignation).toContainText("Kiezers buiten Nederland");
+    await expect(checkAndSavePage.electionDistrict).toContainText("Kieskring: 1 - Heemdamseburg");
     await expect(checkAndSavePage.numberOfListsAndCandidates).toContainText("3 lijsten en 18 kandidaten");
     await expect(checkAndSavePage.numberOfPollingStations).toBeHidden();
     await expect(checkAndSavePage.numberOfVoters).toContainText("1.234 kiesgerechtigden");
@@ -379,7 +379,7 @@ test.describe("TK HSB election creation", () => {
     await expect(checkAndSavePage.header).toBeVisible();
     await expect(checkAndSavePage.electionName).toContainText("Verkiezing: Tweede Kamer 2025");
     await expect(checkAndSavePage.committeeCategory).toContainText("Type stembureau: Hoofdstembureau");
-    await expect(checkAndSavePage.electionLocation).toContainText("Gebiedsaanduiding: 's-Gravenveen");
+    await expect(checkAndSavePage.areaDesignation).toContainText("Gebiedsaanduiding: 's-Gravenveen");
     await expect(checkAndSavePage.electionDistrict).toContainText("Kieskring: 2 - 's-Gravenveen");
     await expect(checkAndSavePage.numberOfListsAndCandidates).toContainText("3 lijsten en 18 kandidaten");
     const election = await checkAndSavePage.saveElection();
@@ -454,7 +454,7 @@ for (const variant of csbVariants) {
         `Verkiezing: ${variant.electionDefinition.electionName}`,
       );
       await expect(checkAndSavePage.committeeCategory).toHaveText("Type stembureau: Centraal stembureau");
-      await expect(checkAndSavePage.electionLocation).toContainText(`Gebiedsaanduiding: ${variant.regionName}`);
+      await expect(checkAndSavePage.areaDesignation).toContainText(`Gebiedsaanduiding: ${variant.regionName}`);
       await expect(checkAndSavePage.numberOfListsAndCandidates).toContainText("3 lijsten en 18 kandidaten");
       await expect(checkAndSavePage.numberOfPollingStations).toBeHidden();
       await expect(checkAndSavePage.countingMethod).toBeHidden();

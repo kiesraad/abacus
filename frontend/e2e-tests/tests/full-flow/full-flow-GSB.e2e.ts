@@ -306,7 +306,7 @@ for (const variant of variants) {
       await expect(checkAndSavePage.header).toBeVisible();
       await expect(checkAndSavePage.electionName).toHaveText(`Verkiezing: ${variant.electionName}`);
       await expect(checkAndSavePage.committeeCategory).toHaveText("Type stembureau: Gemeentelijk stembureau");
-      await expect(checkAndSavePage.electionLocation).toHaveText(`Gebiedsaanduiding: ${variant.regionName}`);
+      await expect(checkAndSavePage.areaDesignation).toHaveText(`Gebiedsaanduiding: ${variant.regionName}`);
       if (variant.candidateDefinition.electionDistrict) {
         await expect(checkAndSavePage.electionDistrict).toHaveText(
           `Kieskring: ${variant.candidateDefinition.electionDistrict}`,

@@ -18,7 +18,7 @@ import { useUserRole } from "@/hooks/user/useUserRole";
 import { t } from "@/i18n/translate";
 import type { ELECTION_LIST_REQUEST_PATH, Election, ElectionListResponse } from "@/types/generated/openapi";
 import { committeeSessionLabel } from "@/utils/committeeSession";
-import { formatElectionTypeLabel } from "@/utils/election";
+import { formatElectionTypeLabel, formatElectionTypeLabelForTypist } from "@/utils/election";
 import { AddFirstElection } from "./AddFirstElection";
 import cls from "./OverviewPage.module.css";
 
@@ -58,7 +58,7 @@ export function OverviewPage() {
           <Table.Cell>{election.name}</Table.Cell>
           <Table.Cell>
             {isTypist
-              ? election.authority_region
+              ? formatElectionTypeLabelForTypist(election.authority_region, election.committee_category)
               : formatElectionTypeLabel(election.authority_id, election.authority_name, election.committee_category)}
           </Table.Cell>
           <Table.Cell>

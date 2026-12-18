@@ -7,8 +7,8 @@ export class TypistNavBar {
     this.navigation = page.getByRole("navigation", { name: "primary-navigation" });
   }
 
-  async clickElection(electionLocation: string, electionName: string) {
-    const linkText = `${electionLocation} — ${electionName}`;
+  async clickElection(areaDesignation: string, electionName: string) {
+    const linkText = `${areaDesignation} — ${electionName}`;
     await this.navigation.getByRole("link", { name: linkText }).click();
   }
 }

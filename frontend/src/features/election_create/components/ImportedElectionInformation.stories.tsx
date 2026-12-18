@@ -114,10 +114,11 @@ export const NBSB: Story = {
 
     await expect(lists[0]).toBeVisible();
     const first_listitems = within(lists[0]!).getAllByRole("listitem");
-    await expect(first_listitems.length).toBe(3);
+    await expect(first_listitems.length).toBe(4);
     await expect(first_listitems[0]).toHaveTextContent("Verkiezing: Tweede Kamer 2025");
     await expect(first_listitems[1]).toHaveTextContent("Type stembureau: Nationaal briefstembureau");
-    await expect(first_listitems[2]).toHaveTextContent("Kieskring: 2 - Kiezers buiten Nederland");
+    await expect(first_listitems[2]).toHaveTextContent("Gebiedsaanduiding: Kiezers buiten Nederland");
+    await expect(first_listitems[3]).toHaveTextContent("Kieskring: 2 - Juinen");
 
     await expect(lists[1]).toBeVisible();
     const second_listitems = within(lists[1]!).getAllByRole("listitem");
@@ -140,10 +141,11 @@ export const NBSB_WithoutPollingStations: Story = {
 
     await expect(lists[0]).toBeVisible();
     const first_listitems = within(lists[0]!).getAllByRole("listitem");
-    await expect(first_listitems.length).toBe(3);
+    await expect(first_listitems.length).toBe(4);
     await expect(first_listitems[0]).toHaveTextContent("Verkiezing: Tweede Kamer 2025");
     await expect(first_listitems[1]).toHaveTextContent("Type stembureau: Nationaal briefstembureau");
-    await expect(first_listitems[2]).toHaveTextContent("Kieskring: 2 - Kiezers buiten Nederland");
+    await expect(first_listitems[2]).toHaveTextContent("Gebiedsaanduiding: Kiezers buiten Nederland");
+    await expect(first_listitems[3]).toHaveTextContent("Kieskring: 2 - Juinen");
 
     await expect(lists[1]).toBeVisible();
     const second_listitems = within(lists[1]!).getAllByRole("listitem");

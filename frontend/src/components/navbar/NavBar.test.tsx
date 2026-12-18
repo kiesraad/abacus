@@ -57,7 +57,7 @@ describe("NavBar", () => {
       screen.queryByRole("link", { name: "GSB 0035 Heemdamseburg — Gemeenteraad Heemdamseburg 2026" }),
     ).not.toBeInTheDocument();
 
-    expect(screen.queryByText("GSB 0035 Heemdamseburg")).toBeVisible();
+    expect(screen.queryByText("Heemdamseburg")).toBeVisible();
     expect(screen.queryByText("Gemeenteraad Heemdamseburg 2026")).toBeVisible();
   });
 
@@ -73,7 +73,7 @@ describe("NavBar", () => {
 
     expect(screen.queryByRole("link", { name: "Verkiezingen" })).toBeVisible();
     expect(
-      screen.queryByRole("link", { name: ["GSB 0035 Heemdamseburg", "—", "Gemeenteraad Heemdamseburg 2026"].join("") }),
+      screen.queryByRole("link", { name: ["Heemdamseburg", "—", "Gemeenteraad Heemdamseburg 2026"].join("") }),
     ).toBeVisible();
   });
 

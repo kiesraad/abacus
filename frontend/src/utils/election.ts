@@ -57,11 +57,17 @@ export function formatAreaDesignation(
       return `${category} ${authority_id} - ${authority_name}`;
     case "HSB":
       return `${category} ${t("election.district")} ${authority_id} - ${authority_name}`;
+    case "NBSB":
+      return t("voters_outside_the_Netherlands");
     default:
+      if (authority_name === "NBSB") {
+        return t("voters_outside_the_Netherlands");
+      }
       return `${authority_id} - ${authority_name}`;
   }
 }
 
+// Function to be used to render the election type for administrators and coordinators
 export function formatElectionTypeLabel(
   authority_id: string,
   authority_name: string,
@@ -70,10 +76,22 @@ export function formatElectionTypeLabel(
   switch (category) {
     case "GSB":
       return `${category} ${authority_id} ${authority_name}`;
+    case "NBSB":
+      return `${category} ${t("voters_outside_the_Netherlands")}`;
     case "CSB":
     case "HSB":
       return `${category} ${authority_name}`;
+  }
+}
+
+// Function to be used to render the election type for typists
+export function formatElectionTypeLabelForTypist(authority_region: string, category: CommitteeCategory): string {
+  switch (category) {
     case "NBSB":
-      return category;
+      return t("voters_outside_the_Netherlands");
+    case "GSB":
+    case "HSB":
+    case "CSB":
+      return authority_region;
   }
 }

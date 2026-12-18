@@ -22,8 +22,7 @@
     "error": {
       "description": "De ingevoerde vingerafdruk klopt niet. Controleer de vingerafdruk en probeer het opnieuw.",
       "title": "Onjuiste vingerafdruk"
-    },
-    "polling_station_title": "Controleer stembureaus"
+    }
   },
   "committee_category": {
     "choose": "Kies het type stembureau",
@@ -38,7 +37,10 @@
   },
   "import_candidates_eml": "Importeer kandidatenlijsten",
   "import_election_eml": "Importeer verkiezingsdefinitie",
-  "import_polling_station_eml": "Importeer stembureaus gemeente {location}",
+  "import_polling_station_eml": {
+    "GSB": "Importeer stembureaus gemeente {location}",
+    "NBSB": "Importeer briefstembureaus"
+  },
   "invalid_candidates_definition": {
     "description": "Het bestand <file>filename</file> bevat geen geldige kandidatenlijsten. Kies een bestand met een geldige definitie.",
     "title": "Ongeldige kandidatenlijsten"
@@ -76,7 +78,10 @@
     "added": "{num} stembureaus",
     "check": {
       "description": "Het bestand <file>filename</file> bevat onderstaande stembureaus. Zie je een verschil met de vooraf gepubliceerde lijst? Je kan na het toevoegen van deze verkiezing stembureaus toevoegen, verwijderen of aanpassen.",
-      "title": "Controleer stembureaus"
+      "title": {
+        "GSB": "Controleer stembureaus",
+        "NBSB": "Controleer briefstembureaus"
+      }
     },
     "show_all": "Toon alle {num} stembureaus",
     "skip_step": "Stap overslaan en stembureaus later toevoegen"

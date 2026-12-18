@@ -61,7 +61,7 @@ import {
   eml230b_AB,
   eml230b_PS1,
   eml230b_PS2,
-  eml230b_TK,
+  eml230b_TK_district_2,
 } from "e2e-tests/test-data/eml-files";
 import {
   checksAndCorrectionsDataEntryDSO,
@@ -162,7 +162,7 @@ const variants: TestVariant[] = [
   {
     name: "TK-CSO",
     electionDefinition: eml110a_TK,
-    candidateDefinition: eml230b_TK,
+    candidateDefinition: eml230b_TK_district_2,
     countingMethod: "CSO",
     regionNumber: "0126",
     regionName: "'s-Gravenveen",
@@ -174,7 +174,7 @@ const variants: TestVariant[] = [
   {
     name: "TK-DSO",
     electionDefinition: eml110a_TK,
-    candidateDefinition: eml230b_TK,
+    candidateDefinition: eml230b_TK_district_2,
     countingMethod: "DSO",
     regionNumber: "0125",
     regionName: "Middelgein",
@@ -283,7 +283,7 @@ for (const variant of variants) {
 
       await uploadCandidatesAndInputHash(page, variant.candidateDefinition);
 
-      await uploadPollingStations(page, eml110b_single);
+      await uploadPollingStations(page, `Importeer stembureaus gemeente ${variant.regionName}`, eml110b_single);
 
       const countingMethodPage = new CountingMethodTypePgObj(page);
       await expect(countingMethodPage.getHeader(variant.regionName)).toBeVisible();
@@ -297,7 +297,7 @@ for (const variant of variants) {
       await countingMethodPage.next.click();
 
       const numberOfVotersPage = new NumberOfVotersPgObj(page);
-      await expect(numberOfVotersPage.header).toBeVisible();
+      await expect(numberOfVotersPage.getHeaderByName("Hoeveel kiesgerechtigden telt het GSB?")).toBeVisible();
       await expect(numberOfVotersPage.input).toHaveValue("612694"); // value comes from eml110b
       await numberOfVotersPage.input.fill("61269");
       await numberOfVotersPage.next.click();
@@ -306,7 +306,7 @@ for (const variant of variants) {
       await expect(checkAndSavePage.header).toBeVisible();
       await expect(checkAndSavePage.electionName).toHaveText(`Verkiezing: ${variant.electionName}`);
       await expect(checkAndSavePage.committeeCategory).toHaveText("Type stembureau: Gemeentelijk stembureau");
-      await expect(checkAndSavePage.electionLocation).toHaveText(`Gebiedsaanduiding: ${variant.regionName}`);
+      await expect(checkAndSavePage.areaDesignation).toHaveText(`Gebiedsaanduiding: ${variant.regionName}`);
       if (variant.candidateDefinition.electionDistrict) {
         await expect(checkAndSavePage.electionDistrict).toHaveText(
           `Kieskring: ${variant.candidateDefinition.electionDistrict}`,

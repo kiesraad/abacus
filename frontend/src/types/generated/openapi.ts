@@ -1216,16 +1216,19 @@ export type ElectionCategory = (typeof electionCategoryValues)[number];
 
 export type ElectionCreationRequest =
   | (GSBElectionCreationRequest & { committee_category: "GSB" })
+  | (NBSBElectionCreationRequest & { committee_category: "NBSB" })
   | (HSBElectionCreationRequest & { committee_category: "HSB" })
   | (CSBElectionCreationRequest & { committee_category: "CSB" });
 
 export type ElectionCreationValidateRequest =
   | (GSBElectionCreationValidateRequest & { committee_category: "GSB" })
+  | (NBSBElectionCreationValidateRequest & { committee_category: "NBSB" })
   | (HSBElectionCreationValidateRequest & { committee_category: "HSB" })
   | (CSBElectionCreationValidateRequest & { committee_category: "CSB" });
 
 export type ElectionDefinitionValidateResponse =
   | (GSBElectionDefinitionValidateResponse & { committee_category: "GSB" })
+  | (NBSBElectionDefinitionValidateResponse & { committee_category: "NBSB" })
   | (HSBElectionDefinitionValidateResponse & { committee_category: "HSB" })
   | (CSBElectionDefinitionValidateResponse & { committee_category: "CSB" });
 
@@ -1744,6 +1747,34 @@ export interface LoginResponse {
   role: Role;
   user_id: UserId;
   username: string;
+}
+
+export interface NBSBElectionCreationRequest {
+  candidate_data: string;
+  candidate_hash: string[];
+  election_data: string;
+  election_hash: string[];
+  number_of_voters: number;
+  polling_station_data?: string;
+  polling_station_file_name?: string;
+}
+
+export interface NBSBElectionCreationValidateRequest {
+  candidate_data?: string;
+  candidate_hash?: string[];
+  election_data: string;
+  election_hash?: string[];
+  number_of_voters?: number;
+  polling_station_data?: string;
+  polling_station_file_name?: string;
+}
+
+export interface NBSBElectionDefinitionValidateResponse {
+  election: NewElection;
+  hash: RedactedEmlHash;
+  number_of_voters: number;
+  polling_station_definition_matches_election?: boolean;
+  polling_stations?: PollingStationRequest[];
 }
 
 /**

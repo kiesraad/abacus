@@ -109,7 +109,9 @@ export function PollingStationListPage() {
                     <Table.Cell>
                       {station.polling_station_type && labelForPollingStationType[station.polling_station_type]
                         ? labelForPollingStationType[station.polling_station_type]
-                        : "–"}
+                        : election.committee_category === "NBSB"
+                          ? t("polling_station.postal")
+                          : "–"}
                     </Table.Cell>
                   </Table.Row>
                 ))}

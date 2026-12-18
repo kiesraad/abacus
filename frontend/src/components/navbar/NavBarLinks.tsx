@@ -6,7 +6,7 @@ import { useUserRole } from "@/hooks/user/useUserRole";
 import { t } from "@/i18n/translate";
 import type { Election } from "@/types/generated/openapi";
 import { committeeSessionLabel } from "@/utils/committeeSession";
-import { formatElectionTypeLabel } from "@/utils/election";
+import { formatElectionTypeLabel, formatElectionTypeLabelForTypist } from "@/utils/election";
 import { NavBarMenuButton } from "./NavBarMenu";
 
 type NavBarLinksProps = { location: { pathname: string } };
@@ -14,10 +14,14 @@ type NavBarLinksProps = { location: { pathname: string } };
 const DATA_ENTRY_IMPORT_PATH = /^\/elections\/\d+\/data-entry\/import$/;
 
 function ElectionBreadcrumb({ election }: { election: Election }) {
+  const { isTypist } = useUserRole();
+
   return (
     <>
       <span className="bold">
-        {formatElectionTypeLabel(election.authority_id, election.authority_name, election.committee_category)}
+        {isTypist
+          ? formatElectionTypeLabelForTypist(election.authority_region, election.committee_category)
+          : formatElectionTypeLabel(election.authority_id, election.authority_name, election.committee_category)}
       </span>
       <span>&mdash;</span>
       <span>{election.name}</span>

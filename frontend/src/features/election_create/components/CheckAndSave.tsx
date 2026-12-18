@@ -36,6 +36,17 @@ function buildRequest(state: ElectionCreateState): ElectionCreationRequest | und
       return { committee_category: "CSB", ...definitions };
     case "HSB":
       return { committee_category: "HSB", ...definitions, selected_region: state.selectedRegion };
+    case "NBSB":
+      if (state.numberOfVoters === undefined) {
+        return undefined;
+      }
+      return {
+        committee_category: "NBSB",
+        ...definitions,
+        polling_station_data: state.pollingStationDefinitionData,
+        polling_station_file_name: state.pollingStationDefinitionFileName,
+        number_of_voters: state.numberOfVoters,
+      };
     case "GSB":
       if (!state.countingMethod || state.numberOfVoters === undefined) {
         return undefined;

@@ -1,25 +1,30 @@
 import { userEvent } from "@testing-library/user-event";
+import { HttpResponse, http } from "msw";
 import * as ReactRouter from "react-router";
 import { within } from "storybook/test";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { ElectionProvider } from "@/hooks/election/ElectionProvider";
 import * as useMessages from "@/hooks/messages/useMessages";
 import { getElectionMockData } from "@/testing/api-mocks/ElectionMockData";
-import { ElectionRequestHandler, PollingStationListRequestHandler } from "@/testing/api-mocks/RequestHandlers";
+import { postalPollingStationMockData } from "@/testing/api-mocks/PollingStationMockData";
+import {
+  ElectionRequestHandler,
+  NBSBElectionRequestHandler,
+  PollingStationListRequestHandler,
+} from "@/testing/api-mocks/RequestHandlers";
 import { overrideOnce, server } from "@/testing/server";
 import { TestUserProvider } from "@/testing/TestUserProvider";
 import { render, screen, waitFor } from "@/testing/test-utils";
 import type { CommitteeSessionStatus, PollingStationListResponse, Role } from "@/types/generated/openapi";
 import * as download from "@/utils/download";
-
 import { PollingStationListPage } from "./PollingStationListPage";
 
 const navigate = vi.fn();
 
-async function renderPage(userRole: Role) {
+async function renderPage(userRole: Role, electionId = 1) {
   render(
     <TestUserProvider userRole={userRole}>
-      <ElectionProvider electionId={1}>
+      <ElectionProvider electionId={electionId}>
         <PollingStationListPage />
       </ElectionProvider>
     </TestUserProvider>,
@@ -158,6 +163,30 @@ describe("PollingStationListPage", () => {
         const infoAlert = screen.getByRole("alert");
         expect(within(infoAlert).getByRole("strong")).toHaveTextContent("Stembureaus kunnen niet aangepast worden");
       }
+    });
+  });
+
+  describe("NBSB", () => {
+    test("Shows polling stations in table for administrator", async () => {
+      server.use(NBSBElectionRequestHandler);
+      server.use(
+        http.get("/api/elections/8/polling_stations", () =>
+          HttpResponse.json({ polling_stations: postalPollingStationMockData } satisfies PollingStationListResponse, {
+            status: 200,
+          }),
+        ),
+      );
+      await renderPage("administrator", 8);
+
+      const table = screen.getByRole("table");
+      expect(table).toBeVisible();
+      expect(table).toHaveTableContent([
+        ["Nummer", "Naam", "Soort"],
+        ["1", "Land Aruba te Oranjestad", "Briefstembureau"],
+        ["2", "Land Curaçao te Willemstad", "Briefstembureau"],
+        ["3", "Land Sint Maarten te Philipsburg", "Briefstembureau"],
+        ["4", "Land Nederland te Den Haag", "Briefstembureau"],
+      ]);
     });
   });
 });

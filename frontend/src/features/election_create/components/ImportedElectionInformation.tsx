@@ -37,8 +37,9 @@ export function ImportedElectionInformation({
           <strong>{t("election.committee_category.title")}:</strong>{" "}
           {t(`committee_category.${committeeCategory}.short`)}
         </li>
-        <li id="election-location">
-          <strong>{t("area_designation")}:</strong> {election.authority_region}
+        <li id="area-designation">
+          <strong>{t("area_designation")}:</strong>{" "}
+          {election.committee_category === "NBSB" ? t("voters_outside_the_Netherlands") : election.authority_region}
         </li>
         {election.district.district === "Specific" && (
           <li id="election-district">

@@ -10,6 +10,7 @@ import type {
   InvestigationListResponse,
   NewElection,
   PoliticalGroup,
+  PollingStation,
   PollingStationInvestigation,
   RedactedEmlHash,
   RegionDetails,
@@ -22,7 +23,7 @@ import {
   getCSBCommitteeSessionMockData,
   getHSBCommitteeSessionMockData,
 } from "./CommitteeSessionMockData";
-import { pollingStationMockData } from "./PollingStationMockData";
+import { pollingStationMockData, postalPollingStationMockData } from "./PollingStationMockData";
 
 export const politicalGroupMockData: PoliticalGroup = {
   number: 1,
@@ -376,6 +377,15 @@ export const electionListMockResponse: ElectionListResponse = {
     { ...baseElectionPS1, id: 5, committee_category: "GSB", counting_method: "CSO", number_of_voters: 2000 },
     { ...baseElectionTK, id: 6, committee_category: "GSB", counting_method: "CSO", number_of_voters: 2000 },
     { ...baseElectionTK, id: 7, committee_category: "HSB", authority_id: "HSB2", number_of_voters: 0 },
+    {
+      ...baseElectionTK,
+      id: 8,
+      committee_category: "NBSB",
+      authority_id: "9010",
+      authority_name: "NBSB",
+      authority_region: "NBSB",
+      number_of_voters: 2000,
+    },
   ],
 };
 
@@ -424,20 +434,7 @@ export const getElectionMockData = (
     case "CSB":
       return getCSBElectionMockData(election, committeeSession);
     case "NBSB":
-      return getGSBElectionMockData(
-        {
-          ...baseElectionTK,
-          id: 1,
-          committee_category: "NBSB",
-          counting_method: undefined,
-          authority_id: "9010",
-          authority_name: "NBSB",
-          number_of_voters: 0,
-          ...election,
-        },
-        committeeSession,
-        investigations,
-      );
+      return getNBSBElectionMockData(election, committeeSession, investigations);
   }
 };
 
@@ -445,17 +442,18 @@ export const getGSBElectionMockData = (
   election: Partial<ElectionWithPoliticalGroups> = {},
   committeeSession: Partial<CommitteeSession> = {},
   investigations: PollingStationInvestigation[] = mockInvestigations,
+  pollingStations: PollingStation[] = pollingStationMockData,
 ): ElectionDetailsResponse => {
   const updatedCommitteeSession = getCommitteeSessionMockData(committeeSession);
 
   // If committee session number > 1, add prev_data_entry_id to polling stations
-  const pollingStations =
+  const updatedPollingStations =
     updatedCommitteeSession.number > 1
-      ? pollingStationMockData.map((ps) => ({
+      ? pollingStations.map((ps) => ({
           ...ps,
           prev_data_entry_id: 1000 + ps.id,
         }))
-      : pollingStationMockData;
+      : pollingStations;
 
   return {
     current_committee_session: updatedCommitteeSession,
@@ -465,9 +463,25 @@ export const getGSBElectionMockData = (
       political_groups: politicalGroupsMockData,
       ...election,
     },
-    polling_stations: pollingStations,
+    polling_stations: updatedPollingStations,
     investigations: updatedCommitteeSession.number > 1 ? investigations : [],
   };
+};
+
+export const getNBSBElectionMockData = (
+  election: Partial<ElectionWithPoliticalGroups> = {},
+  committeeSession: Partial<CommitteeSession> = {},
+  investigations: PollingStationInvestigation[] = mockInvestigations,
+): ElectionDetailsResponse => {
+  return getGSBElectionMockData(
+    {
+      ...electionListMockResponse.elections[7]!,
+      ...election,
+    },
+    committeeSession,
+    investigations,
+    postalPollingStationMockData,
+  );
 };
 
 export const getCSBElectionMockData = (
@@ -509,6 +523,7 @@ export const getHSBElectionMockData = (
 
 export const investigationListMockResponse: InvestigationListResponse = { investigations: mockInvestigations };
 export const electionDetailsMockResponse = getElectionMockData();
+export const nbsbElectionDetailsMockResponse = getNBSBElectionMockData();
 export const hsbElectionDetailsMockResponse = getHSBElectionMockData();
 export const csbElectionDetailsMockResponse = getCSBElectionMockData();
 
@@ -529,6 +544,7 @@ export const houseOfRepresentativesElectionMockData = getElectionMockData(
 export const csbElectionMockData = csbElectionDetailsMockResponse.election;
 export const csbWaterAuthorityElectionMockData = getCSBElectionMockData(electionListMockResponse.elections[3]).election;
 export const hsbElectionMockData = hsbElectionDetailsMockResponse.election;
+export const nbsbElectionMockData = nbsbElectionDetailsMockResponse.election;
 
 export function getNewElectionMockData(election: Election = electionMockData): NewElection {
   return {
@@ -563,7 +579,12 @@ export function electionImportMockResponse({
         political_groups: politicalGroupsMockData,
       };
     case "NBSB":
-      throw new Error("NBSB mock data is not implemented yet (#4526)");
+      return {
+        ...election,
+        committee_category: "NBSB",
+        number_of_voters: 2000,
+        political_groups: politicalGroupsMockData,
+      };
   }
 }
 
@@ -668,7 +689,14 @@ export function electionImportValidateMockResponse({
         hash: redactedHash,
       };
     case "NBSB":
-      throw new Error("NBSB mock data is not implemented yet (#4526)");
+      return {
+        committee_category: baseElection.committee_category,
+        election: baseElection,
+        hash: redactedHash,
+        polling_stations: postalPollingStationMockData,
+        polling_station_definition_matches_election: matchingElection,
+        number_of_voters: numberOfVoters,
+      };
     case "GSB": {
       const gsb = gsbListMockData.find((region) => region.key.number === selectedRegion?.number);
       return {

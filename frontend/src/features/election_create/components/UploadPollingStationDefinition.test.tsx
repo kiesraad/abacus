@@ -2,7 +2,7 @@ import { userEvent } from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
 import { overrideOnce } from "@/testing/server";
 import { render, renderReturningRouter, screen } from "@/testing/test-utils";
-import type { NewElection } from "@/types/generated/openapi";
+import type { CommitteeCategory, NewElection } from "@/types/generated/openapi";
 import * as uploadFileSize from "@/utils/uploadFileSize";
 import * as useElectionCreateContext from "../hooks/useElectionCreateContext";
 import { ElectionCreateContextProvider } from "./ElectionCreateContextProvider";
@@ -45,7 +45,12 @@ describe("UploadPollingStationDefinition component", () => {
   });
 
   test("Shows an error when uploading invalid polling stations file", async () => {
-    const state = { election, numberOfVoters: 0, electionDefinitionData: "mocked" };
+    const state = {
+      election: election,
+      committeeCategory: "GSB" as CommitteeCategory,
+      numberOfVoters: 0,
+      electionDefinitionData: "mocked",
+    };
     const dispatch = vi.fn();
     vi.spyOn(useElectionCreateContext, "useElectionCreateContext").mockReturnValue({ state, dispatch });
     overrideOnce("post", "/api/elections/import/validate", 400, {
@@ -67,7 +72,12 @@ describe("UploadPollingStationDefinition component", () => {
   });
 
   test("Shows an error when frontend determines polling stations file is too large", async () => {
-    const state = { election, numberOfVoters: 0, electionDefinitionData: "mocked" };
+    const state = {
+      election: election,
+      committeeCategory: "GSB" as CommitteeCategory,
+      numberOfVoters: 0,
+      electionDefinitionData: "mocked",
+    };
     const dispatch = vi.fn();
     vi.spyOn(useElectionCreateContext, "useElectionCreateContext").mockReturnValue({ state, dispatch });
     vi.spyOn(uploadFileSize, "isFileTooLarge").mockResolvedValueOnce(true);
@@ -85,7 +95,12 @@ describe("UploadPollingStationDefinition component", () => {
   });
 
   test("Shows an error when backend determines polling stations file is too large", async () => {
-    const state = { election, numberOfVoters: 0, electionDefinitionData: "mocked" };
+    const state = {
+      election: election,
+      committeeCategory: "GSB" as CommitteeCategory,
+      numberOfVoters: 0,
+      electionDefinitionData: "mocked",
+    };
     const dispatch = vi.fn();
     vi.spyOn(useElectionCreateContext, "useElectionCreateContext").mockReturnValue({ state, dispatch });
     overrideOnce("post", "/api/elections/import/validate", 413, {

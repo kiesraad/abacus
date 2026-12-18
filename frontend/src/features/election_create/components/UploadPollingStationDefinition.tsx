@@ -28,12 +28,20 @@ export function UploadPollingStationDefinition() {
   const { create } = useCrud<ElectionDefinitionValidateResponse>({ createPath });
 
   // if no data was stored, navigate back to beginning
-  if (!state.electionDefinitionData) {
+  if (
+    !state.electionDefinitionData ||
+    !state.election ||
+    (state.committeeCategory !== "GSB" && state.committeeCategory !== "NBSB")
+  ) {
     return <Navigate to="/elections/create" />;
   }
 
-  async function skip() {
-    await navigate("/elections/create/counting-method-type");
+  async function navigateToNextPage() {
+    if (state.committeeCategory === "GSB") {
+      await navigate("/elections/create/counting-method-type");
+    } else {
+      await navigate("/elections/create/number-of-voters");
+    }
   }
 
   // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: TODO function should be refactored
@@ -58,7 +66,10 @@ export function UploadPollingStationDefinition() {
         selected_region: state.selectedRegion,
       });
 
-      if (isSuccess(response) && response.data.committee_category === "GSB") {
+      if (
+        isSuccess(response) &&
+        (response.data.committee_category === "GSB" || response.data.committee_category === "NBSB")
+      ) {
         dispatch({
           type: "SELECT_POLLING_STATION_DEFINITION",
           response: response.data,
@@ -85,13 +96,9 @@ export function UploadPollingStationDefinition() {
   }
 
   if (state.pollingStations && state.pollingStationDefinitionFileName && state.pollingStationDefinitionData) {
-    async function next() {
-      await navigate("/elections/create/counting-method-type");
-    }
-
     return (
       <section className="md">
-        <Form title={t("election.polling_stations.check.title")}>
+        <Form title={t(`election.polling_stations.check.title.${state.committeeCategory}`)}>
           <FormLayout>
             <FormLayout.Section>
               {state.pollingStationDefinitionMatchesElection === false && (
@@ -115,7 +122,7 @@ export function UploadPollingStationDefinition() {
               <PollingStationsPreview pollingStations={state.pollingStations} />
             </FormLayout.Section>
             <FormLayout.Controls>
-              <Button onClick={() => void next()}>{t("next")}</Button>
+              <Button onClick={() => void navigateToNextPage()}>{t("next")}</Button>
             </FormLayout.Controls>
           </FormLayout>
         </Form>
@@ -126,7 +133,11 @@ export function UploadPollingStationDefinition() {
   return (
     <section className="md">
       <Form
-        title={state.election ? t("election.import_polling_station_eml", { location: state.election.location }) : ""}
+        title={
+          state.committeeCategory === "GSB"
+            ? t("election.import_polling_station_eml.GSB", { location: state.election.location })
+            : t("election.import_polling_station_eml.NBSB")
+        }
       >
         <FormLayout>
           <FormLayout.Section>
@@ -141,7 +152,7 @@ export function UploadPollingStationDefinition() {
             </FileInput>
 
             <FormLayout.Controls>
-              <Button variant="underlined" size="md" onClick={() => void skip()}>
+              <Button variant="underlined" size="md" onClick={() => void navigateToNextPage()}>
                 {t("election.polling_stations.skip_step")}
               </Button>
             </FormLayout.Controls>

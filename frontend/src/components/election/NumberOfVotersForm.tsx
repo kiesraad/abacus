@@ -10,6 +10,7 @@ import { StringFormData } from "@/utils/stringFormData";
 
 interface NumberOfVotersFormProps {
   defaultValue?: number;
+  title: string;
   instructions: string;
   hint?: string;
   error?: string;
@@ -19,6 +20,7 @@ interface NumberOfVotersFormProps {
 
 export function NumberOfVotersForm({
   defaultValue,
+  title,
   instructions,
   hint,
   error,
@@ -33,7 +35,7 @@ export function NumberOfVotersForm({
   }
 
   return (
-    <Form title={t("election_management.how_many_voters")} onSubmit={handleSubmit}>
+    <Form title={title} onSubmit={handleSubmit}>
       <FormLayout>
         <FormLayout.Section>
           <p>{instructions}</p>

@@ -293,11 +293,8 @@ pub async fn election_number_of_voters_change(
     let election = election_repo::get(&mut tx, election_id).await?;
     user.role().is_authorized(election.committee_category)?;
 
-    // Only allow number of voters change for GSB and NBSB elections
-    // For other categories that is a sum of the number of voters of subcommittees
-    if election.committee_category != CommitteeCategory::GSB
-        && election.committee_category != CommitteeCategory::NBSB
-    {
+    // HSB and CSB elections derive their voter count from their subcommittees.
+    if !election.committee_category.has_polling_stations() {
         return Err(AuthenticationError::Forbidden.into());
     }
 
@@ -1288,6 +1285,32 @@ mod tests {
     async fn test_committee_category_authorization_ok(pool: SqlitePool) {
         let results = call_handlers(pool, Role::CoordinatorGSB).await;
         assert_committee_category_authorization_ok(results);
+    }
+
+    #[test(sqlx::test(fixtures(
+        path = "../../fixtures",
+        scripts("election_14_hsb_tk", "election_16_nbsb")
+    )))]
+    async fn test_number_of_voters_change_committee_category(pool: SqlitePool) {
+        for (role, election_id, expected_status) in [
+            (Role::CoordinatorNBSB, 16, StatusCode::NO_CONTENT),
+            (Role::CoordinatorHSB, 14, StatusCode::FORBIDDEN),
+        ] {
+            let user = User::test_user(role, UserId::from(1));
+            let audit = AuditService::new(Some(user.clone()), None);
+            let response = election_number_of_voters_change(
+                user,
+                State(pool.clone()),
+                audit,
+                Path(ElectionId::from(election_id)),
+                Json(ElectionNumberOfVotersChangeRequest {
+                    number_of_voters: 1000,
+                }),
+            )
+            .await
+            .into_response();
+            assert_eq!(response.status(), expected_status, "{role:?}");
+        }
     }
 
     #[test]

@@ -160,9 +160,7 @@ pub fn authorize_user_and_gsb_or_nbsb_election(
 ) -> Result<(), APIError> {
     user.role().is_authorized(committee_category)?;
 
-    // Only GSB and NBSB elections have polling stations
-    if committee_category != CommitteeCategory::GSB && committee_category != CommitteeCategory::NBSB
-    {
+    if !committee_category.has_polling_stations() {
         return Err(AuthenticationError::Forbidden.into());
     }
 

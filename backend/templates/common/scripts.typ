@@ -361,6 +361,34 @@
   )
 }
 
+/// Display a box with empty cells.
+#let number_box_with_cells(cells: 3, content) = {
+  let bg = luma(213)
+  let cell_width = range(0, cells).map(_ => 2em)
+  let grid_columns = cell_width + (1fr,)
+  
+  grid(
+    inset: 9pt,
+    rows: letterbox_row_height,
+    columns: grid_columns,
+    align: (center, right),
+    grid.vline(stroke: (thickness: 0.5pt, dash: "solid")),
+    ..range(0, cells).enumerate().map(cell => {
+      let (index, c) = cell;
+      grid.cell(
+        align: right,
+        stroke: (
+          y: 0.5pt + black,
+          x: (paint: black, thickness: 0.5pt, dash: "densely-dotted"),
+        ) + (top: (thickness: 0.5pt, paint: black)),
+        " "
+      )
+    }),
+    grid.vline(stroke: (thickness: 0.5pt, dash: "solid")),
+    grid.cell(align: horizon + left, content)
+  )
+}
+
 #let correction_title_grid(correction_width: 8em, input_width: 8em) = {
   grid(
     columns: (correction_width, input_width, 3.5em, 1fr),
@@ -663,7 +691,7 @@
       column_index += 1
 
       table(
-        columns: (1fr, 2.5em) + if with_previous_votes { (6em, 8em) } else { (8em,) },
+        columns: (1fr, 2.5em) + if with_previous_votes { (6em, 8em) } else { (corrected_cells * 2em,) },
         rows: (auto,) + range(0, column.votes.len()).map(_ => 23pt) + (8pt, 23pt),
         inset: (x: 4pt, y: 8pt),
         stroke: 0.5pt + gray,
@@ -678,7 +706,7 @@
 
 
           (
-            table.cell(align: horizon, text(top-edge: 5pt, size: 7pt, hyphenate: true, truncate(candidate_name(cv.candidate), 280pt))),
+            table.cell(align: horizon, text(top-edge: 5pt, size: 7pt, hyphenate: true, truncate(candidate_name(cv.candidate), 500pt - (corrected_cells * 52pt)))),
             table.cell(fill: luma(213), align: center + horizon, text(
               number-width: "tabular",
               weight: "bold",
@@ -723,7 +751,7 @@
 
             table.cell(colspan: if with_previous_votes { 4 } else { 3 }, fill: white, inset: 0pt, {
               grid(
-                columns: (1fr,) + if with_previous_votes { (6em, 8em) } else { (8em,) },
+                columns: (1fr,) + if with_previous_votes { (6em, 8em) } else { (corrected_cells * 2em,) },
                 grid.cell(inset: 9pt, align: center)[#column_total #column_index#if not column_total_with_border { ":" }],
                 ..cell_if(with_previous_votes, grid.cell(inset: 8pt, fill: luma(213), align(right, prefilled_number(previous_column_total)))),
                 grid.vline(stroke: (thickness: if column_total_with_border { 1pt } else { 0pt }, paint: luma(213), dash: "densely-dotted")),
@@ -755,7 +783,7 @@
   })
 
   align(bottom, grid(
-    columns: (1fr,) + if with_previous_votes { (6em, 8em) } else { (8em,) },
+    columns: (1fr,) + if with_previous_votes { (6em, 8em) } else { (corrected_cells * 2em,) },
     align: (right, right),
     inset: 8pt,
     grid.cell(stroke: 0.5pt + black, align: right, fill: black, text(fill: white, sum_total(range(

@@ -763,7 +763,7 @@ mod tests {
         assert_eq!(response.status(), StatusCode::OK);
         let body = response.into_body().collect().await.unwrap().to_bytes();
         let result: UserListResponse = serde_json::from_slice(&body).unwrap();
-        assert_eq!(result.users.len(), 14);
+        assert_eq!(result.users.len(), 18);
     }
 
     #[test(sqlx::test(fixtures("../../../../fixtures/users.sql")))]

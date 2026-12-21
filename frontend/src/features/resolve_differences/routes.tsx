@@ -6,6 +6,6 @@ export const resolveDifferencesRoutes: RouteObject[] = [
   {
     index: true,
     Component: ResolveDifferencesPage,
-    handle: { roles: ["coordinator_csb", "coordinator_hsb", "coordinator_gsb"] },
+    handle: { roles: ["coordinator_csb", "coordinator_hsb", "coordinator_gsb", "coordinator_nbsb"] },
   },
 ];

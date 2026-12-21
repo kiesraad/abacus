@@ -1,6 +1,6 @@
 import { type SubmitEvent, useState } from "react";
 
-import { ApiError, isSuccess } from "@/api/ApiResult";
+import { type AnyApiError, ApiError, isSuccess } from "@/api/ApiResult";
 import { useCrud } from "@/api/useCrud";
 import { Alert } from "@/components/ui/Alert/Alert";
 import { Button } from "@/components/ui/Button/Button";
@@ -12,7 +12,7 @@ import { t } from "@/i18n/translate";
 import type { PollingStation, PollingStationRequest } from "@/types/generated/openapi";
 
 import { useForm } from "../hooks/useForm";
-import type { FormFields } from "../utils/form";
+import type { FormFields, ValidationResult } from "../utils/form";
 
 export interface PollingStationFormProps {
   electionId: number;
@@ -29,9 +29,7 @@ interface HTMLForm extends HTMLFormElement {
   readonly elements: FormElements;
 }
 
-// biome-ignore lint/complexity/noExcessiveLinesPerFunction: TODO function should be refactored
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: TODO function should be refactored
-export function PollingStationForm({ electionId, pollingStation, onSaved, onCancel }: PollingStationFormProps) {
+function usePollingStationForm({ electionId, pollingStation, onSaved }: PollingStationFormProps) {
   const [lastSubmit, setLastSubmit] = useState<PollingStationRequest>();
 
   const isUpdate = !!pollingStation;
@@ -75,6 +73,50 @@ export function PollingStationForm({ electionId, pollingStation, onSaved, onCanc
     });
   };
 
+  return { handleSubmit, isLoading, error, lastSubmit, isValid, validationResult, isPreExistingPollingStation };
+}
+
+function PollingStationFormAlert({ error, number }: { error: AnyApiError; number?: number }) {
+  return (
+    <FormLayout.Alert>
+      {error instanceof ApiError && error.reference === "EntryNotUnique" ? (
+        <Alert type="error">
+          <strong className="heading-md">
+            {t("polling_station.form.not_unique.title", {
+              number: number ?? "-1",
+            })}
+          </strong>
+          <p>{t("polling_station.form.not_unique.description")}</p>
+        </Alert>
+      ) : (
+        <Alert type="error">
+          <p>
+            {error instanceof ApiError && error.code}: {error.message}
+          </p>
+        </Alert>
+      )}
+    </FormLayout.Alert>
+  );
+}
+
+interface FieldsProps {
+  pollingStation?: PollingStation;
+  validationResult: ValidationResult<PollingStationRequest>;
+}
+
+interface NumberAndNameFieldsProps extends FieldsProps {
+  isPreExistingPollingStation: boolean;
+  isValid: boolean;
+  error: AnyApiError | null;
+}
+
+function PollingStationNumberAndNameFields({
+  pollingStation,
+  validationResult,
+  isPreExistingPollingStation,
+  isValid,
+  error,
+}: NumberAndNameFieldsProps) {
   let numberFieldError: string | undefined;
   if (validationResult.number) {
     numberFieldError = t(`form_errors.${validationResult.number}`);
@@ -83,136 +125,144 @@ export function PollingStationForm({ electionId, pollingStation, onSaved, onCanc
   }
 
   return (
+    <FormLayout.Row>
+      <InputField
+        id="number"
+        name="number"
+        label={t("number")}
+        fieldWidth="narrowest"
+        disabled={isPreExistingPollingStation}
+        {...(isPreExistingPollingStation
+          ? { value: pollingStation?.number }
+          : { defaultValue: pollingStation?.number })}
+        error={numberFieldError}
+        maxLength={6}
+        hideErrorMessage={error instanceof ApiError ? error.reference !== "EntryNotUnique" : false}
+      />
+      <InputField
+        id="name"
+        name="name"
+        label={t("name")}
+        defaultValue={pollingStation?.name}
+        error={validationResult.name ? t(`form_errors.${validationResult.name}`) : undefined}
+      />
+    </FormLayout.Row>
+  );
+}
+
+function PollingStationTypeAndVotersFields({ pollingStation, validationResult }: FieldsProps) {
+  return (
+    <>
+      <ChoiceList>
+        <ChoiceList.Legend>{t("polling_station.title.type")}</ChoiceList.Legend>
+        {validationResult.polling_station_type && (
+          <ChoiceList.Error id="polling-station-type-error">
+            {t(`form_errors.${validationResult.polling_station_type}`)}
+          </ChoiceList.Error>
+        )}
+        <ChoiceList.Radio
+          id="polling_station_type-FixedLocation"
+          name="polling_station_type"
+          defaultValue="FixedLocation"
+          defaultChecked={pollingStation?.polling_station_type === "FixedLocation"}
+          label={t("polling_station.type.FixedLocation")}
+        />
+        <ChoiceList.Radio
+          id="polling_station_type-Special"
+          name="polling_station_type"
+          defaultValue="Special"
+          defaultChecked={pollingStation?.polling_station_type === "Special"}
+          label={t("polling_station.type.SpecialExplanation")}
+        />
+        <ChoiceList.Radio
+          id="polling_station_type-Mobile"
+          name="polling_station_type"
+          defaultValue="Mobile"
+          defaultChecked={pollingStation?.polling_station_type === "Mobile"}
+          label={t("polling_station.type.Mobile")}
+        />
+        <ChoiceList.Radio
+          id="polling_station_type-Undefined"
+          name="polling_station_type"
+          defaultValue="Undefined"
+          defaultChecked={pollingStation?.polling_station_type === undefined}
+          label={t("polling_station.type.Unknown")}
+        />
+      </ChoiceList>
+
+      <InputField
+        id="number_of_voters"
+        name="number_of_voters"
+        label={t("number_of_voters")}
+        subtext={t("optional")}
+        fieldWidth="full-field-with-narrowest-input"
+        defaultValue={pollingStation?.number_of_voters}
+        error={validationResult.number_of_voters ? t(`form_errors.${validationResult.number_of_voters}`) : undefined}
+        numberInput
+      />
+    </>
+  );
+}
+
+function PollingStationAddressFields({ pollingStation, validationResult }: FieldsProps) {
+  return (
+    <FormLayout.Section title={t("polling_station.title.address")}>
+      <FormLayout.Row>
+        <InputField
+          id="address"
+          name="address"
+          fieldWidth="full"
+          label={t("polling_station.address")}
+          defaultValue={pollingStation?.address}
+          error={validationResult.address ? t(`form_errors.${validationResult.address}`) : undefined}
+        />
+      </FormLayout.Row>
+      <FormLayout.Row>
+        <InputField
+          id="postal_code"
+          name="postal_code"
+          fieldWidth="narrowest"
+          label={t("polling_station.postal_code")}
+          defaultValue={pollingStation?.postal_code}
+          error={validationResult.postal_code ? t(`form_errors.${validationResult.postal_code}`) : undefined}
+        />
+        <InputField
+          id="locality"
+          name="locality"
+          label={t("polling_station.locality")}
+          defaultValue={pollingStation?.locality}
+          error={validationResult.locality ? t(`form_errors.${validationResult.locality}`) : undefined}
+        />
+      </FormLayout.Row>
+    </FormLayout.Section>
+  );
+}
+
+export function PollingStationForm(props: PollingStationFormProps) {
+  const { electionId, pollingStation, onCancel } = props;
+  const { handleSubmit, isLoading, error, lastSubmit, isValid, validationResult, isPreExistingPollingStation } =
+    usePollingStationForm(props);
+  const fields = { pollingStation, validationResult };
+
+  return (
     <div>
-      {isValid && error && (
-        <FormLayout.Alert>
-          {error instanceof ApiError && error.reference === "EntryNotUnique" ? (
-            <Alert type="error">
-              <strong className="heading-md">
-                {t("polling_station.form.not_unique.title", {
-                  number: lastSubmit?.number ?? "-1",
-                })}
-              </strong>
-              <p>{t("polling_station.form.not_unique.description")}</p>
-            </Alert>
-          ) : (
-            <Alert type="error">
-              <p>
-                {error instanceof ApiError && error.code}: {error.message}
-              </p>
-            </Alert>
-          )}
-        </FormLayout.Alert>
-      )}
+      {isValid && error && <PollingStationFormAlert error={error} number={lastSubmit?.number} />}
       <Form title={t("polling_station.details")} onSubmit={handleSubmit} id="polling-station-form">
         <FormLayout disabled={isLoading}>
           <FormLayout.Section title={t("general_details")}>
             <input type="hidden" id="election_id" name="election_id" defaultValue={electionId} />
             <input type="hidden" id="id" name="id" defaultValue={pollingStation?.id} />
 
-            <FormLayout.Row>
-              <InputField
-                id="number"
-                name="number"
-                label={t("number")}
-                fieldWidth="narrowest"
-                disabled={isPreExistingPollingStation}
-                {...(isPreExistingPollingStation
-                  ? { value: pollingStation.number }
-                  : { defaultValue: pollingStation?.number })}
-                error={numberFieldError}
-                maxLength={6}
-                hideErrorMessage={error instanceof ApiError ? error.reference !== "EntryNotUnique" : false}
-              />
-              <InputField
-                id="name"
-                name="name"
-                label={t("name")}
-                defaultValue={pollingStation?.name}
-                error={validationResult.name ? t(`form_errors.${validationResult.name}`) : undefined}
-              />
-            </FormLayout.Row>
-
-            <ChoiceList>
-              <ChoiceList.Legend>{t("polling_station.title.type")}</ChoiceList.Legend>
-              {validationResult.polling_station_type && (
-                <ChoiceList.Error id="polling-station-type-error">
-                  {t(`form_errors.${validationResult.polling_station_type}`)}
-                </ChoiceList.Error>
-              )}
-              <ChoiceList.Radio
-                id="polling_station_type-FixedLocation"
-                name="polling_station_type"
-                defaultValue="FixedLocation"
-                defaultChecked={pollingStation?.polling_station_type === "FixedLocation"}
-                label={t("polling_station.type.FixedLocation")}
-              />
-              <ChoiceList.Radio
-                id="polling_station_type-Special"
-                name="polling_station_type"
-                defaultValue="Special"
-                defaultChecked={pollingStation?.polling_station_type === "Special"}
-                label={t("polling_station.type.SpecialExplanation")}
-              />
-              <ChoiceList.Radio
-                id="polling_station_type-Mobile"
-                name="polling_station_type"
-                defaultValue="Mobile"
-                defaultChecked={pollingStation?.polling_station_type === "Mobile"}
-                label={t("polling_station.type.Mobile")}
-              />
-              <ChoiceList.Radio
-                id="polling_station_type-Undefined"
-                name="polling_station_type"
-                defaultValue="Undefined"
-                defaultChecked={pollingStation?.polling_station_type === undefined}
-                label={t("polling_station.type.Unknown")}
-              />
-            </ChoiceList>
-
-            <InputField
-              id="number_of_voters"
-              name="number_of_voters"
-              label={t("number_of_voters")}
-              subtext={t("optional")}
-              fieldWidth="full-field-with-narrowest-input"
-              defaultValue={pollingStation?.number_of_voters}
-              error={
-                validationResult.number_of_voters ? t(`form_errors.${validationResult.number_of_voters}`) : undefined
-              }
-              numberInput
+            <PollingStationNumberAndNameFields
+              {...fields}
+              isPreExistingPollingStation={isPreExistingPollingStation}
+              isValid={isValid}
+              error={error}
             />
+            <PollingStationTypeAndVotersFields {...fields} />
           </FormLayout.Section>
 
-          <FormLayout.Section title={t("polling_station.title.address")}>
-            <FormLayout.Row>
-              <InputField
-                id="address"
-                name="address"
-                fieldWidth="full"
-                label={t("polling_station.address")}
-                defaultValue={pollingStation?.address}
-                error={validationResult.address ? t(`form_errors.${validationResult.address}`) : undefined}
-              />
-            </FormLayout.Row>
-            <FormLayout.Row>
-              <InputField
-                id="postal_code"
-                name="postal_code"
-                fieldWidth="narrowest"
-                label={t("polling_station.postal_code")}
-                defaultValue={pollingStation?.postal_code}
-                error={validationResult.postal_code ? t(`form_errors.${validationResult.postal_code}`) : undefined}
-              />
-              <InputField
-                id="locality"
-                name="locality"
-                label={t("polling_station.locality")}
-                defaultValue={pollingStation?.locality}
-                error={validationResult.locality ? t(`form_errors.${validationResult.locality}`) : undefined}
-              />
-            </FormLayout.Row>
-          </FormLayout.Section>
+          <PollingStationAddressFields {...fields} />
 
           <FormLayout.Controls>
             <Button type="submit" name="submit">

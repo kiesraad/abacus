@@ -673,19 +673,9 @@ export interface BasePollingStation {
   postal_code: string;
 }
 
-export interface CSBElectionCreationRequest {
-  candidate_data: string;
-  candidate_hash: string[];
-  election_data: string;
-  election_hash: string[];
-}
+export type CSBElectionCreationRequest = ElectionImportFiles;
 
-export interface CSBElectionCreationValidateRequest {
-  candidate_data?: string;
-  candidate_hash?: string[];
-  election_data: string;
-  election_hash?: string[];
-}
+export type CSBElectionCreationValidateRequest = ElectionImportValidateFiles;
 
 export interface CSBElectionDefinitionValidateResponse {
   election: NewElection;
@@ -1258,6 +1248,29 @@ export interface ElectionDomain {
 export type ElectionId = number;
 
 /**
+ * Election definition and candidate list of an import request, with user-entered hashes
+ */
+export interface ElectionImportFiles {
+  candidate_data: string;
+  candidate_hash: string[];
+  election_data: string;
+  election_hash: string[];
+}
+
+/**
+ * Election definition and optional candidate list of a validate request.
+ *
+ * Both hashes are optional because the user enters them only after uploading
+ * the data for validation.
+ */
+export interface ElectionImportValidateFiles {
+  candidate_data?: string;
+  candidate_hash?: string[];
+  election_data: string;
+  election_hash?: string[];
+}
+
+/**
  * Election list response
  *
  * Also includes a list of the current committee session for each election.
@@ -1499,39 +1512,26 @@ export interface GSBDifferencesCounts {
   more_ballots_count: number;
 }
 
-export interface GSBElectionCreationRequest {
-  candidate_data: string;
-  candidate_hash: string[];
-  counting_method: VoteCountingMethod;
-  election_data: string;
-  election_hash: string[];
-  number_of_voters: number;
-  polling_station_data?: string;
-  polling_station_file_name?: string;
-  selected_region?: RegionKey;
-}
+export type GSBElectionCreationRequest = ElectionImportFiles &
+  PollingStationImportFile & {
+    counting_method: VoteCountingMethod;
+    number_of_voters: number;
+    selected_region?: RegionKey;
+  };
 
-export interface GSBElectionCreationValidateRequest {
-  candidate_data?: string;
-  candidate_hash?: string[];
-  counting_method?: VoteCountingMethod;
-  election_data: string;
-  election_hash?: string[];
-  number_of_voters?: number;
-  polling_station_data?: string;
-  polling_station_file_name?: string;
-  selected_region?: RegionKey;
-}
+export type GSBElectionCreationValidateRequest = ElectionImportValidateFiles &
+  PollingStationImportFile & {
+    counting_method?: VoteCountingMethod;
+    number_of_voters?: number;
+    selected_region?: RegionKey;
+  };
 
-export interface GSBElectionDefinitionValidateResponse {
+export type GSBElectionDefinitionValidateResponse = PollingStationFileValidateResponse & {
   election: NewElection;
   gsb_list: RegionDetails[];
   hash: RedactedEmlHash;
   hsb_list?: RegionDetails[];
-  number_of_voters: number;
-  polling_station_definition_matches_election?: boolean;
-  polling_stations?: PollingStationRequest[];
-}
+};
 
 /**
  * GSBResults, following the fields in Model Na 31-2.
@@ -1600,21 +1600,9 @@ export interface GenerateElectionArgs {
   with_data_entry: boolean;
 }
 
-export interface HSBElectionCreationRequest {
-  candidate_data: string;
-  candidate_hash: string[];
-  election_data: string;
-  election_hash: string[];
-  selected_region?: RegionKey;
-}
+export type HSBElectionCreationRequest = ElectionImportFiles & { selected_region?: RegionKey };
 
-export interface HSBElectionCreationValidateRequest {
-  candidate_data?: string;
-  candidate_hash?: string[];
-  election_data: string;
-  election_hash?: string[];
-  selected_region?: RegionKey;
-}
+export type HSBElectionCreationValidateRequest = ElectionImportValidateFiles & { selected_region?: RegionKey };
 
 export interface HSBElectionDefinitionValidateResponse {
   election: NewElection;
@@ -1749,33 +1737,15 @@ export interface LoginResponse {
   username: string;
 }
 
-export interface NBSBElectionCreationRequest {
-  candidate_data: string;
-  candidate_hash: string[];
-  election_data: string;
-  election_hash: string[];
-  number_of_voters: number;
-  polling_station_data?: string;
-  polling_station_file_name?: string;
-}
+export type NBSBElectionCreationRequest = ElectionImportFiles & PollingStationImportFile & { number_of_voters: number };
 
-export interface NBSBElectionCreationValidateRequest {
-  candidate_data?: string;
-  candidate_hash?: string[];
-  election_data: string;
-  election_hash?: string[];
-  number_of_voters?: number;
-  polling_station_data?: string;
-  polling_station_file_name?: string;
-}
+export type NBSBElectionCreationValidateRequest = ElectionImportValidateFiles &
+  PollingStationImportFile & { number_of_voters?: number };
 
-export interface NBSBElectionDefinitionValidateResponse {
+export type NBSBElectionDefinitionValidateResponse = PollingStationFileValidateResponse & {
   election: NewElection;
   hash: RedactedEmlHash;
-  number_of_voters: number;
-  polling_station_definition_matches_election?: boolean;
-  polling_stations?: PollingStationRequest[];
-}
+};
 
 /**
  * Struct for creating a new election in Abacus.
@@ -1898,6 +1868,16 @@ export interface PollingStationFileRequest {
 }
 
 /**
+ * Result of validating the optional polling station file of a GSB or NBSB election
+ */
+export interface PollingStationFileValidateResponse {
+  /** The user-entered number of voters, otherwise the one from the polling station file */
+  number_of_voters: number;
+  polling_station_definition_matches_election?: boolean;
+  polling_stations?: PollingStationRequest[];
+}
+
+/**
  * Polling station in a first committee session.
  * No investigations, no previous data entries.
  */
@@ -1914,6 +1894,14 @@ export type PollingStationForSession =
   | (PollingStationNextSession & { session_type: "Next" });
 
 export type PollingStationId = number;
+
+/**
+ * Optional polling station file of a GSB or NBSB validate or import request
+ */
+export interface PollingStationImportFile {
+  polling_station_data?: string;
+  polling_station_file_name?: string;
+}
 
 export interface PollingStationInvestigation {
   corrected_results?: boolean;

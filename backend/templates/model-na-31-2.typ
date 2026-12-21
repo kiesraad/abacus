@@ -51,9 +51,9 @@
 
 == Inhoudsopgave
 
-- Deel 1 - *Verslag van de zitting* (het verloop van het tellen en optellen)
-- Deel 2 - *Telresultaten* van #is_municipality[de hele gemeente][het hele openbaar lichaam]
-- Deel 3 - *Ondertekening* door de leden van het #location_type
+- Deel 1 – *Verslag van de zitting* (het verloop van het tellen en optellen)
+- Deel 2 – *Telresultaten* van #is_municipality[de hele gemeente][het hele openbaar lichaam]
+- Deel 3 – *Ondertekening* door de leden van het #location_type
 
 \
 

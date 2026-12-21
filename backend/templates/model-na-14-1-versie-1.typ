@@ -45,8 +45,8 @@ Het #location_type heeft de telresultaten van dit stembureau onderzocht en is to
 == Inhoudsopgave
 
 - Deel 1 – *Verschillen* met telresultaten stembureau
-- Deel 2 - *Telresultaten* van het stembureau
-- Deel 3 - *Ondertekening* door de leden van het #location_type
+- Deel 2 – *Telresultaten* van het stembureau
+- Deel 3 – *Ondertekening* door de leden van het #location_type
 
 #pagebreak(weak: true)
 

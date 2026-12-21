@@ -51,8 +51,8 @@ de aantallen in het proces-verbaal.
 
 == Inhoudsopgave
 
-- Deel 1 - *Gecorrigeerde telresultaten* van #is_municipality[de hele gemeente][het hele openbaar lichaam]
-- Deel 2 - *Ondertekening* door de leden van het #location_type
+- Deel 1 – *Gecorrigeerde telresultaten* van #is_municipality[de hele gemeente][het hele openbaar lichaam]
+- Deel 2 – *Ondertekening* door de leden van het #location_type
 
 \
 

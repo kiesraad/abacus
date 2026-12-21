@@ -40,9 +40,9 @@
 Het #location_type maakt bij een verkiezing een verslag van de controlewerkzaamheden, de uitslag en de zetelverdeling. Dit heet een proces-verbaal.
 
 == Inhoudsopgave
-- Deel 1 - *Verslag van de zitting*
-- Deel 2 - *Uitslag en zetelverdeling*
-- Deel 3 - *Ondertekening* door de leden van het #location_type
+- Deel 1 – *Verslag van de zitting*
+- Deel 2 – *Uitslag en zetelverdeling*
+- Deel 3 – *Ondertekening* door de leden van het #location_type
 
 \
 

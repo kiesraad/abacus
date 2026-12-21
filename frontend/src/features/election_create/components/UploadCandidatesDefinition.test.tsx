@@ -159,6 +159,7 @@ describe("UploadCandidatesDefinition component", () => {
     test.each<[CommitteeCategory, string]>([
       ["CSB", "/elections/create/check-and-save"],
       ["HSB", "/elections/create/check-and-save"],
+      ["NBSB", "/elections/create/polling-stations"],
       ["GSB", "/elections/create/polling-stations"],
     ])("%s", async (committeeCategory, expected) => {
       const state = {

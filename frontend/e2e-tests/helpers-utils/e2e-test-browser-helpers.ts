@@ -135,14 +135,18 @@ export async function uploadCandidatesAndInputHash(page: Page, eml: Eml230b) {
   await checkCandidateDefinitionPage.inputHashFrom(eml.fullHash);
 }
 
-export async function uploadPollingStations(page: Page, eml = eml110b) {
+export async function uploadPollingStations(page: Page, header: string, eml = eml110b) {
   const uploadPollingStationsPage = new UploadPollingStationsFilePgObj(page);
-  await expect(uploadPollingStationsPage.header).toBeVisible();
+  await expect(uploadPollingStationsPage.getHeaderByName(header)).toBeVisible();
   await uploadPollingStationsPage.uploadFile(eml.path);
 
   const checkDefinitionPage = new CheckPollingStationDefinitionPgObj(page);
-  await expect(checkDefinitionPage.header).toBeVisible();
-  await expect(checkDefinitionPage.fieldset).toContainText(eml.filename);
+  let checkHeader = "Controleer stembureaus";
+  if (header.includes("briefstembureaus")) {
+    checkHeader = "Controleer briefstembureaus";
+  }
+  await expect(checkDefinitionPage.getHeaderByName(checkHeader)).toBeVisible();
+  await expect(checkDefinitionPage.getFieldsetByName(checkHeader)).toContainText(eml.filename);
   await checkDefinitionPage.next.click();
 }
 

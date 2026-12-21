@@ -154,14 +154,15 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(polling_station_export).authorize(ADMIN_GSB_NBSB_COORDINATOR))
 }
 
-pub fn authorize_user_and_gsb_election(
+pub fn authorize_user_and_gsb_or_nbsb_election(
     user: &User,
     committee_category: CommitteeCategory,
 ) -> Result<(), APIError> {
     user.role().is_authorized(committee_category)?;
 
-    // Only GSB elections have polling stations
-    if committee_category != CommitteeCategory::GSB {
+    // Only GSB and NBSB elections have polling stations
+    if committee_category != CommitteeCategory::GSB && committee_category != CommitteeCategory::NBSB
+    {
         return Err(AuthenticationError::Forbidden.into());
     }
 
@@ -190,7 +191,7 @@ async fn polling_station_list(
     let mut conn = pool.acquire().await?;
 
     let election = election_repo::get(&mut conn, election_id).await?;
-    authorize_user_and_gsb_election(&user, election.committee_category)?;
+    authorize_user_and_gsb_or_nbsb_election(&user, election.committee_category)?;
 
     let committee_session = get_election_committee_session(&mut conn, election_id).await?;
 
@@ -245,7 +246,7 @@ async fn polling_station_create(
     let mut tx = pool.begin_immediate().await?;
 
     let election = election_repo::get(&mut tx, election_id).await?;
-    authorize_user_and_gsb_election(&user, election.committee_category)?;
+    authorize_user_and_gsb_or_nbsb_election(&user, election.committee_category)?;
 
     let committee_session = get_election_committee_session(&mut tx, election_id).await?;
     validate_user_is_allowed_to_perform_action(&user, &committee_session)?;
@@ -313,7 +314,7 @@ async fn polling_station_get(
     let mut conn = pool.acquire().await?;
 
     let committee_category = get_committee_category(&mut conn, polling_station_id).await?;
-    authorize_user_and_gsb_election(&user, committee_category)?;
+    authorize_user_and_gsb_or_nbsb_election(&user, committee_category)?;
 
     let polling_station = get_for_election(&mut conn, election_id, polling_station_id).await?;
     Ok((StatusCode::OK, polling_station.into_response(election_id)))
@@ -346,7 +347,7 @@ async fn polling_station_update(
     let mut tx = pool.begin_immediate().await?;
 
     let committee_category = get_committee_category(&mut tx, polling_station_id).await?;
-    authorize_user_and_gsb_election(&user, committee_category)?;
+    authorize_user_and_gsb_or_nbsb_election(&user, committee_category)?;
 
     let committee_session = get_election_committee_session(&mut tx, election_id).await?;
     validate_user_is_allowed_to_perform_action(&user, &committee_session)?;
@@ -410,7 +411,7 @@ async fn polling_station_delete(
     let mut tx = pool.begin_immediate().await?;
 
     let committee_category = get_committee_category(&mut tx, polling_station_id).await?;
-    authorize_user_and_gsb_election(&user, committee_category)?;
+    authorize_user_and_gsb_or_nbsb_election(&user, committee_category)?;
 
     let committee_session = get_election_committee_session(&mut tx, election_id).await?;
     validate_user_is_allowed_to_perform_action(&user, &committee_session)?;
@@ -507,7 +508,7 @@ async fn polling_station_validate_import(
     let mut conn = pool.acquire().await?;
 
     let election = election_repo::get(&mut conn, election_id).await?;
-    authorize_user_and_gsb_election(&user, election.committee_category)?;
+    authorize_user_and_gsb_or_nbsb_election(&user, election.committee_category)?;
 
     let (election_identifier, polling_stations) =
         polling_stations_from_eml_str(&polling_station_request.data)?;
@@ -612,7 +613,7 @@ async fn polling_station_import(
     let mut tx = pool.begin_immediate().await?;
 
     let election = election_repo::get(&mut tx, election_id).await?;
-    authorize_user_and_gsb_election(&user, election.committee_category)?;
+    authorize_user_and_gsb_or_nbsb_election(&user, election.committee_category)?;
 
     let committee_session = get_election_committee_session(&mut tx, election_id).await?;
 
@@ -666,7 +667,7 @@ async fn polling_station_export(
     let mut conn = pool.acquire().await?;
 
     let election = election_repo::get(&mut conn, election_id).await?;
-    authorize_user_and_gsb_election(&user, election.committee_category)?;
+    authorize_user_and_gsb_or_nbsb_election(&user, election.committee_category)?;
 
     let committee_session = get_election_committee_session(&mut conn, election_id).await?;
     let polling_stations =

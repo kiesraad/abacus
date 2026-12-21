@@ -39,8 +39,14 @@
   },
   "empty_documents_first_session": "Lege processen-verbaal voor deze verkiezing",
   "enter_a_number": "Voer een getal in",
-  "enter_number_of_voters": "Voer het aantal kiesgerechtigden voor deze verkiezing in zoals door de burgemeester en wethouders aan het gemeentelijk stembureau is doorgegeven.",
-  "how_many_voters": "Hoeveel kiesgerechtigden telt het GSB?",
+  "enter_number_of_voters": {
+    "GSB": "Voer het aantal kiesgerechtigden voor deze verkiezing in zoals door de burgemeester en wethouders aan het gemeentelijk stembureau is doorgegeven.",
+    "NBSB": "Voer het aantal kiesgerechtigden met een woonplaats buiten Nederland in. Gebruik het aantal dat de burgemeester en wethouders voor deze verkiezing aan het nationaal briefstembureau hebben doorgegeven."
+  },
+  "how_many_voters": {
+    "GSB": "Hoeveel kiesgerechtigden telt het GSB?",
+    "NBSB": "Hoeveel kiesgerechtigden telt het NBSB?"
+  },
   "import_sub_committee_keys": "Publieke sleutels GSB's importeren",
   "lists_and_candidates": "Lijsten en kandidaten",
   "investigation_ordered_by_csb_modal": {
@@ -69,7 +75,6 @@
   "requested_investigations": "Aangevraagde onderzoeken",
   "results_and_documents": "Resultaten en documenten",
   "resume_or_check_progress": "Hervatten of voortgang bekijken",
-  "select_polling_stations": "Selecteer stembureaus",
   "session_location": "Plaats van de zitting",
   "session_start": "Start van de zitting",
   "start_data_entry": "Start invoer",

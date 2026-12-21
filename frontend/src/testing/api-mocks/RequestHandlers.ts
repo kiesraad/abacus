@@ -168,6 +168,7 @@ import {
   electionListMockResponse,
   hsbElectionDetailsMockResponse,
   investigationListMockResponse,
+  nbsbElectionDetailsMockResponse,
 } from "./ElectionMockData";
 import { CSBStatusResponseMock, HSBStatusResponseMock, statusResponseMock } from "./ElectionStatusMockData";
 import { logMockResponse } from "./LogMockData";
@@ -373,6 +374,15 @@ export const DismissPublicKeyUploadReminderRequestHandler = http.put<
 );
 
 // get election details handler
+export const NBSBElectionRequestHandler = http.get<
+  ParamsToString<ELECTION_DETAILS_REQUEST_PARAMS>,
+  null,
+  ElectionDetailsResponse | ErrorResponse
+>("/api/elections/8" satisfies ELECTION_DETAILS_REQUEST_PATH, () =>
+  HttpResponse.json(nbsbElectionDetailsMockResponse, { status: 200 }),
+);
+
+// get election details handler
 export const HSBElectionRequestHandler = http.get<
   ParamsToString<ELECTION_DETAILS_REQUEST_PARAMS>,
   null,
@@ -465,6 +475,16 @@ export const GSBTKElectionImportRequestHandler = http.post<
   ElectionWithPoliticalGroups
 >("/api/elections/import" satisfies ELECTION_IMPORT_REQUEST_PATH, () =>
   HttpResponse.json(electionImportMockResponse({ committeeCategory: "GSB", category: "HouseOfRepresentatives" }), {
+    status: 201,
+  }),
+);
+
+export const NBSBTKElectionImportRequestHandler = http.post<
+  ParamsToString<ELECTION_IMPORT_REQUEST_PARAMS>,
+  ELECTION_IMPORT_REQUEST_BODY,
+  ElectionWithPoliticalGroups
+>("/api/elections/import" satisfies ELECTION_IMPORT_REQUEST_PATH, () =>
+  HttpResponse.json(electionImportMockResponse({ committeeCategory: "NBSB", category: "HouseOfRepresentatives" }), {
     status: 201,
   }),
 );
@@ -789,6 +809,7 @@ export const handlers: HttpHandler[] = [
   ElectionRequestHandler,
   ElectionCertificateDetailsRequestHandler,
   DismissPublicKeyUploadReminderRequestHandler,
+  NBSBElectionRequestHandler,
   HSBElectionRequestHandler,
   CSBElectionRequestHandler,
   CSBSubCommitteeCertificatesRequestHandler,
@@ -800,6 +821,7 @@ export const handlers: HttpHandler[] = [
   GSBGRElectionImportRequestHandler,
   GSBPSElectionImportRequestHandler,
   GSBTKElectionImportRequestHandler,
+  NBSBTKElectionImportRequestHandler,
   HSBTKElectionImportRequestHandler,
   CSBABElectionImportRequestHandler,
   CSBGRElectionImportRequestHandler,

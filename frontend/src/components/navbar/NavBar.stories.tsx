@@ -112,7 +112,7 @@ export const ElectionsNavBarForTypist: Story = {
   play: async ({ canvas }) => {
     const numberOfLocations = locationsWithElectionsLinksTypist.length;
     const numberOfElectionLinks = canvas.getAllByRole("link", { name: "Verkiezingen" }).length;
-    const numberOfCommitteeSessionLinks = canvas.getAllByRole("link", { name: /GSB 0035 Heemdamseburg/ }).length;
+    const numberOfCommitteeSessionLinks = canvas.getAllByRole("link", { name: /Heemdamseburg/ }).length;
     const numberOfLogoutLinks = canvas.getAllByRole("link", { name: "Afmelden" }).length;
     const totalNumberOfLinks = canvas.getAllByRole("link").length;
 

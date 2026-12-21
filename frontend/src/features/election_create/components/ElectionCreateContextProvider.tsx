@@ -96,7 +96,7 @@ function selectPollingStationDefinition(
   state: ElectionCreateState,
   action: Extract<ElectionCreateAction, { type: "SELECT_POLLING_STATION_DEFINITION" }>,
 ): ElectionCreateState {
-  if (action.response.committee_category !== "GSB") {
+  if (action.response.committee_category !== "GSB" && action.response.committee_category !== "NBSB") {
     return state;
   }
   return {

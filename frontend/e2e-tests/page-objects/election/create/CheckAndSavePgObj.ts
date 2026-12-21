@@ -6,7 +6,7 @@ export class CheckAndSavePgObj {
   readonly header: Locator;
   readonly electionName: Locator;
   readonly committeeCategory: Locator;
-  readonly electionLocation: Locator;
+  readonly areaDesignation: Locator;
   readonly electionDistrict: Locator;
   readonly numberOfListsAndCandidates: Locator;
   readonly numberOfPollingStations: Locator;
@@ -18,7 +18,7 @@ export class CheckAndSavePgObj {
     this.header = page.getByRole("heading", { level: 2, name: "Controleren en opslaan" });
     this.electionName = page.getByTestId("election-name");
     this.committeeCategory = page.getByTestId("committee-category");
-    this.electionLocation = page.getByTestId("election-location");
+    this.areaDesignation = page.getByTestId("area-designation");
     this.electionDistrict = page.getByTestId("election-district");
     this.numberOfListsAndCandidates = page.getByTestId("lists-and-candidates");
     this.numberOfPollingStations = page.getByTestId("polling-stations");

@@ -2,7 +2,7 @@ import { Table } from "@/components/ui/Table/Table";
 import { t } from "@/i18n/translate";
 import type { CommitteeSession, ElectionWithPoliticalGroups, Role } from "@/types/generated/openapi";
 import { cn } from "@/utils/classnames";
-import { getDistrictLabel } from "@/utils/election";
+import { formatAreaDesignation, getDistrictLabel } from "@/utils/election";
 import { formatNumber } from "@/utils/number";
 import cls from "./ElectionManagement.module.css";
 
@@ -68,10 +68,10 @@ export function ElectionInformationTable({
             {t("area_designation")}
           </Table.HeaderCell>
           <Table.Cell>
-            {election.authority_id} - {election.authority_region}
+            {formatAreaDesignation(election.authority_id, election.authority_name, election.committee_category, false)}
           </Table.Cell>
         </Table.Row>
-        {election.committee_category === "GSB" && (
+        {(election.committee_category === "GSB" || election.committee_category === "NBSB") && (
           <Table.Row to={rowLink}>
             <Table.HeaderCell scope="row" className="normal">
               {t("number_of_voters")}
@@ -87,7 +87,7 @@ export function ElectionInformationTable({
           </Table.HeaderCell>
           <Table.Cell>{t(`committee_category.${election.committee_category}.short`)}</Table.Cell>
         </Table.Row>
-        {election.committee_category === "GSB" && (
+        {(election.committee_category === "GSB" || election.committee_category === "NBSB") && (
           <>
             {role === "administrator" && (
               <Table.Row to="certificate">

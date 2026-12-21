@@ -2,7 +2,7 @@ import { userEvent } from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
 
 import { render, renderReturningRouter, screen } from "@/testing/test-utils";
-import type { NewElection } from "@/types/generated/openapi";
+import type { CommitteeCategory, NewElection } from "@/types/generated/openapi";
 
 import * as useElectionCreateContext from "../hooks/useElectionCreateContext";
 import { ElectionCreateContextProvider } from "./ElectionCreateContextProvider";
@@ -31,7 +31,7 @@ describe("NumberOfVoters component", () => {
   });
 
   test("Dispatches number of voters", async () => {
-    const state = { election, numberOfVoters: 0 };
+    const state = { election, committeeCategory: "GSB" as CommitteeCategory, numberOfVoters: 0 };
     const dispatch = vi.fn();
     vi.spyOn(useElectionCreateContext, "useElectionCreateContext").mockReturnValue({ state, dispatch });
     const user = userEvent.setup();
@@ -50,7 +50,7 @@ describe("NumberOfVoters component", () => {
   });
 
   test("Shows an error when number of voters is empty", async () => {
-    const state = { election, numberOfVoters: 0 };
+    const state = { election, committeeCategory: "GSB" as CommitteeCategory, numberOfVoters: 0 };
     const dispatch = vi.fn();
     vi.spyOn(useElectionCreateContext, "useElectionCreateContext").mockReturnValue({ state, dispatch });
     const user = userEvent.setup();
@@ -66,7 +66,7 @@ describe("NumberOfVoters component", () => {
   });
 
   test("Prefills number of voters from the EML", async () => {
-    const state = { election, numberOfVoters: 1234 };
+    const state = { election, committeeCategory: "GSB" as CommitteeCategory, numberOfVoters: 1234 };
     const dispatch = vi.fn();
     vi.spyOn(useElectionCreateContext, "useElectionCreateContext").mockReturnValue({ state, dispatch });
 

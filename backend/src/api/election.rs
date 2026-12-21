@@ -293,9 +293,11 @@ pub async fn election_number_of_voters_change(
     let election = election_repo::get(&mut tx, election_id).await?;
     user.role().is_authorized(election.committee_category)?;
 
-    // Only allow number of voters change for GSB elections
-    // For other categories that is a sum of the number of voters of sub committees
-    if election.committee_category != CommitteeCategory::GSB {
+    // Only allow number of voters change for GSB and NBSB elections
+    // For other categories that is a sum of the number of voters of subcommittees
+    if election.committee_category != CommitteeCategory::GSB
+        && election.committee_category != CommitteeCategory::NBSB
+    {
         return Err(AuthenticationError::Forbidden.into());
     }
 
@@ -333,6 +335,7 @@ pub async fn election_number_of_voters_change(
 #[serde(tag = "committee_category")]
 pub enum ElectionCreationValidateRequest {
     GSB(GSBElectionCreationValidateRequest),
+    NBSB(NBSBElectionCreationValidateRequest),
     HSB(HSBElectionCreationValidateRequest),
     CSB(CSBElectionCreationValidateRequest),
 }
@@ -375,6 +378,34 @@ pub struct GSBElectionCreationValidateRequest {
 
 #[derive(Debug, Deserialize, Serialize, Clone, ToSchema)]
 #[serde(deny_unknown_fields)]
+pub struct NBSBElectionCreationValidateRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(value_type = Option<Vec<String>>, nullable = false)]
+    election_hash: Option<[String; crate::eml::hash::CHUNK_COUNT]>,
+    election_data: String,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(value_type = Option<Vec<String>>, nullable = false)]
+    candidate_hash: Option<[String; crate::eml::hash::CHUNK_COUNT]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    candidate_data: Option<String>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    polling_station_data: Option<String>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    number_of_voters: Option<u32>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    polling_station_file_name: Option<String>,
+}
+
+#[derive(Debug, Deserialize, Serialize, Clone, ToSchema)]
+#[serde(deny_unknown_fields)]
 pub struct HSBElectionCreationValidateRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[schema(value_type = Option<Vec<String>>, nullable = false)]
@@ -413,6 +444,7 @@ pub struct CSBElectionCreationValidateRequest {
 #[serde(tag = "committee_category")]
 pub enum ElectionDefinitionValidateResponse {
     GSB(GSBElectionDefinitionValidateResponse),
+    NBSB(NBSBElectionDefinitionValidateResponse),
     HSB(HSBElectionDefinitionValidateResponse),
     CSB(CSBElectionDefinitionValidateResponse),
 }
@@ -433,6 +465,20 @@ pub struct GSBElectionDefinitionValidateResponse {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[schema(nullable = false)]
     hsb_list: Option<Vec<RegionDetails>>,
+}
+
+#[derive(Debug, Deserialize, Serialize, Clone, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub struct NBSBElectionDefinitionValidateResponse {
+    hash: RedactedEmlHash,
+    election: NewElection,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    polling_stations: Option<Vec<PollingStationRequest>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    pub polling_station_definition_matches_election: Option<bool>,
+    number_of_voters: u32,
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone, ToSchema)]
@@ -468,6 +514,7 @@ pub async fn election_import_validate(
 ) -> Result<Json<ElectionDefinitionValidateResponse>, APIError> {
     match request {
         ElectionCreationValidateRequest::GSB(edu) => validate_gsb_election(&edu),
+        ElectionCreationValidateRequest::NBSB(edu) => validate_nbsb_election(&edu),
         ElectionCreationValidateRequest::HSB(edu) => validate_hsb_election(&edu),
         ElectionCreationValidateRequest::CSB(edu) => validate_csb_election(&edu),
     }
@@ -547,6 +594,62 @@ fn validate_gsb_election(
     )))
 }
 
+/// Validate an NBSB election
+fn validate_nbsb_election(
+    edu: &NBSBElectionCreationValidateRequest,
+) -> Result<Json<ElectionDefinitionValidateResponse>, APIError> {
+    check_hash(edu.election_data.as_bytes(), edu.election_hash.as_ref())?;
+    if let Some(ref data) = edu.candidate_data {
+        check_hash(data.as_bytes(), edu.candidate_hash.as_ref())?;
+    }
+
+    let mut hash = RedactedEmlHash::from(edu.election_data.as_bytes());
+    let (election, _) = parse_election_candidates_eml(
+        &edu.election_data,
+        Some((CommitteeCategory::NBSB, None)),
+        false,
+        edu.candidate_data.as_deref(),
+    )?;
+
+    if let Some(ref data) = edu.candidate_data {
+        hash = RedactedEmlHash::from(data.as_bytes());
+    }
+
+    // parse and validate polling stations, and update number of voters
+    let polling_stations;
+    let mut polling_station_definition_matches_election = None;
+    let mut number_of_voters = 0;
+    if let Some(data) = &edu.polling_station_data {
+        if edu.polling_station_file_name.is_none() {
+            return Err(APIError::EmlImportError(EMLImportError::MissingFileName));
+        }
+
+        let eml = parse_polling_stations_eml_str(data)?;
+        let election_identifier = election_identifier_from_eml(&eml)?;
+        polling_stations = Some(polling_stations_from_eml(&eml)?);
+        // TODO: The number of voters is always 0 in the polling station file with postal polling stations, remove?
+        number_of_voters = number_of_voters_from_polling_stations_eml(&eml)?;
+        polling_station_definition_matches_election =
+            Some(election_identifier.matches_new_election(&election));
+    } else {
+        polling_stations = None;
+    }
+
+    if let Some(nov) = edu.number_of_voters {
+        number_of_voters = nov;
+    }
+
+    Ok(Json(ElectionDefinitionValidateResponse::NBSB(
+        NBSBElectionDefinitionValidateResponse {
+            hash,
+            election,
+            polling_stations,
+            number_of_voters,
+            polling_station_definition_matches_election,
+        },
+    )))
+}
+
 fn validate_hsb_election(
     edu: &HSBElectionCreationValidateRequest,
 ) -> Result<Json<ElectionDefinitionValidateResponse>, APIError> {
@@ -617,6 +720,7 @@ fn validate_csb_election(
 #[serde(tag = "committee_category")]
 pub enum ElectionCreationRequest {
     GSB(GSBElectionCreationRequest),
+    NBSB(NBSBElectionCreationRequest),
     HSB(HSBElectionCreationRequest),
     CSB(CSBElectionCreationRequest),
 }
@@ -639,6 +743,22 @@ pub struct GSBElectionCreationRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[schema(nullable = false)]
     selected_region: Option<RegionKey>,
+}
+
+#[derive(Debug, Deserialize, Serialize, Clone, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub struct NBSBElectionCreationRequest {
+    election_hash: [String; crate::eml::hash::CHUNK_COUNT],
+    election_data: String,
+    candidate_hash: [String; crate::eml::hash::CHUNK_COUNT],
+    candidate_data: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    polling_station_data: Option<String>,
+    number_of_voters: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    polling_station_file_name: Option<String>,
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone, ToSchema)]
@@ -705,6 +825,9 @@ pub async fn election_import(
 ) -> Result<(StatusCode, Json<ElectionWithPoliticalGroups>), APIError> {
     match request {
         ElectionCreationRequest::GSB(edu) => import_gsb_election(edu, &pool, &audit_service).await,
+        ElectionCreationRequest::NBSB(edu) => {
+            import_nbsb_election(edu, &pool, &audit_service).await
+        }
         ElectionCreationRequest::HSB(edu) => import_hsb_election(edu, &pool, &audit_service).await,
         ElectionCreationRequest::CSB(edu) => import_csb_election(edu, &pool, &audit_service).await,
     }
@@ -734,6 +857,63 @@ async fn import_gsb_election(
     }
 
     new_election.counting_method = Some(edu.counting_method);
+    new_election.number_of_voters = edu.number_of_voters;
+
+    let mut tx = pool.begin_immediate().await?;
+    let election = create_election_with_committee_session(
+        &mut tx,
+        audit_service,
+        new_election,
+        &[],
+        election_data_hash,
+        candidate_data_hash,
+    )
+    .await?;
+
+    if let Some(polling_station_data) = edu.polling_station_data {
+        let polling_stations_request = PollingStationsRequest {
+            file_name: edu
+                .polling_station_file_name
+                .ok_or(EMLImportError::MissingFileName)?,
+            polling_stations: polling_station_data,
+        };
+        create_imported_polling_stations(
+            &mut tx,
+            audit_service.clone(),
+            &election,
+            polling_stations_request,
+        )
+        .await?;
+    }
+
+    tx.commit().await?;
+
+    Ok((StatusCode::CREATED, Json(election)))
+}
+
+async fn import_nbsb_election(
+    edu: NBSBElectionCreationRequest,
+    pool: &SqlitePool,
+    audit_service: &AuditService,
+) -> Result<(StatusCode, Json<ElectionWithPoliticalGroups>), APIError> {
+    let election_data_hash = check_hash(edu.election_data.as_bytes(), Some(&edu.election_hash))?;
+    let candidate_data_hash = check_hash(edu.candidate_data.as_bytes(), Some(&edu.candidate_hash))?;
+
+    let (mut new_election, _) = parse_election_candidates_eml(
+        &edu.election_data,
+        Some((CommitteeCategory::NBSB, None)),
+        false,
+        Some(&edu.candidate_data),
+    )?;
+
+    // Validate polling stations
+    if let Some(polling_station_data) = edu.polling_station_data.as_ref() {
+        if edu.polling_station_file_name.is_none() {
+            return Err(APIError::EmlImportError(EMLImportError::MissingFileName));
+        }
+        polling_stations_from_eml_str(polling_station_data)?;
+    }
+
     new_election.number_of_voters = edu.number_of_voters;
 
     let mut tx = pool.begin_immediate().await?;

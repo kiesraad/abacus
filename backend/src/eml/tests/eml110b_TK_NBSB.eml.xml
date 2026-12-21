@@ -1,0 +1,81 @@
+<EML xmlns="urn:oasis:names:tc:evs:schema:eml" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" xmlns:kr="http://www.kiesraad.nl/extensions" xmlns:xal="urn:oasis:names:tc:ciq:xsdschema:xAL:2.0" xmlns:xnl="urn:oasis:names:tc:ciq:xsdschema:xNL:2.0" Id="110b" SchemaVersion="5">
+	<TransactionId>1</TransactionId>
+	<ManagingAuthority>
+		<AuthorityIdentifier Id="9010">NBSB</AuthorityIdentifier>
+		<AuthorityAddress/>
+	</ManagingAuthority>
+	<IssueDate>2025-07-14</IssueDate>
+	<kr:CreationDateTime>2025-07-14T10:25:06.101</kr:CreationDateTime>
+	<ds:CanonicalizationMethod Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315#WithComments"/>
+	<ElectionEvent>
+		<EventIdentifier/>
+		<Election>
+			<ElectionIdentifier Id="TK2025">
+				<ElectionName>Tweede Kamer der Staten-Generaal 2025</ElectionName>
+				<ElectionCategory>TK</ElectionCategory>
+				<kr:ElectionSubcategory>TK</kr:ElectionSubcategory>
+				<kr:ElectionDate>2025-10-29</kr:ElectionDate>
+			</ElectionIdentifier>
+			<Contest>
+				<ContestIdentifier Id="alle"/>
+				<ReportingUnit>
+					<ReportingUnitIdentifier Id="9010">NBSB</ReportingUnitIdentifier>
+				</ReportingUnit>
+				<VotingMethod>SPV</VotingMethod>
+				<MaxVotes>0</MaxVotes>
+				<PollingPlace Channel="postal">
+					<PhysicalLocation>
+						<Address>
+							<Locality>
+								<xal:LocalityName>Land Aruba te Oranjestad</xal:LocalityName>
+								<xal:PostalCode>
+									<xal:PostalCodeNumber/>
+								</xal:PostalCode>
+							</Locality>
+						</Address>
+						<PollingStation Id="1">0</PollingStation>
+					</PhysicalLocation>
+				</PollingPlace>
+				<PollingPlace Channel="postal">
+					<PhysicalLocation>
+						<Address>
+							<Locality>
+								<xal:LocalityName>Land Curaçao te Willemstad</xal:LocalityName>
+								<xal:PostalCode>
+									<xal:PostalCodeNumber/>
+								</xal:PostalCode>
+							</Locality>
+						</Address>
+						<PollingStation Id="2">0</PollingStation>
+					</PhysicalLocation>
+				</PollingPlace>
+				<PollingPlace Channel="postal">
+					<PhysicalLocation>
+						<Address>
+							<Locality>
+								<xal:LocalityName>Land Sint Maarten te Philipsburg</xal:LocalityName>
+								<xal:PostalCode>
+									<xal:PostalCodeNumber/>
+								</xal:PostalCode>
+							</Locality>
+						</Address>
+						<PollingStation Id="3">0</PollingStation>
+					</PhysicalLocation>
+				</PollingPlace>
+				<PollingPlace Channel="postal">
+					<PhysicalLocation>
+						<Address>
+							<Locality>
+								<xal:LocalityName>Land Nederland te Den Haag</xal:LocalityName>
+								<xal:PostalCode>
+									<xal:PostalCodeNumber/>
+								</xal:PostalCode>
+							</Locality>
+						</Address>
+						<PollingStation Id="4">0</PollingStation>
+					</PhysicalLocation>
+				</PollingPlace>
+			</Contest>
+		</Election>
+	</ElectionEvent>
+</EML>

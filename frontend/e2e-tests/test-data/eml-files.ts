@@ -134,7 +134,7 @@ export const eml110a_PS2: Eml110a = {
 export const eml110a_TK: Eml110a = {
   filename: "eml110a_test_TK.eml.xml",
   path: "../backend/src/eml/tests/eml110a_test_TK.eml.xml",
-  electionName: "Tweede Kamer der Staten-Generaal 2025",
+  electionName: "Tweede Kamer 2025",
   electionDate: "woensdag 29 oktober 2025",
   fullHash: [
     "e1a1",
@@ -174,6 +174,11 @@ export const eml110b_single = {
 export const eml110b_zero_voters = {
   filename: "eml110b_zero_number_of_voters.eml.xml",
   path: "e2e-tests/test-data/eml-files/eml110b_zero_number_of_voters.eml.xml",
+};
+
+export const eml110b_TK_NBSB = {
+  filename: "eml110b_TK_NBSB.eml.xml",
+  path: "../backend/src/eml/tests/eml110b_TK_NBSB.eml.xml",
 };
 
 export type Eml230b = {
@@ -353,9 +358,33 @@ export const eml230b_PS2: Eml230b = {
   ],
 };
 
-export const eml230b_TK: Eml230b = {
-  filename: "eml230b_test_TK.eml.xml",
-  path: "../backend/src/eml/tests/eml230b_test_TK.eml.xml",
+export const eml230b_TK_district_1: Eml230b = {
+  filename: "eml230b_test_TK_district_1.eml.xml",
+  path: "../backend/src/eml/tests/eml230b_test_TK_district_1.eml.xml",
+  electionIdentifier: "TK2025",
+  fullHash: [
+    "fe40",
+    "79c5",
+    "0d6d",
+    "f903",
+    "8ed5",
+    "2568",
+    "a617",
+    "0d75",
+    "757e",
+    "f993",
+    "7cf7",
+    "90d8",
+    "3a75",
+    "e7a8",
+    "f7d2",
+    "69b3",
+  ],
+};
+
+export const eml230b_TK_district_2: Eml230b = {
+  filename: "eml230b_test_TK_district_2.eml.xml",
+  path: "../backend/src/eml/tests/eml230b_test_TK_district_2.eml.xml",
   electionIdentifier: "TK2025",
   fullHash: [
     "3957",

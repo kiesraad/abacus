@@ -29,10 +29,12 @@ import {
   eml110a_AB,
   eml110a_TK,
   eml110b,
+  eml110b_TK_NBSB,
   eml110b_zero_voters,
   eml230b,
   eml230b_AB,
-  eml230b_TK,
+  eml230b_TK_district_1,
+  eml230b_TK_district_2,
 } from "e2e-tests/test-data/eml-files";
 import { test } from "../../fixtures";
 
@@ -75,7 +77,7 @@ for (const variant of gsbVariants) {
       await uploadCandidatesAndInputHash(page, eml230b);
 
       // upload polling stations
-      await uploadPollingStations(page);
+      await uploadPollingStations(page, "Importeer stembureaus gemeente Test");
 
       // Counting method page
       const countingMethodPage = new CountingMethodTypePgObj(page);
@@ -87,7 +89,7 @@ for (const variant of gsbVariants) {
 
       // Number of voters page
       const numberOfVotersPage = new NumberOfVotersPgObj(page);
-      await expect(numberOfVotersPage.header).toBeVisible();
+      await expect(numberOfVotersPage.getHeaderByName("Hoeveel kiesgerechtigden telt het GSB?")).toBeVisible();
       await expect(numberOfVotersPage.hint).toBeVisible();
       await numberOfVotersPage.next.click();
 
@@ -97,7 +99,7 @@ for (const variant of gsbVariants) {
 
       await expect(checkAndSavePage.electionName).toContainText("Verkiezing: Gemeenteraad Test 2022");
       await expect(checkAndSavePage.committeeCategory).toContainText("Type stembureau: Gemeentelijk stembureau");
-      await expect(checkAndSavePage.electionLocation).toContainText("Gebiedsaanduiding: Test");
+      await expect(checkAndSavePage.areaDesignation).toContainText("Gebiedsaanduiding: Test");
       await expect(checkAndSavePage.numberOfListsAndCandidates).toContainText("3 lijsten en 18 kandidaten");
       await expect(checkAndSavePage.numberOfPollingStations).toContainText("420 stembureaus");
       await expect(checkAndSavePage.countingMethod).toContainText(variant.label);
@@ -105,7 +107,7 @@ for (const variant of gsbVariants) {
 
       // Now go back and fill the number of voters with a custom value
       await page.goBack();
-      await expect(numberOfVotersPage.header).toBeVisible();
+      await expect(numberOfVotersPage.getHeaderByName("Hoeveel kiesgerechtigden telt het GSB?")).toBeVisible();
       await expect(numberOfVotersPage.hint).toBeVisible();
       await numberOfVotersPage.input.fill("1234");
       await numberOfVotersPage.next.click();
@@ -155,7 +157,7 @@ for (const variant of gsbVariants) {
 
       // skip polling stations
       const uploadPollingStationsPage = new UploadPollingStationsFilePgObj(page);
-      await expect(uploadPollingStationsPage.header).toBeVisible();
+      await expect(uploadPollingStationsPage.getHeaderByName("Importeer stembureaus")).toBeVisible();
       await uploadPollingStationsPage.skipButton.click();
 
       // Counting method page
@@ -166,7 +168,7 @@ for (const variant of gsbVariants) {
 
       // Number of voters page
       const numberOfVotersPage = new NumberOfVotersPgObj(page);
-      await expect(numberOfVotersPage.header).toBeVisible();
+      await expect(numberOfVotersPage.getHeaderByName("Hoeveel kiesgerechtigden telt het GSB?")).toBeVisible();
       await expect(numberOfVotersPage.hint).toBeHidden();
       await numberOfVotersPage.next.click();
 
@@ -180,7 +182,7 @@ for (const variant of gsbVariants) {
       await expect(checkAndSavePage.header).toBeVisible();
       await expect(checkAndSavePage.electionName).toContainText("Verkiezing: Gemeenteraad Test 2022");
       await expect(checkAndSavePage.committeeCategory).toHaveText("Type stembureau: Gemeentelijk stembureau");
-      await expect(checkAndSavePage.electionLocation).toContainText("Gebiedsaanduiding: Test");
+      await expect(checkAndSavePage.areaDesignation).toContainText("Gebiedsaanduiding: Test");
       await expect(checkAndSavePage.numberOfListsAndCandidates).toContainText("3 lijsten en 18 kandidaten");
       await expect(checkAndSavePage.numberOfPollingStations).toBeHidden();
       await expect(checkAndSavePage.countingMethod).toContainText(variant.label);
@@ -213,6 +215,139 @@ for (const variant of gsbVariants) {
   });
 }
 
+test.describe("TK NBSB election creation", () => {
+  test("it uploads an election file, candidate list and polling stations", async ({ adminOne }) => {
+    const { page } = adminOne;
+    await page.goto("/elections");
+    const overviewPage = new ElectionsOverviewPgObj(page);
+    await overviewPage.create.click();
+
+    // upload election and check hash
+    await uploadElectionAndInputHash(page, eml110a_TK);
+
+    // committee category
+    const committeeCategoryPage = new CommitteeCategoryPgObj(page);
+    await expect(committeeCategoryPage.header).toBeVisible();
+    await committeeCategoryPage.nbsb.check();
+    await expect(committeeCategoryPage.nbsb).toBeChecked();
+    await committeeCategoryPage.next.click();
+
+    // upload candidates list and check
+    await uploadCandidatesAndInputHash(page, eml230b_TK_district_1);
+
+    // upload polling stations
+    await uploadPollingStations(page, "Importeer briefstembureaus", eml110b_TK_NBSB);
+
+    // Number of voters page
+    const numberOfVotersPage = new NumberOfVotersPgObj(page);
+    await expect(numberOfVotersPage.getHeaderByName("Hoeveel kiesgerechtigden telt het NBSB?")).toBeVisible();
+    await expect(numberOfVotersPage.hint).toBeHidden();
+    await numberOfVotersPage.next.click();
+
+    // Expect error, input a value and try clicking Next again
+    await expect(numberOfVotersPage.error).toBeVisible();
+    await numberOfVotersPage.input.fill("1234");
+    await numberOfVotersPage.next.click();
+
+    // Now we should be at the check and save page
+    const checkAndSavePage = new CheckAndSavePgObj(page);
+    await expect(checkAndSavePage.header).toBeVisible();
+    await expect(checkAndSavePage.electionName).toContainText("Verkiezing: Tweede Kamer 2025");
+    await expect(checkAndSavePage.committeeCategory).toContainText("Type stembureau: Nationaal briefstembureau");
+    await expect(checkAndSavePage.areaDesignation).toContainText("Kiezers buiten Nederland");
+    await expect(checkAndSavePage.electionDistrict).toContainText("Kieskring: 1 - Heemdamseburg");
+    await expect(checkAndSavePage.numberOfListsAndCandidates).toContainText("3 lijsten en 18 kandidaten");
+    await expect(checkAndSavePage.numberOfPollingStations).toContainText("4 stembureaus");
+    await expect(checkAndSavePage.numberOfVoters).toContainText("1.234 kiesgerechtigden");
+
+    // Back to the check and save page to test saving the election
+    const election = await checkAndSavePage.saveElection();
+    const electionHomePage = new ElectionHome(page);
+    await expect(electionHomePage.header).toHaveText("Tweede Kamer 2025");
+    await expect(electionHomePage.getAlertElectionCreated("NBSB", "Tweede Kamer 2025")).toBeVisible();
+
+    await new AdminNavBar(page).electionOverviewButton.click();
+    await expect(overviewPage.adminHeader).toBeVisible();
+    const electionRow = overviewPage.findElectionRowById(election.id);
+    await expect(electionRow).toBeVisible();
+    await expect(electionRow).toContainText("Tweede Kamer 2025");
+    await expect(electionRow).toContainText("NBSB");
+    await expect(electionRow).toContainText("Klaar voor invoer");
+  });
+
+  test("it uploads an election file, candidate list but adds polling stations afterwards", async ({ adminOne }) => {
+    const { page } = adminOne;
+    await page.goto("/elections");
+    const overviewPage = new ElectionsOverviewPgObj(page);
+    await overviewPage.create.click();
+
+    // upload election and check hash
+    await uploadElectionAndInputHash(page, eml110a_TK);
+
+    // committee category
+    const committeeCategoryPage = new CommitteeCategoryPgObj(page);
+    await expect(committeeCategoryPage.header).toBeVisible();
+    await committeeCategoryPage.nbsb.check();
+    await expect(committeeCategoryPage.nbsb).toBeChecked();
+    await committeeCategoryPage.next.click();
+
+    // upload candidates list and check
+    await uploadCandidatesAndInputHash(page, eml230b_TK_district_1);
+
+    // skip polling stations
+    const uploadPollingStationsPage = new UploadPollingStationsFilePgObj(page);
+    await expect(uploadPollingStationsPage.getHeaderByName("Importeer briefstembureaus")).toBeVisible();
+    await uploadPollingStationsPage.skipButton.click();
+
+    // Number of voters page
+    const numberOfVotersPage = new NumberOfVotersPgObj(page);
+    await expect(numberOfVotersPage.getHeaderByName("Hoeveel kiesgerechtigden telt het NBSB?")).toBeVisible();
+    await expect(numberOfVotersPage.hint).toBeHidden();
+    await numberOfVotersPage.next.click();
+
+    // Expect error, input a value and try clicking Next again
+    await expect(numberOfVotersPage.error).toBeVisible();
+    await numberOfVotersPage.input.fill("1234");
+    await numberOfVotersPage.next.click();
+
+    // Now we should be at the check and save page
+    const checkAndSavePage = new CheckAndSavePgObj(page);
+    await expect(checkAndSavePage.header).toBeVisible();
+    await expect(checkAndSavePage.electionName).toContainText("Verkiezing: Tweede Kamer 2025");
+    await expect(checkAndSavePage.committeeCategory).toContainText("Type stembureau: Nationaal briefstembureau");
+    await expect(checkAndSavePage.areaDesignation).toContainText("Kiezers buiten Nederland");
+    await expect(checkAndSavePage.electionDistrict).toContainText("Kieskring: 1 - Heemdamseburg");
+    await expect(checkAndSavePage.numberOfListsAndCandidates).toContainText("3 lijsten en 18 kandidaten");
+    await expect(checkAndSavePage.numberOfPollingStations).toBeHidden();
+    await expect(checkAndSavePage.numberOfVoters).toContainText("1.234 kiesgerechtigden");
+
+    await checkAndSavePage.saveElection();
+
+    const electionHomePage = new ElectionHome(page);
+    const sessionCard = electionHomePage.getCommitteeSessionCard(1);
+    await expect(electionHomePage.header).toHaveText("Tweede Kamer 2025");
+    await expect(electionHomePage.getAlertElectionCreated("NBSB", "Tweede Kamer 2025")).toBeVisible();
+    await expect(sessionCard).toContainText("Zitting voorbereiden");
+    await electionHomePage.alertLinkToPollingStations.click();
+
+    const pollingStationsPage = new PollingStationListEmptyPgObj(page);
+    await pollingStationsPage.importButton.click();
+    const importPage = new PollingStationImportPgObj(page);
+    await importPage.uploadFile(eml110b_TK_NBSB.path);
+    await importPage.importButton.click();
+
+    const listPage = new PollingStationListPgObj(page);
+    await expect(listPage.header).toBeVisible();
+    await expect(listPage.alert).toContainText(/Er zijn \d+ stembureaus geïmporteerd/);
+
+    const navBar = new AdminNavBar(page);
+    await navBar.getElectionBreadcrumb(eml110a_TK.electionName).click();
+
+    await expect(electionHomePage.header).toBeVisible();
+    await expect(sessionCard).toContainText("Klaar voor invoer");
+  });
+});
+
 test.describe("TK HSB election creation", () => {
   test("it creates an election", async ({ adminOne }) => {
     const { page } = adminOne;
@@ -237,14 +372,14 @@ test.describe("TK HSB election creation", () => {
     await selectRegionPage.clickRegionFromList("2");
 
     // upload candidates list and check
-    await uploadCandidatesAndInputHash(page, eml230b_TK);
+    await uploadCandidatesAndInputHash(page, eml230b_TK_district_2);
 
     // Now we should be at the check and save page
     const checkAndSavePage = new CheckAndSavePgObj(page);
     await expect(checkAndSavePage.header).toBeVisible();
     await expect(checkAndSavePage.electionName).toContainText("Verkiezing: Tweede Kamer 2025");
     await expect(checkAndSavePage.committeeCategory).toContainText("Type stembureau: Hoofdstembureau");
-    await expect(checkAndSavePage.electionLocation).toContainText("Gebiedsaanduiding: 's-Gravenveen");
+    await expect(checkAndSavePage.areaDesignation).toContainText("Gebiedsaanduiding: 's-Gravenveen");
     await expect(checkAndSavePage.electionDistrict).toContainText("Kieskring: 2 - 's-Gravenveen");
     await expect(checkAndSavePage.numberOfListsAndCandidates).toContainText("3 lijsten en 18 kandidaten");
     const election = await checkAndSavePage.saveElection();
@@ -319,7 +454,7 @@ for (const variant of csbVariants) {
         `Verkiezing: ${variant.electionDefinition.electionName}`,
       );
       await expect(checkAndSavePage.committeeCategory).toHaveText("Type stembureau: Centraal stembureau");
-      await expect(checkAndSavePage.electionLocation).toContainText(`Gebiedsaanduiding: ${variant.regionName}`);
+      await expect(checkAndSavePage.areaDesignation).toContainText(`Gebiedsaanduiding: ${variant.regionName}`);
       await expect(checkAndSavePage.numberOfListsAndCandidates).toContainText("3 lijsten en 18 kandidaten");
       await expect(checkAndSavePage.numberOfPollingStations).toBeHidden();
       await expect(checkAndSavePage.countingMethod).toBeHidden();
@@ -529,7 +664,7 @@ test.describe("navigation", () => {
 
     // Now we should be at the polling station upload page
     const uploadPollingStationsPage = new UploadPollingStationsFilePgObj(page);
-    await expect(uploadPollingStationsPage.header).toBeVisible();
+    await expect(uploadPollingStationsPage.getHeaderByName("Importeer stembureaus")).toBeVisible();
 
     // Back button
     await page.goBack();
@@ -560,7 +695,7 @@ test.describe("navigation", () => {
 
     // Now we should be at the polling station upload page
     const uploadPollingStationsPage = new UploadPollingStationsFilePgObj(page);
-    await expect(uploadPollingStationsPage.header).toBeVisible();
+    await expect(uploadPollingStationsPage.getHeaderByName("Importeer stembureaus")).toBeVisible();
 
     // Now upload a new election
     const uploadElectionDefinitionPage = new UploadElectionDefinitionPgObj(page);
@@ -593,7 +728,7 @@ test.describe("navigation", () => {
     await uploadCandidatesAndInputHash(page, eml230b);
 
     // upload polling stations
-    await uploadPollingStations(page);
+    await uploadPollingStations(page, "Importeer stembureaus gemeente Test");
 
     // Counting method page
     const countingMethodPage = new CountingMethodTypePgObj(page);
@@ -603,7 +738,7 @@ test.describe("navigation", () => {
 
     // Number of voters page
     const numberOfVotersPage = new NumberOfVotersPgObj(page);
-    await expect(numberOfVotersPage.header).toBeVisible();
+    await expect(numberOfVotersPage.getHeaderByName("Hoeveel kiesgerechtigden telt het GSB?")).toBeVisible();
     await numberOfVotersPage.next.click();
 
     // Now we should be at the check and save page
@@ -638,7 +773,7 @@ test.describe("polling stations", () => {
 
     await uploadCandidatesAndInputHash(page, eml230b);
 
-    await uploadPollingStations(page, eml110b_zero_voters);
+    await uploadPollingStations(page, "Importeer stembureaus gemeente Test", eml110b_zero_voters);
 
     const countingMethodPage = new CountingMethodTypePgObj(page);
     await expect(countingMethodPage.getHeader("Test")).toBeVisible();
@@ -646,7 +781,7 @@ test.describe("polling stations", () => {
     await countingMethodPage.next.click();
 
     const numberOfVotersPage = new NumberOfVotersPgObj(page);
-    await expect(numberOfVotersPage.header).toBeVisible();
+    await expect(numberOfVotersPage.getHeaderByName("Hoeveel kiesgerechtigden telt het GSB?")).toBeVisible();
     await expect(numberOfVotersPage.input).toHaveValue("");
     await numberOfVotersPage.input.fill("45678");
     await numberOfVotersPage.next.click();
@@ -681,7 +816,7 @@ test.describe("polling stations", () => {
 
     // upload wrong file
     const uploadPollingStationsPage = new UploadPollingStationsFilePgObj(page);
-    await expect(uploadPollingStationsPage.header).toBeVisible();
+    await expect(uploadPollingStationsPage.getHeaderByName("Importeer stembureaus")).toBeVisible();
     await uploadPollingStationsPage.uploadFile(eml110a.path);
     await expect(uploadPollingStationsPage.fieldset).toContainText(eml110a.filename);
     await expect(uploadPollingStationsPage.invalidFileAlert).toBeVisible();

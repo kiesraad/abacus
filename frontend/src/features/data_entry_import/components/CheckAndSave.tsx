@@ -29,7 +29,7 @@ export function CheckAndSave({ electionName, subCommittee, onSubmit, isLoading }
         </li>
         <li id="area-designation">
           <strong>{t("area_designation")}:</strong>{" "}
-          {formatAreaDesignation(subCommittee.authority_id, subCommittee.authority_name)}
+          {formatAreaDesignation(subCommittee.authority_id, subCommittee.authority_name, subCommittee.category, false)}
         </li>
       </ul>
 

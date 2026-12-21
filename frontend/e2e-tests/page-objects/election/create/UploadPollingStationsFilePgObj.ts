@@ -1,7 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 
 export class UploadPollingStationsFilePgObj {
-  readonly header: Locator;
   readonly invalidFileAlert: Locator;
   readonly upload: Locator;
   readonly skipButton: Locator;
@@ -9,10 +8,13 @@ export class UploadPollingStationsFilePgObj {
 
   constructor(protected readonly page: Page) {
     this.fieldset = page.getByRole("group", { name: "Importeer stembureaus" });
-    this.header = page.getByRole("heading", { level: 2, name: "Importeer stembureaus" });
     this.invalidFileAlert = page.getByRole("alert").filter({ hasText: "Ongeldig stembureaubestand" });
     this.upload = page.getByRole("button", { name: "Bestand kiezen" });
     this.skipButton = page.getByRole("button", { name: "Stap overslaan en stembureaus later toevoegen" });
+  }
+
+  getHeaderByName(name: string) {
+    return this.page.getByRole("heading", { level: 2, name: name });
   }
 
   async uploadFile(path: string) {

@@ -31,7 +31,7 @@ import { UserCreateElectionPgObj } from "e2e-tests/page-objects/users/UserCreate
 import { UserCreateRolePgObj } from "e2e-tests/page-objects/users/UserCreateRolePgObj";
 import { UserCreateTypePgObj } from "e2e-tests/page-objects/users/UserCreateTypePgObj";
 import { UserListPgObj } from "e2e-tests/page-objects/users/UserListPgObj";
-import { type Eml110a, type Eml230b, eml110a_TK, eml230b_TK } from "e2e-tests/test-data/eml-files";
+import { type Eml110a, type Eml230b, eml110a_TK, eml230b_TK_district_2 } from "e2e-tests/test-data/eml-files";
 import { commonDataEntryWithVoterCardCountGSB } from "e2e-tests/test-data/request-response-templates";
 import type { TestUser } from "e2e-tests/test-data/users";
 import { unzipSync } from "fflate";
@@ -56,7 +56,7 @@ const variants: TestVariant[] = [
   {
     name: "TK",
     electionDefinition: eml110a_TK,
-    candidateDefinition: eml230b_TK,
+    candidateDefinition: eml230b_TK_district_2,
     regionNumber: "2",
     regionName: "'s-Gravenveen",
     electionName: "Tweede Kamer 2025",
@@ -144,7 +144,7 @@ for (const variant of variants) {
       await expect(checkAndSavePage.header).toBeVisible();
       await expect(checkAndSavePage.electionName).toHaveText(`Verkiezing: ${variant.electionName}`);
       await expect(checkAndSavePage.committeeCategory).toHaveText("Type stembureau: Hoofdstembureau");
-      await expect(checkAndSavePage.electionLocation).toHaveText(`Gebiedsaanduiding: ${variant.regionName}`);
+      await expect(checkAndSavePage.areaDesignation).toHaveText(`Gebiedsaanduiding: ${variant.regionName}`);
       const election = await checkAndSavePage.saveElection();
 
       electionId = election.id;

@@ -8,7 +8,6 @@
     "title": "Stembureaus kunnen niet aangepast worden"
   },
   "import": "Stembureaus importeren",
-  "import_subtitle": "Importeer stembureaus gemeente {location}",
   "import_instructions": "Kies het bestand met de stembureaus.",
   "delete": "Stembureau verwijderen",
   "delete_modal": {
@@ -45,6 +44,7 @@
     "polling_station_updated": "Stembureau {number} ({name}) aangepast",
     "polling_stations_imported": "Er zijn {number} stembureaus geïmporteerd"
   },
+  "postal": "Briefstembureau",
   "postal_code": "Postcode",
   "recounted_question": "Is er herteld?",
   "title": {

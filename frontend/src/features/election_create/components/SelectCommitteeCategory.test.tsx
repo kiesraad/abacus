@@ -25,6 +25,12 @@ describe("CommitteeCategory component", () => {
     ["CSB for a water authority election", "CSB", "WaterAuthority", "/elections/create/list-of-candidates"],
     ["HSB for a house of representatives election", "HSB", "HouseOfRepresentatives", "/elections/create/select-region"],
     ["GSB for a municipal election", "GSB", "Municipal", "/elections/create/list-of-candidates"],
+    [
+      "NBSB for a house of representatives election",
+      "NBSB",
+      "HouseOfRepresentatives",
+      "/elections/create/list-of-candidates",
+    ],
     ["GSB for a provincial election", "GSB", "Provincial", "/elections/create/select-region"],
     ["GSB for a water authority election", "GSB", "WaterAuthority", "/elections/create/select-region"],
     ["GSB for a house of representatives election", "GSB", "HouseOfRepresentatives", "/elections/create/select-region"],
@@ -50,6 +56,7 @@ describe("CommitteeCategory component", () => {
 
     expect(await screen.findByRole("heading", { name: "Type stembureau" })).toBeInTheDocument();
     const optionGsb = screen.getByRole("radio", { name: "Gemeentelijk stembureau (GSB)" });
+    const optionNbsb = screen.queryByRole("radio", { name: "Nationaal briefstembureau (NBSB)" });
     const optionHsb = screen.queryByRole("radio", { name: "Hoofdstembureau (HSB)" });
     const optionCsb = screen.getByRole("radio", { name: "Centraal stembureau (CSB)" });
     switch (committeeCategory) {
@@ -57,14 +64,24 @@ describe("CommitteeCategory component", () => {
         expect(optionGsb).toBeChecked();
         expect(optionCsb).not.toBeChecked();
         if (electionCategory === "HouseOfRepresentatives") {
+          expect(optionNbsb).not.toBeChecked();
           expect(optionHsb).not.toBeChecked();
         } else {
+          expect(optionNbsb).not.toBeInTheDocument();
           expect(optionHsb).not.toBeInTheDocument();
         }
         break;
       }
+      case "NBSB": {
+        expect(optionGsb).not.toBeChecked();
+        expect(optionNbsb).toBeChecked();
+        expect(optionCsb).not.toBeChecked();
+        expect(optionHsb).not.toBeChecked();
+        break;
+      }
       case "HSB": {
         expect(optionGsb).not.toBeChecked();
+        expect(optionNbsb).not.toBeChecked();
         expect(optionHsb).toBeChecked();
         expect(optionCsb).not.toBeChecked();
         break;
@@ -73,8 +90,10 @@ describe("CommitteeCategory component", () => {
         expect(optionGsb).not.toBeChecked();
         expect(optionCsb).toBeChecked();
         if (electionCategory === "HouseOfRepresentatives") {
+          expect(optionNbsb).not.toBeChecked();
           expect(optionHsb).not.toBeChecked();
         } else {
+          expect(optionNbsb).not.toBeInTheDocument();
           expect(optionHsb).not.toBeInTheDocument();
         }
         break;

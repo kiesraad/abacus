@@ -247,7 +247,7 @@ function Alerts() {
     throwAllErrors: true,
   });
 
-  if (election.committee_category !== "GSB") {
+  if (election.committee_category !== "GSB" && election.committee_category !== "NBSB") {
     return null;
   }
 
@@ -438,7 +438,8 @@ export function ElectionHomePage() {
           <div className="mb-xl">
             <div>
               <h2>
-                {t(`committee_category.${election.committee_category}.short`)} {election.location}
+                {t(`committee_category.${election.committee_category}.short`)}
+                {election.committee_category !== "NBSB" && ` ${election.location}`}
               </h2>
             </div>
           </div>

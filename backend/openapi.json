@@ -3194,7 +3194,7 @@
     },
     "/api/elections/{election_id}/committee_sessions/{committee_session_id}/investigations": {
       "get": {
-        "summary": "Get a list of all [crate::domain::investigation::PollingStationInvestigation]s for a committee session (coordinator_gsb, coordinator_nbsb)",
+        "summary": "Get a list of all [crate::domain::investigation::PollingStationInvestigation]s for a committee session (coordinator_gsb)",
         "operationId": "committee_session_investigations",
         "parameters": [
           {
@@ -3271,8 +3271,7 @@
         "security": [
           {
             "cookie_auth": [
-              "coordinator_gsb",
-              "coordinator_nbsb"
+              "coordinator_gsb"
             ]
           }
         ]
@@ -5914,7 +5913,7 @@
     },
     "/api/polling_stations/{polling_station_id}/investigation": {
       "put": {
-        "summary": "Update an investigation for a polling station (coordinator_gsb, coordinator_nbsb)",
+        "summary": "Update an investigation for a polling station (coordinator_gsb)",
         "operationId": "polling_station_investigation_update",
         "parameters": [
           {
@@ -6002,14 +6001,13 @@
         "security": [
           {
             "cookie_auth": [
-              "coordinator_gsb",
-              "coordinator_nbsb"
+              "coordinator_gsb"
             ]
           }
         ]
       },
       "post": {
-        "summary": "Create an investigation for a polling station (coordinator_gsb, coordinator_nbsb)",
+        "summary": "Create an investigation for a polling station (coordinator_gsb)",
         "operationId": "polling_station_investigation_create",
         "parameters": [
           {
@@ -6097,14 +6095,13 @@
         "security": [
           {
             "cookie_auth": [
-              "coordinator_gsb",
-              "coordinator_nbsb"
+              "coordinator_gsb"
             ]
           }
         ]
       },
       "delete": {
-        "summary": "Delete an investigation for a polling station (coordinator_gsb, coordinator_nbsb)",
+        "summary": "Delete an investigation for a polling station (coordinator_gsb)",
         "operationId": "polling_station_investigation_delete",
         "parameters": [
           {
@@ -6165,8 +6162,7 @@
         "security": [
           {
             "cookie_auth": [
-              "coordinator_gsb",
-              "coordinator_nbsb"
+              "coordinator_gsb"
             ]
           }
         ]
@@ -6174,7 +6170,7 @@
     },
     "/api/polling_stations/{polling_station_id}/investigation/conclude": {
       "post": {
-        "summary": "Conclude an investigation for a polling station (coordinator_gsb, coordinator_nbsb)",
+        "summary": "Conclude an investigation for a polling station (coordinator_gsb)",
         "operationId": "polling_station_investigation_conclude",
         "parameters": [
           {
@@ -6262,8 +6258,7 @@
         "security": [
           {
             "cookie_auth": [
-              "coordinator_gsb",
-              "coordinator_nbsb"
+              "coordinator_gsb"
             ]
           }
         ]
@@ -6271,7 +6266,7 @@
     },
     "/api/polling_stations/{polling_station_id}/investigation/download_corrigendum_pdf": {
       "get": {
-        "summary": "Download a corrigendum for a polling station (coordinator_gsb, coordinator_nbsb)",
+        "summary": "Download a corrigendum for a polling station (coordinator_gsb)",
         "operationId": "polling_station_investigation_download_corrigendum_pdf",
         "parameters": [
           {
@@ -6353,8 +6348,7 @@
         "security": [
           {
             "cookie_auth": [
-              "coordinator_gsb",
-              "coordinator_nbsb"
+              "coordinator_gsb"
             ]
           }
         ]

@@ -9,7 +9,12 @@ import { Form } from "@/components/ui/Form/Form";
 import { FormLayout } from "@/components/ui/Form/FormLayout";
 import { InputField } from "@/components/ui/InputField/InputField";
 import { t } from "@/i18n/translate";
-import type { CommitteeCategory, PollingStation, PollingStationRequest } from "@/types/generated/openapi";
+import {
+  type CommitteeCategory,
+  type PollingStation,
+  type PollingStationRequest,
+  pollingStationTypeValues,
+} from "@/types/generated/openapi";
 
 import { useForm } from "../hooks/useForm";
 import type { AnyFormField, FormFields, ValidationResult } from "../utils/form";
@@ -180,34 +185,16 @@ function PollingStationTypeAndVotersFields({ pollingStation, validationResult }:
             {t(`form_errors.${validationResult.polling_station_type}`)}
           </ChoiceList.Error>
         )}
-        <ChoiceList.Radio
-          id="polling_station_type-FixedLocation"
-          name="polling_station_type"
-          defaultValue="FixedLocation"
-          defaultChecked={pollingStation?.polling_station_type === "FixedLocation"}
-          label={t("polling_station.type.FixedLocation")}
-        />
-        <ChoiceList.Radio
-          id="polling_station_type-Special"
-          name="polling_station_type"
-          defaultValue="Special"
-          defaultChecked={pollingStation?.polling_station_type === "Special"}
-          label={t("polling_station.type.SpecialExplanation")}
-        />
-        <ChoiceList.Radio
-          id="polling_station_type-Mobile"
-          name="polling_station_type"
-          defaultValue="Mobile"
-          defaultChecked={pollingStation?.polling_station_type === "Mobile"}
-          label={t("polling_station.type.Mobile")}
-        />
-        <ChoiceList.Radio
-          id="polling_station_type-Undefined"
-          name="polling_station_type"
-          defaultValue="Undefined"
-          defaultChecked={pollingStation?.polling_station_type === undefined}
-          label={t("polling_station.type.Unknown")}
-        />
+        {[...pollingStationTypeValues, "Undefined" as const].map((type) => (
+          <ChoiceList.Radio
+            id={`polling_station_type-${type}`}
+            key={type}
+            name="polling_station_type"
+            defaultValue={type}
+            defaultChecked={(pollingStation?.polling_station_type ?? "Undefined") === type}
+            label={t(`polling_station.type_option.${type}`)}
+          />
+        ))}
       </ChoiceList>
 
       <InputField

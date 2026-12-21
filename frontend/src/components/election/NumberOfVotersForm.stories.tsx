@@ -20,9 +20,15 @@ export const GSB: Story = {
     onSubmit: fn(),
   },
   play: async ({ args, canvas, userEvent }) => {
-    await expect(canvas.getByRole("heading", { level: 2, name: args.title })).toBeVisible();
-    await expect(canvas.getByText(args.instructions)).toBeInTheDocument();
-    await expect(canvas.getByText(args.hint!)).toBeInTheDocument();
+    await expect(
+      canvas.getByRole("heading", { level: 2, name: "Hoeveel kiesgerechtigden telt het GSB?" }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByText(
+        "Voer het aantal kiesgerechtigden voor deze verkiezing in zoals door de burgemeester en wethouders aan het gemeentelijk stembureau is doorgegeven.",
+      ),
+    ).toBeInTheDocument();
+    await expect(canvas.getByText("Voer een getal in")).toBeInTheDocument();
 
     const inputField = canvas.getByRole("textbox", { name: "Aantal kiesgerechtigden" });
     await expect(inputField).toHaveValue("");
@@ -49,9 +55,15 @@ export const NBSB: Story = {
     onSubmit: fn(),
   },
   play: async ({ args, canvas, userEvent }) => {
-    await expect(canvas.getByRole("heading", { level: 2, name: args.title })).toBeVisible();
-    await expect(canvas.getByText(args.instructions)).toBeInTheDocument();
-    await expect(canvas.getByText(args.hint!)).toBeInTheDocument();
+    await expect(
+      canvas.getByRole("heading", { level: 2, name: "Hoeveel kiesgerechtigden telt het NBSB?" }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByText(
+        "Voer het aantal kiesgerechtigden met een woonplaats buiten Nederland in. Gebruik het aantal dat de burgemeester en wethouders voor deze verkiezing aan het nationaal briefstembureau hebben doorgegeven.",
+      ),
+    ).toBeInTheDocument();
+    await expect(canvas.getByText("Voer een getal in")).toBeInTheDocument();
 
     const inputField = canvas.getByRole("textbox", { name: "Aantal kiesgerechtigden" });
     await expect(inputField).toHaveValue("");

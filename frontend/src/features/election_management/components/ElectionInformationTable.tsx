@@ -67,7 +67,9 @@ export function ElectionInformationTable({
           <Table.HeaderCell scope="row" className="normal">
             {t("area_designation")}
           </Table.HeaderCell>
-          <Table.Cell>{formatAreaDesignation(election.authority_id, election.authority_name)}</Table.Cell>
+          <Table.Cell>
+            {formatAreaDesignation(election.authority_id, election.authority_name, election.committee_category, false)}
+          </Table.Cell>
         </Table.Row>
         {(election.committee_category === "GSB" || election.committee_category === "NBSB") && (
           <Table.Row to={rowLink}>

@@ -49,21 +49,24 @@ export function getDistrictLabel(
 export function formatAreaDesignation(
   authority_id: string,
   authority_name: string,
-  category?: CommitteeCategory,
+  category: CommitteeCategory,
+  includeCategory: boolean = true,
 ): string {
+  let prefix = "";
+  if (includeCategory) {
+    prefix = `${category} `;
+  }
   switch (category) {
     case "GSB":
     case "CSB":
-      return `${category} ${authority_id} - ${authority_name}`;
+      return `${prefix}${authority_id} - ${authority_name}`;
     case "HSB":
-      return `${category} ${t("election.district")} ${authority_id} - ${authority_name}`;
+      if (prefix) {
+        prefix = `${prefix}${t("election.district")} `;
+      }
+      return `${prefix}${authority_id} - ${authority_name}`;
     case "NBSB":
       return t("voters_outside_the_Netherlands");
-    default:
-      if (authority_name === "NBSB") {
-        return t("voters_outside_the_Netherlands");
-      }
-      return `${authority_id} - ${authority_name}`;
   }
 }
 

@@ -758,6 +758,69 @@ mod tests {
         repository::user_repo::UserId,
     };
 
+    #[test(sqlx::test(fixtures(
+        path = "../../fixtures",
+        scripts("election_17_nbsb_no_polling_stations")
+    )))]
+    async fn test_postal_polling_station_crud(pool: SqlitePool) {
+        let election_id = ElectionId::from(17);
+        let user = User::test_user(Role::CoordinatorNBSB, UserId::from(1));
+        let audit = AuditService::new(Some(user.clone()), None);
+        let state = State(pool);
+        let mut request = polling_station_request();
+
+        let (status, created) = polling_station_create(
+            user.clone(),
+            state.clone(),
+            Path(election_id),
+            audit.clone(),
+            request.clone(),
+        )
+        .await
+        .unwrap();
+        assert_eq!(status, StatusCode::CREATED);
+
+        let ids = (election_id, created.id);
+        let (status, station) = polling_station_get(user.clone(), state.clone(), Path(ids))
+            .await
+            .unwrap();
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(Some(station.number), request.number);
+        assert_eq!(station.name, request.name);
+        assert_eq!(station.polling_station_type, None);
+        assert_eq!(station.number_of_voters, None);
+
+        request.name = "Land Aruba te Oranjestad".into();
+        let (status, _) = polling_station_update(
+            user.clone(),
+            state.clone(),
+            audit.clone(),
+            Path(ids),
+            request,
+        )
+        .await
+        .unwrap();
+        assert_eq!(status, StatusCode::OK);
+
+        let (status, updated) = polling_station_get(user.clone(), state.clone(), Path(ids))
+            .await
+            .unwrap();
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(updated.name, "Land Aruba te Oranjestad");
+        assert_eq!(updated.number, station.number);
+        assert_eq!(updated.polling_station_type, None);
+        assert_eq!(updated.number_of_voters, None);
+
+        let status = polling_station_delete(user.clone(), state.clone(), audit, Path(ids))
+            .await
+            .unwrap();
+        assert_eq!(status, StatusCode::NO_CONTENT);
+        let list = polling_station_list(user, state, Path(election_id))
+            .await
+            .unwrap();
+        assert!(list.polling_stations.is_empty());
+    }
+
     #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_16_nbsb"))))]
     async fn test_postal_polling_station_rejects_unsupported_fields(pool: SqlitePool) {
         let election_id = ElectionId::from(16);

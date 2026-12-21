@@ -9,13 +9,14 @@ import { Form } from "@/components/ui/Form/Form";
 import { FormLayout } from "@/components/ui/Form/FormLayout";
 import { InputField } from "@/components/ui/InputField/InputField";
 import { t } from "@/i18n/translate";
-import type { PollingStation, PollingStationRequest } from "@/types/generated/openapi";
+import type { CommitteeCategory, PollingStation, PollingStationRequest } from "@/types/generated/openapi";
 
 import { useForm } from "../hooks/useForm";
-import type { FormFields, ValidationResult } from "../utils/form";
+import type { AnyFormField, FormFields, ValidationResult } from "../utils/form";
 
 export interface PollingStationFormProps {
   electionId: number;
+  committeeCategory: CommitteeCategory;
   pollingStation?: PollingStation;
   onSaved?: (pollingStation: PollingStation) => void;
   onCancel?: () => void;
@@ -29,22 +30,25 @@ interface HTMLForm extends HTMLFormElement {
   readonly elements: FormElements;
 }
 
-function usePollingStationForm({ electionId, pollingStation, onSaved }: PollingStationFormProps) {
+function usePollingStationForm({ electionId, committeeCategory, pollingStation, onSaved }: PollingStationFormProps) {
   const [lastSubmit, setLastSubmit] = useState<PollingStationRequest>();
 
+  const isPostal = committeeCategory === "NBSB";
   const isUpdate = !!pollingStation;
   const isPreExistingPollingStation = isUpdate && pollingStation.prev_data_entry_id !== undefined;
+
+  const unlessPostal = (field: AnyFormField): AnyFormField => (isPostal ? { type: "disabled" } : field);
 
   const formFields: FormFields<PollingStationRequest> = {
     number: isPreExistingPollingStation
       ? { type: "disabled" }
       : { required: true, type: "number", min: 1, max: 999999 },
     name: { required: true, type: "string" },
-    polling_station_type: { type: "string", mapUndefined: true },
-    number_of_voters: { type: "number" },
-    address: { type: "string" },
-    postal_code: { type: "string" },
-    locality: { type: "string" },
+    polling_station_type: unlessPostal({ type: "string", mapUndefined: true }),
+    number_of_voters: unlessPostal({ type: "number" }),
+    address: unlessPostal({ type: "string" }),
+    postal_code: unlessPostal({ type: "string" }),
+    locality: unlessPostal({ type: "string" }),
   };
 
   const { process, isValid, validationResult } = useForm<PollingStationRequest>(formFields);
@@ -63,6 +67,13 @@ function usePollingStationForm({ electionId, pollingStation, onSaved }: PollingS
       return;
     }
 
+    if (isPostal) {
+      // The API requires empty address fields for postal polling stations.
+      requestObject.address = "";
+      requestObject.postal_code = "";
+      requestObject.locality = "";
+    }
+
     setLastSubmit(requestObject);
     void (isUpdate ? update : create)(requestObject).then((result) => {
       if (isSuccess(result)) {
@@ -73,7 +84,16 @@ function usePollingStationForm({ electionId, pollingStation, onSaved }: PollingS
     });
   };
 
-  return { handleSubmit, isLoading, error, lastSubmit, isValid, validationResult, isPreExistingPollingStation };
+  return {
+    handleSubmit,
+    isLoading,
+    error,
+    lastSubmit,
+    isValid,
+    validationResult,
+    isPreExistingPollingStation,
+    isPostal,
+  };
 }
 
 function PollingStationFormAlert({ error, number }: { error: AnyApiError; number?: number }) {
@@ -240,8 +260,16 @@ function PollingStationAddressFields({ pollingStation, validationResult }: Field
 
 export function PollingStationForm(props: PollingStationFormProps) {
   const { electionId, pollingStation, onCancel } = props;
-  const { handleSubmit, isLoading, error, lastSubmit, isValid, validationResult, isPreExistingPollingStation } =
-    usePollingStationForm(props);
+  const {
+    handleSubmit,
+    isLoading,
+    error,
+    lastSubmit,
+    isValid,
+    validationResult,
+    isPreExistingPollingStation,
+    isPostal,
+  } = usePollingStationForm(props);
   const fields = { pollingStation, validationResult };
 
   return (
@@ -259,10 +287,10 @@ export function PollingStationForm(props: PollingStationFormProps) {
               isValid={isValid}
               error={error}
             />
-            <PollingStationTypeAndVotersFields {...fields} />
+            {!isPostal && <PollingStationTypeAndVotersFields {...fields} />}
           </FormLayout.Section>
 
-          <PollingStationAddressFields {...fields} />
+          {!isPostal && <PollingStationAddressFields {...fields} />}
 
           <FormLayout.Controls>
             <Button type="submit" name="submit">

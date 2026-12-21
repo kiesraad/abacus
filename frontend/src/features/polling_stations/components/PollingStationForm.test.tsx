@@ -1,9 +1,10 @@
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
+import { postalPollingStationMockData } from "@/testing/api-mocks/PollingStationMockData";
 import { PollingStationCreateHandler, PollingStationUpdateHandler } from "@/testing/api-mocks/RequestHandlers";
 import { overrideOnce, server } from "@/testing/server";
-import { render, screen, waitFor, within } from "@/testing/test-utils";
+import { render, screen, spyOnHandler, waitFor, within } from "@/testing/test-utils";
 import type { ErrorResponse, PollingStation } from "@/types/generated/openapi";
 
 import { PollingStationForm } from "./PollingStationForm";
@@ -44,7 +45,7 @@ async function fillForm(user: UserEvent, testPollingStation: PollingStation | Om
   }
 }
 
-describe("PollingStationForm", () => {
+describe("PollingStationForm GSB", () => {
   beforeEach(() => {
     server.use(PollingStationCreateHandler, PollingStationUpdateHandler);
   });
@@ -67,7 +68,7 @@ describe("PollingStationForm", () => {
       overrideOnce("post", "/api/elections/1/polling_stations", 201, createdPollingStation);
 
       const onSaved = vi.fn();
-      render(<PollingStationForm electionId={1} onSaved={onSaved} />);
+      render(<PollingStationForm electionId={1} committeeCategory="GSB" onSaved={onSaved} />);
 
       const user = userEvent.setup();
       await fillForm(user, testPollingStation);
@@ -81,7 +82,7 @@ describe("PollingStationForm", () => {
 
     test("Validation required fields", async () => {
       const onSaved = vi.fn();
-      render(<PollingStationForm electionId={1} onSaved={onSaved} />);
+      render(<PollingStationForm electionId={1} committeeCategory="GSB" onSaved={onSaved} />);
 
       const user = userEvent.setup();
       await user.click(screen.getByRole("button", { name: "Opslaan en toevoegen" }));
@@ -99,7 +100,7 @@ describe("PollingStationForm", () => {
 
     test("Validation client error - invalid polling station number: asd", async () => {
       const onSaved = vi.fn();
-      render(<PollingStationForm electionId={1} onSaved={onSaved} />);
+      render(<PollingStationForm electionId={1} committeeCategory="GSB" onSaved={onSaved} />);
 
       const user = userEvent.setup();
 
@@ -119,7 +120,7 @@ describe("PollingStationForm", () => {
 
     test("Validation client error - invalid polling station number: 0", async () => {
       const onSaved = vi.fn();
-      render(<PollingStationForm electionId={1} onSaved={onSaved} />);
+      render(<PollingStationForm electionId={1} committeeCategory="GSB" onSaved={onSaved} />);
 
       const user = userEvent.setup();
 
@@ -139,7 +140,7 @@ describe("PollingStationForm", () => {
 
     test("Validation backend errors", async () => {
       const onSaved = vi.fn();
-      render(<PollingStationForm electionId={1} onSaved={onSaved} />);
+      render(<PollingStationForm electionId={1} committeeCategory="GSB" onSaved={onSaved} />);
 
       const testObj: Omit<PollingStation, "id"> = {
         election_id: 1,
@@ -193,7 +194,7 @@ describe("PollingStationForm", () => {
       };
 
       const onSaved = vi.fn();
-      render(<PollingStationForm electionId={1} onSaved={onSaved} pollingStation={testObj} />);
+      render(<PollingStationForm electionId={1} committeeCategory="GSB" onSaved={onSaved} pollingStation={testObj} />);
 
       const user = userEvent.setup();
 
@@ -216,7 +217,7 @@ describe("PollingStationForm", () => {
       const onSaved = vi.fn();
 
       // Disabled with prev_data_entry_id defined
-      render(<PollingStationForm electionId={1} onSaved={onSaved} pollingStation={testObj} />);
+      render(<PollingStationForm electionId={1} committeeCategory="GSB" onSaved={onSaved} pollingStation={testObj} />);
       expect(screen.queryByRole("textbox", { name: "Nummer" })).not.toBeInTheDocument();
       expect(screen.getByText("123")).toHaveClass("disabled_input");
     });
@@ -229,14 +230,86 @@ describe("PollingStationForm", () => {
       const onSaved = vi.fn();
 
       // Enabled with prev_data_entry_id undefined
-      render(<PollingStationForm electionId={1} onSaved={onSaved} pollingStation={testObj} />);
+      render(<PollingStationForm electionId={1} committeeCategory="GSB" onSaved={onSaved} pollingStation={testObj} />);
       expect(screen.queryByRole("textbox", { name: "Nummer" })).toBeInTheDocument();
+    });
+  });
+
+  describe("PollingStationForm NBSB", () => {
+    const testPostalPollingStation: PollingStation = {
+      ...postalPollingStationMockData[1]!,
+      id: 1,
+      address: "Teststraat 1",
+      postal_code: "1234 AB",
+      locality: "Willemstad",
+    };
+
+    test("Only number and name are shown", () => {
+      render(<PollingStationForm electionId={1} committeeCategory="NBSB" />);
+
+      expect(screen.getByRole("textbox", { name: "Nummer" })).toBeVisible();
+      expect(screen.getByRole("textbox", { name: "Naam" })).toBeVisible();
+      expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+      expect(screen.queryByRole("textbox", { name: "Aantal kiesgerechtigden Optioneel" })).not.toBeInTheDocument();
+      expect(screen.queryByText("Adres van het stembureau")).not.toBeInTheDocument();
+    });
+
+    test("Create sends no type and no number of voters", async () => {
+      const create = spyOnHandler(PollingStationCreateHandler);
+      const onSaved = vi.fn();
+      render(<PollingStationForm electionId={1} committeeCategory="NBSB" onSaved={onSaved} />);
+
+      const user = userEvent.setup();
+      await user.type(screen.getByRole("textbox", { name: "Nummer" }), "1");
+      await user.type(screen.getByRole("textbox", { name: "Naam" }), "Land Aruba te Oranjestad");
+      await user.click(screen.getByRole("button", { name: "Opslaan en toevoegen" }));
+
+      await waitFor(() => {
+        expect(onSaved).toHaveBeenCalled();
+      });
+      expect(create).toHaveBeenCalledExactlyOnceWith({
+        number: 1,
+        name: "Land Aruba te Oranjestad",
+        address: "",
+        postal_code: "",
+        locality: "",
+      });
+    });
+
+    test("Update clears any existing address fields for a postal polling station", async () => {
+      const update = spyOnHandler(PollingStationUpdateHandler);
+      const onSaved = vi.fn();
+      render(
+        <PollingStationForm
+          electionId={1}
+          committeeCategory="NBSB"
+          pollingStation={testPostalPollingStation}
+          onSaved={onSaved}
+        />,
+      );
+
+      const user = userEvent.setup();
+      const name = screen.getByRole("textbox", { name: "Naam" });
+      await user.clear(name);
+      await user.type(name, "Land Curaçao te Punda");
+      await user.click(screen.getByRole("button", { name: "Wijzigingen opslaan" }));
+
+      await waitFor(() => {
+        expect(onSaved).toHaveBeenCalled();
+      });
+      expect(update).toHaveBeenCalledExactlyOnceWith({
+        number: 2,
+        name: "Land Curaçao te Punda",
+        address: "",
+        postal_code: "",
+        locality: "",
+      });
     });
   });
 
   test("Client errors after server error", async () => {
     const onSaved = vi.fn();
-    render(<PollingStationForm electionId={1} onSaved={onSaved} />);
+    render(<PollingStationForm electionId={1} committeeCategory="GSB" onSaved={onSaved} />);
     const inputs = getInputs();
 
     const user = userEvent.setup();

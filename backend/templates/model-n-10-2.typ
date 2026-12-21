@@ -53,9 +53,9 @@ Elk stembureau maakt bij een verkiezing een verslag: het proces-verbaal. Hierin 
 
 == Inhoudsopgave
 
-- Deel 1 - *Verslag van de zitting* (het verloop van het stemmen en tellen)
-- Deel 2 - *Telresultaten* van dit stembureau
-- Deel 3 - *Ondertekening* door de leden van het stembureau
+- Deel 1 – *Verslag van de zitting* (het verloop van het stemmen en tellen)
+- Deel 2 – *Telresultaten* van dit stembureau
+- Deel 3 – *Ondertekening* door de leden van het stembureau
 
 #pagebreak(weak: true)
 

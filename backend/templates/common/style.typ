@@ -43,15 +43,15 @@
   let chapter_string = to-string(current_chapter())
 
   if chapter_string.starts-with("Gecorrigeerde telresultaten van") {
-    return "Deel 1 - Gecorrigeerde telresultaten"
+    return "Deel 1 – Gecorrigeerde telresultaten"
   }
 
   if chapter_string.starts-with("Onderzoek naar telresultaten") {
-    return "Deel 1 - Verschillen met telresultaten stembureau"
+    return "Deel 1 – Verschillen met telresultaten stembureau"
   }
 
   if chapter_string.starts-with("Gecorrigeerde telresultaten") or chapter_string.starts-with("Telresultaten"){
-    return "Deel 2 - Telresultaten"
+    return "Deel 2 – Telresultaten"
   }
 
   return current_chapter()
@@ -121,7 +121,7 @@
 #let document_numbering(doc) = [
   // Note: `supplement: none` removes the default "Hoofdstuk" prefix (`supplement: ""` will render an empty space)
   #set heading(numbering: "1.1", hanging-indent: 0pt, supplement: none)
-  #show heading.where(level: 1): set heading(numbering: "Deel 1.1 -", supplement: "Deel")
+  #show heading.where(level: 1): set heading(numbering: "Deel 1.1 –", supplement: "Deel")
   #show heading.where(level: 3): it => [
     #block(
       stroke: (left: 1pt),
@@ -153,7 +153,7 @@
       stroke: (left: 1pt),
       outset: (left: 6pt, top: 3pt, bottom: 3pt),
     )[
-      #prefix - *#counter(heading).display(it.numbering)*
+      *#prefix - #counter(heading).display(it.numbering)*
       #it.body
     ]
   ]

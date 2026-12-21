@@ -40,9 +40,9 @@ Het #location_type stelt de resultaten van de kieskring vast in een verslag: het
 
 == Inhoudsopgave
 
-- Deel 1 - *Verslag van de zitting* (het verloop van het optellen)
-- Deel 2 - *Telresultaten* van de hele kieskring
-- Deel 3 - *Ondertekening* door de leden van het #location_type
+- Deel 1 – *Verslag van de zitting* (het verloop van het optellen)
+- Deel 2 – *Telresultaten* van de hele kieskring
+- Deel 3 – *Ondertekening* door de leden van het #location_type
 
 #pagebreak(weak: true)
 

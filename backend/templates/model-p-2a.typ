@@ -45,8 +45,8 @@
 ]
 
 == Inhoudsopgave
-- Deel 1 - *Verslag van de zitting* (het verloop van het onderzoek)
-- Deel 2 - *Ondertekening* door de leden van het #location_type
+- Deel 1 – *Verslag van de zitting* (het verloop van het onderzoek)
+- Deel 2 – *Ondertekening* door de leden van het #location_type
 
 #pagebreak(weak: true)
 

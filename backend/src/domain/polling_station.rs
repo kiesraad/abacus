@@ -110,6 +110,31 @@ pub struct PollingStationRequest {
     pub locality: String,
 }
 
+#[derive(Debug, PartialEq, Eq)]
+pub enum PollingStationRequestError {
+    NumberRequired,
+    NumberNotChangeable,
+}
+
+impl PollingStationRequest {
+    pub fn validate_create(&self) -> Result<(), PollingStationRequestError> {
+        if self.number.is_none() {
+            return Err(PollingStationRequestError::NumberRequired);
+        }
+        Ok(())
+    }
+
+    pub fn validate_update(
+        &self,
+        existing: &PollingStationForSession,
+    ) -> Result<(), PollingStationRequestError> {
+        if self.number.is_some() && existing.prev_data_entry_id().is_some() {
+            return Err(PollingStationRequestError::NumberNotChangeable);
+        }
+        Ok(())
+    }
+}
+
 #[derive(Debug, Deserialize, Serialize, Clone, ToSchema)]
 pub struct PollingStationsRequest {
     pub file_name: String,
@@ -373,6 +398,42 @@ mod tests {
         CommitteeCategory, ElectionCategory,
         tests::{election_fixture, new_election_fixture},
     };
+
+    #[test]
+    fn test_polling_station_number_validation() {
+        let mut request = PollingStationRequest {
+            name: "Test station".into(),
+            number: None,
+            number_of_voters: None,
+            polling_station_type: None,
+            address: String::new(),
+            postal_code: String::new(),
+            locality: String::new(),
+        };
+        let existing = |prev_data_entry_id| {
+            PollingStationForSession::Next(PollingStationNextSession {
+                committee_session_id: CommitteeSessionId::from(2),
+                polling_station: test_helpers::polling_stations_fixture(&[100]).remove(0),
+                prev_data_entry_id,
+                investigation_status: None,
+            })
+        };
+        let linked = existing(Some(DataEntryId::from(1)));
+
+        assert_eq!(
+            request.validate_create(),
+            Err(PollingStationRequestError::NumberRequired)
+        );
+        assert_eq!(request.validate_update(&linked), Ok(()));
+
+        request.number = Some(42);
+        assert_eq!(request.validate_create(), Ok(()));
+        assert_eq!(request.validate_update(&existing(None)), Ok(()));
+        assert_eq!(
+            request.validate_update(&linked),
+            Err(PollingStationRequestError::NumberNotChangeable)
+        );
+    }
 
     fn date(s: &str) -> NaiveDate {
         NaiveDate::parse_from_str(s, "%Y-%m-%d").unwrap()

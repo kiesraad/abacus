@@ -27,12 +27,13 @@ use crate::{
         filename::{format_datetime, slugify},
         polling_station::{
             PollingStationFileRequest, PollingStationId, PollingStationListResponse,
-            PollingStationRequest, PollingStationResponse, PollingStationsRequest,
+            PollingStationRequest, PollingStationRequestError, PollingStationResponse,
+            PollingStationsRequest,
         },
         role::Role,
     },
     eml::{EMLImportError, EmlHash, polling_stations_from_eml_str},
-    error::ErrorReference,
+    error::{ApiErrorResponse, ErrorReference},
     infra::audit_log::{AsAuditEvent, AuditEventLevel, AuditEventType, AuditService},
     repository::{
         committee_session_repo::get_election_committee_session,
@@ -129,6 +130,21 @@ struct PollingStationsExportedAuditData {
 impl AsAuditEvent for PollingStationsExportedAuditData {
     const EVENT_TYPE: AuditEventType = AuditEventType::PollingStationsExported;
     const EVENT_LEVEL: AuditEventLevel = AuditEventLevel::Success;
+}
+
+impl ApiErrorResponse for PollingStationRequestError {
+    fn to_response_parts(&self) -> (StatusCode, ErrorResponse) {
+        let message = match self {
+            PollingStationRequestError::NumberRequired => "A polling station needs a number",
+            PollingStationRequestError::NumberNotChangeable => {
+                "The number of a polling station linked to a previous session cannot be changed"
+            }
+        };
+        (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            ErrorResponse::new(message, ErrorReference::InvalidData, false),
+        )
+    }
 }
 
 pub fn router() -> OpenApiRouter<AppState> {
@@ -228,6 +244,7 @@ pub fn validate_user_is_allowed_to_perform_action(
         (status = 403, description = "Forbidden", body = ErrorResponse),
         (status = 404, description = "Election not found", body = ErrorResponse),
         (status = 409, description = "Polling station already exists", body = ErrorResponse),
+        (status = 422, description = "Invalid polling station data", body = ErrorResponse),
         (status = 500, description = "Internal server error", body = ErrorResponse),
     ),
     params(
@@ -249,6 +266,7 @@ async fn polling_station_create(
     let committee_session = get_election_committee_session(&mut tx, election_id).await?;
     validate_user_is_allowed_to_perform_action(&user, &committee_session)?;
 
+    new_polling_station.validate_create()?;
     let ps_id = create(&mut tx, election_id, new_polling_station).await?;
     if !committee_session.is_next_session() {
         polling_station_repo::create_data_entry(&mut tx, ps_id).await?;
@@ -328,6 +346,7 @@ async fn polling_station_get(
         (status = 401, description = "Unauthorized", body = ErrorResponse),
         (status = 403, description = "Forbidden", body = ErrorResponse),
         (status = 404, description = "Polling station not found", body = ErrorResponse),
+        (status = 422, description = "Invalid polling station data", body = ErrorResponse),
         (status = 500, description = "Internal server error", body = ErrorResponse),
     ),
     params(
@@ -350,6 +369,8 @@ async fn polling_station_update(
     let committee_session = get_election_committee_session(&mut tx, election_id).await?;
     validate_user_is_allowed_to_perform_action(&user, &committee_session)?;
 
+    let existing = get_for_election(&mut tx, election_id, polling_station_id).await?;
+    polling_station_update.validate_update(&existing)?;
     let polling_station = update(
         &mut tx,
         election_id,
@@ -712,6 +733,7 @@ async fn polling_station_export(
 mod tests {
     use std::assert_matches;
 
+    use axum::response::IntoResponse;
     use sqlx::{SqlitePool, query};
     use test_log::test;
 
@@ -766,8 +788,7 @@ VALUES
 
     #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_7_four_sessions"))))]
     async fn test_create_number_required(pool: SqlitePool) {
-        let mut conn = pool.acquire().await.unwrap();
-        let mut data = PollingStationRequest {
+        let data = PollingStationRequest {
             name: "Name".to_string(),
             number: None,
             number_of_voters: None,
@@ -776,12 +797,13 @@ VALUES
             postal_code: "1234 AB".to_string(),
             locality: "Locality".to_string(),
         };
-        let result = create(&mut conn, ElectionId::from(7), data.clone()).await;
-        assert!(result.is_err());
-
-        data.number = Some(123);
-        let result = create(&mut conn, ElectionId::from(7), data).await;
-        assert!(result.is_ok());
+        let user = User::test_user(Role::CoordinatorGSB, UserId::from(1));
+        let audit = AuditService::new(Some(user.clone()), None);
+        let response =
+            polling_station_create(user, State(pool), Path(ElectionId::from(7)), audit, data)
+                .await
+                .into_response();
+        assert_eq!(response.status(), StatusCode::UNPROCESSABLE_ENTITY);
     }
 
     #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_7_four_sessions"))))]
@@ -837,7 +859,6 @@ VALUES
 
     #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_7_four_sessions"))))]
     async fn test_update_number_restricted_when_prev_session(pool: SqlitePool) {
-        let mut conn = pool.acquire().await.unwrap();
         let mut data = PollingStationRequest {
             name: "Name".to_string(),
             number: None,
@@ -850,16 +871,34 @@ VALUES
 
         let election_id = ElectionId::from(7);
         let polling_station_id = PollingStationId::from(741);
+        let user = User::test_user(Role::CoordinatorGSB, UserId::from(1));
+        let audit = AuditService::new(Some(user.clone()), None);
 
         // Update a polling station that has a prev_data_entry_id reference
         // ... without number change
-        let result = update(&mut conn, election_id, polling_station_id, data.clone()).await;
-        assert!(result.is_ok());
+        let response = polling_station_update(
+            user.clone(),
+            State(pool.clone()),
+            audit.clone(),
+            Path((election_id, polling_station_id)),
+            data.clone(),
+        )
+        .await
+        .into_response();
+        assert_eq!(response.status(), StatusCode::OK);
 
         // ... with number change
         data.number = Some(123);
-        let result = update(&mut conn, election_id, polling_station_id, data).await;
-        assert!(result.is_err());
+        let response = polling_station_update(
+            user,
+            State(pool),
+            audit,
+            Path((election_id, polling_station_id)),
+            data,
+        )
+        .await
+        .into_response();
+        assert_eq!(response.status(), StatusCode::UNPROCESSABLE_ENTITY);
     }
 
     #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_7_four_sessions"))))]

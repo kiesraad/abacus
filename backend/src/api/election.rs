@@ -293,9 +293,11 @@ pub async fn election_number_of_voters_change(
     let election = election_repo::get(&mut tx, election_id).await?;
     user.role().is_authorized(election.committee_category)?;
 
-    // Only allow number of voters change for GSB elections
-    // For other categories that is a sum of the number of voters of sub committees
-    if election.committee_category != CommitteeCategory::GSB {
+    // Only allow number of voters change for GSB and NBSB elections
+    // For other categories that is a sum of the number of voters of subcommittees
+    if election.committee_category != CommitteeCategory::GSB
+        && election.committee_category != CommitteeCategory::NBSB
+    {
         return Err(AuthenticationError::Forbidden.into());
     }
 

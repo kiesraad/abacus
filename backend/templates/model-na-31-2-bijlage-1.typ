@@ -217,7 +217,7 @@ Controleer bij verklaarde verschillen ook of rubriek 2.3 van het proces-verbaal 
   Neem de verklaringen over die in het *proces-verbaal van het stembureau bij vraag 1.2.2* staan. Ook als er nu geen telverschil meer is of als het telverschil kleiner is.
 ]
 
-#empty_lines(12)
+#empty_lines(11)
 
 #pagebreak(weak: true)
 

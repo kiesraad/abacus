@@ -509,7 +509,7 @@ async fn polling_station_validate_import(
     authorize_user_and_gsb_or_nbsb_election(&user, election.committee_category)?;
 
     let (election_identifier, polling_stations) =
-        polling_stations_from_eml_str(&polling_station_request.data)?;
+        polling_stations_from_eml_str(&polling_station_request.data, election.committee_category)?;
 
     Ok((
         StatusCode::OK,
@@ -530,8 +530,10 @@ pub async fn create_imported_polling_stations(
     let mut tx = conn.begin().await?;
 
     let committee_session = get_election_committee_session(&mut tx, election.id).await?;
-    let (ps_election_identifier, polling_stations) =
-        polling_stations_from_eml_str(&polling_stations_request.polling_stations)?;
+    let (ps_election_identifier, polling_stations) = polling_stations_from_eml_str(
+        &polling_stations_request.polling_stations,
+        election.committee_category,
+    )?;
     let file_hash = EmlHash::from(polling_stations_request.polling_stations.as_bytes())
         .chunks
         .join(" ");

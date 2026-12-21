@@ -553,7 +553,7 @@ fn validate_gsb_election(
 
         let eml = parse_polling_stations_eml_str(data)?;
         let election_identifier = election_identifier_from_eml(&eml)?;
-        polling_stations = Some(polling_stations_from_eml(&eml)?);
+        polling_stations = Some(polling_stations_from_eml(&eml, CommitteeCategory::GSB)?);
         number_of_voters = number_of_voters_from_polling_stations_eml(&eml)?;
         polling_station_definition_matches_election =
             Some(election_identifier.matches_new_election(&election));
@@ -623,7 +623,7 @@ fn validate_nbsb_election(
 
         let eml = parse_polling_stations_eml_str(data)?;
         let election_identifier = election_identifier_from_eml(&eml)?;
-        polling_stations = Some(polling_stations_from_eml(&eml)?);
+        polling_stations = Some(polling_stations_from_eml(&eml, CommitteeCategory::NBSB)?);
         // TODO: The number of voters is always 0 in the polling station file with postal polling stations, remove?
         number_of_voters = number_of_voters_from_polling_stations_eml(&eml)?;
         polling_station_definition_matches_election =
@@ -850,7 +850,7 @@ async fn import_gsb_election(
         if edu.polling_station_file_name.is_none() {
             return Err(APIError::EmlImportError(EMLImportError::MissingFileName));
         }
-        polling_stations_from_eml_str(polling_station_data)?;
+        polling_stations_from_eml_str(polling_station_data, CommitteeCategory::GSB)?;
     }
 
     new_election.counting_method = Some(edu.counting_method);
@@ -908,7 +908,7 @@ async fn import_nbsb_election(
         if edu.polling_station_file_name.is_none() {
             return Err(APIError::EmlImportError(EMLImportError::MissingFileName));
         }
-        polling_stations_from_eml_str(polling_station_data)?;
+        polling_stations_from_eml_str(polling_station_data, CommitteeCategory::NBSB)?;
     }
 
     new_election.number_of_voters = edu.number_of_voters;

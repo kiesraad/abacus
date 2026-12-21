@@ -12,7 +12,11 @@ export const investigationRoutes: RouteObject[] = [
   {
     Component: InvestigationsLayout,
     children: [
-      { index: true, Component: InvestigationsOverviewPage, handle: { roles: ["administrator", "coordinator_gsb"] } },
+      {
+        index: true,
+        Component: InvestigationsOverviewPage,
+        handle: { roles: ["administrator", "coordinator_gsb"] },
+      },
       {
         path: "add",
         Component: AddInvestigationPage,

@@ -52,7 +52,7 @@ pub fn router() -> OpenApiRouter<AppState> {
 
     const ALL_ROLES: &[Role] = Role::VARIANTS;
     const ADMIN: &[Role] = &[Administrator];
-    const ADMIN_GSB_COORDINATOR: &[Role] = &[Administrator, CoordinatorGSB];
+    const ADMIN_GSB_NBSB_COORDINATOR: &[Role] = &[Administrator, CoordinatorGSB, CoordinatorNBSB];
     const HSB_CSB_COORDINATOR: &[Role] = &[CoordinatorHSB, CoordinatorCSB];
 
     OpenApiRouter::default()
@@ -60,7 +60,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(election_import).authorize(ADMIN))
         .routes(routes!(election_list).authorize(ALL_ROLES))
         .routes(routes!(election_details).authorize(ALL_ROLES))
-        .routes(routes!(election_number_of_voters_change).authorize(ADMIN_GSB_COORDINATOR))
+        .routes(routes!(election_number_of_voters_change).authorize(ADMIN_GSB_NBSB_COORDINATOR))
         .routes(
             routes!(handlers::data_entry_import::election_data_entry_import_validate)
                 .authorize(HSB_CSB_COORDINATOR),
@@ -174,6 +174,7 @@ pub async fn election_list(
         Role::CoordinatorCSB | Role::TypistCSB => Some(CommitteeCategory::CSB),
         Role::CoordinatorHSB | Role::TypistHSB => Some(CommitteeCategory::HSB),
         Role::CoordinatorGSB | Role::TypistGSB => Some(CommitteeCategory::GSB),
+        Role::CoordinatorNBSB | Role::TypistNBSB => Some(CommitteeCategory::NBSB),
         Role::Administrator => None,
     };
 

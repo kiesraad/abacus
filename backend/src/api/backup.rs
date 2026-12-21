@@ -38,6 +38,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         CoordinatorCSB,
         CoordinatorHSB,
         CoordinatorGSB,
+        CoordinatorNBSB,
     ];
     OpenApiRouter::default().routes(routes!(create_backup).authorize(ADMIN_COORDINATOR))
 }

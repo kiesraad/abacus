@@ -94,12 +94,19 @@ impl AsAuditEvent for CommitteeSessionDeletedAuditData {
 pub fn router() -> OpenApiRouter<AppState> {
     use Role::*;
 
-    const COORDINATOR: &[Role] = &[CoordinatorCSB, CoordinatorHSB, CoordinatorGSB];
+    const COORDINATOR: &[Role] = &[
+        CoordinatorCSB,
+        CoordinatorHSB,
+        CoordinatorGSB,
+        CoordinatorNBSB,
+    ];
+
     const COORDINATOR_GSB: &[Role] = &[CoordinatorGSB];
+    const COORDINATOR_GSB_NBSB: &[Role] = &[CoordinatorGSB, CoordinatorNBSB];
 
     OpenApiRouter::default()
-        .routes(routes!(committee_session_create).authorize(COORDINATOR_GSB))
-        .routes(routes!(committee_session_delete).authorize(COORDINATOR_GSB))
+        .routes(routes!(committee_session_create).authorize(COORDINATOR_GSB_NBSB))
+        .routes(routes!(committee_session_delete).authorize(COORDINATOR_GSB_NBSB))
         .routes(routes!(committee_session_update).authorize(COORDINATOR))
         .routes(routes!(committee_session_status_change).authorize(COORDINATOR))
         .routes(routes!(committee_session_investigations).authorize(COORDINATOR_GSB))

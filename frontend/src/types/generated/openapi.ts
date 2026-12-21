@@ -2096,9 +2096,11 @@ export const roleValues = [
   "coordinator_gsb",
   "coordinator_hsb",
   "coordinator_csb",
+  "coordinator_nbsb",
   "typist_gsb",
   "typist_hsb",
   "typist_csb",
+  "typist_nbsb",
 ] as const;
 export type Role = (typeof roleValues)[number];
 

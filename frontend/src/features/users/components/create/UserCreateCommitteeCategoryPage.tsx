@@ -24,7 +24,12 @@ export function UserCreateCommitteeCategoryPage() {
     event.preventDefault();
     const formData = new StringFormData(event.currentTarget);
     const committeeCategoryValue = formData.getString("committee-category");
-    if (committeeCategoryValue !== "csb" && committeeCategoryValue !== "hsb" && committeeCategoryValue !== "gsb") {
+    if (
+      committeeCategoryValue !== "csb" &&
+      committeeCategoryValue !== "hsb" &&
+      committeeCategoryValue !== "gsb" &&
+      committeeCategoryValue !== "nbsb"
+    ) {
       setError(t("users.mandatory"));
       return;
     }
@@ -58,27 +63,23 @@ export function UserCreateCommitteeCategoryPage() {
               <ChoiceList>
                 <ChoiceList.Legend>{t("users.committee_category_label")}</ChoiceList.Legend>
                 {error && <ChoiceList.Error id="committee-category-error">{error}</ChoiceList.Error>}
-                <ChoiceList.Radio
-                  id="committee-category-gsb"
-                  name="committee-category"
-                  defaultValue="gsb"
-                  defaultChecked={committeeCategory === "gsb"}
-                  label={t("committee_category.GSB.full")}
-                />
-                <ChoiceList.Radio
-                  id="committee-category-hsb"
-                  name="committee-category"
-                  defaultValue="hsb"
-                  defaultChecked={committeeCategory === "hsb"}
-                  label={t("committee_category.HSB.full")}
-                />
-                <ChoiceList.Radio
-                  id="committee-category-csb"
-                  name="committee-category"
-                  defaultValue="csb"
-                  defaultChecked={committeeCategory === "csb"}
-                  label={t("committee_category.CSB.full")}
-                />
+                {(
+                  [
+                    { id: "gsb", label: t("committee_category.GSB.full") },
+                    { id: "hsb", label: t("committee_category.HSB.full") },
+                    { id: "csb", label: t("committee_category.CSB.full") },
+                    { id: "nbsb", label: t("committee_category.NBSB.full") },
+                  ] as const
+                ).map((category) => (
+                  <ChoiceList.Radio
+                    key={category.id}
+                    id={`committee-category-${category.id}`}
+                    name="committee-category"
+                    defaultValue={category.id}
+                    defaultChecked={committeeCategory === category.id}
+                    label={category.label}
+                  />
+                ))}
               </ChoiceList>
             </FormLayout.Section>
             <FormLayout.Controls>

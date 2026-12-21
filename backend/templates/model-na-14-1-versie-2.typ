@@ -28,8 +28,7 @@
   is_municipality[Gemeentelijk stembureau][Stembureau voor het openbaar lichaam],
   [#get_election_title(input.election), #format_date(input.election.election_date)],
   [
-    Verslag van telling van een door het #location_type herteld stembureau -
-    Model Na 14-1 (nieuwe zitting)
+    Verslag van telling van een door het #location_type herteld stembureau – Model Na 14-1 (nieuwe zitting)
   ],
 )
 

@@ -134,18 +134,24 @@ impl AsAuditEvent for PollingStationsExportedAuditData {
 pub fn router() -> OpenApiRouter<AppState> {
     use Role::*;
 
-    const ADMIN_GSB_ALL: &[Role] = &[Administrator, CoordinatorGSB, TypistGSB];
-    const ADMIN_GSB_COORDINATOR: &[Role] = &[Administrator, CoordinatorGSB];
+    const ADMIN_GSB_NBSB_ALL: &[Role] = &[
+        Administrator,
+        CoordinatorGSB,
+        CoordinatorNBSB,
+        TypistGSB,
+        TypistNBSB,
+    ];
+    const ADMIN_GSB_NBSB_COORDINATOR: &[Role] = &[Administrator, CoordinatorGSB, CoordinatorNBSB];
 
     OpenApiRouter::default()
-        .routes(routes!(polling_station_list).authorize(ADMIN_GSB_ALL))
-        .routes(routes!(polling_station_create).authorize(ADMIN_GSB_COORDINATOR))
-        .routes(routes!(polling_station_get).authorize(ADMIN_GSB_ALL))
-        .routes(routes!(polling_station_update).authorize(ADMIN_GSB_COORDINATOR))
-        .routes(routes!(polling_station_delete).authorize(ADMIN_GSB_COORDINATOR))
-        .routes(routes!(polling_station_validate_import).authorize(ADMIN_GSB_COORDINATOR))
-        .routes(routes!(polling_station_import).authorize(ADMIN_GSB_COORDINATOR))
-        .routes(routes!(polling_station_export).authorize(ADMIN_GSB_COORDINATOR))
+        .routes(routes!(polling_station_list).authorize(ADMIN_GSB_NBSB_ALL))
+        .routes(routes!(polling_station_create).authorize(ADMIN_GSB_NBSB_COORDINATOR))
+        .routes(routes!(polling_station_get).authorize(ADMIN_GSB_NBSB_ALL))
+        .routes(routes!(polling_station_update).authorize(ADMIN_GSB_NBSB_COORDINATOR))
+        .routes(routes!(polling_station_delete).authorize(ADMIN_GSB_NBSB_COORDINATOR))
+        .routes(routes!(polling_station_validate_import).authorize(ADMIN_GSB_NBSB_COORDINATOR))
+        .routes(routes!(polling_station_import).authorize(ADMIN_GSB_NBSB_COORDINATOR))
+        .routes(routes!(polling_station_export).authorize(ADMIN_GSB_NBSB_COORDINATOR))
 }
 
 pub fn authorize_user_and_gsb_or_nbsb_election(

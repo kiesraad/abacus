@@ -25,7 +25,7 @@ export function UserListPage() {
 
   const users = requestState.data.users;
 
-  const sortedRoles: Role[] = ["administrator", "coordinator_gsb", "typist_gsb"];
+  const sortedRoles: Role[] = ["administrator", "coordinator_gsb", "coordinator_nbsb", "typist_gsb", "typist_nbsb"];
   users.sort((a, b) => {
     const roleCompare = sortedRoles.indexOf(a.role) - sortedRoles.indexOf(b.role);
     if (roleCompare !== 0) {

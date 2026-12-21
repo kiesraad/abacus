@@ -1098,26 +1098,65 @@ VALUES
             repository::user_repo::{User, UserId},
         };
 
+        /// Elections and polling stations to call the handlers with
+        struct Target {
+            election_id: ElectionId,
+            /// Election without polling stations
+            import_election_id: ElectionId,
+            polling_station_id: PollingStationId,
+            polling_station_request: PollingStationRequest,
+        }
+
+        /// GSB elections from the fixtures `election_2` and `election_6_no_polling_stations`
+        fn gsb_target() -> Target {
+            Target {
+                election_id: ElectionId::from(2),
+                import_election_id: ElectionId::from(6),
+                polling_station_id: PollingStationId::from(211),
+                polling_station_request: PollingStationRequest {
+                    name: "Test station".into(),
+                    number: Some(42),
+                    number_of_voters: Some(123),
+                    polling_station_type: None,
+                    address: "Teststraat 1".into(),
+                    postal_code: "1234 AB".into(),
+                    locality: "Testdorp".into(),
+                },
+            }
+        }
+
+        /// NBSB elections from the fixtures `election_16_nbsb` and `election_17_nbsb_no_polling_stations`
+        fn nbsb_target() -> Target {
+            Target {
+                election_id: ElectionId::from(16),
+                import_election_id: ElectionId::from(17),
+                polling_station_id: PollingStationId::from(1611),
+                polling_station_request: PollingStationRequest {
+                    name: "Land Sint Maarten te Philipsburg".into(),
+                    number: Some(3),
+                    number_of_voters: None,
+                    polling_station_type: None,
+                    address: String::new(),
+                    postal_code: String::new(),
+                    locality: String::new(),
+                },
+            }
+        }
+
         async fn call_handlers(
             pool: SqlitePool,
             coordinator_role: Role,
+            target: Target,
         ) -> Vec<(&'static str, Response)> {
             let user = User::test_user(coordinator_role, UserId::from(1));
             let audit = AuditService::new(Some(user.clone()), None);
 
-            let election_id = ElectionId::from(2);
-            let import_election_id = ElectionId::from(6);
-            let polling_station_id = PollingStationId::from(211);
-
-            let polling_station_request = PollingStationRequest {
-                name: "Test station".into(),
-                number: Some(42),
-                number_of_voters: Some(123),
-                polling_station_type: None,
-                address: "Teststraat 1".into(),
-                postal_code: "1234 AB".into(),
-                locality: "Testdorp".into(),
-            };
+            let Target {
+                election_id,
+                import_election_id,
+                polling_station_id,
+                polling_station_request,
+            } = target;
 
             #[rustfmt::skip]
             let results = vec![
@@ -1135,14 +1174,25 @@ VALUES
 
         #[test(sqlx::test(fixtures(
             path = "../../fixtures",
-            scripts("election_2", "election_6_no_polling_stations")
+            scripts(
+                "election_2",
+                "election_6_no_polling_stations",
+                "election_16_nbsb",
+                "election_17_nbsb_no_polling_stations"
+            )
         )))]
         async fn test_committee_category_authorization_err(pool: SqlitePool) {
-            let results = call_handlers(pool.clone(), Role::CoordinatorCSB).await;
-            assert_committee_category_authorization_err(results).await;
-
-            let results = call_handlers(pool, Role::CoordinatorHSB).await;
-            assert_committee_category_authorization_err(results).await;
+            for (role, target) in [
+                (Role::CoordinatorCSB, gsb_target()),
+                (Role::CoordinatorHSB, gsb_target()),
+                (Role::CoordinatorNBSB, gsb_target()),
+                (Role::CoordinatorCSB, nbsb_target()),
+                (Role::CoordinatorHSB, nbsb_target()),
+                (Role::CoordinatorGSB, nbsb_target()),
+            ] {
+                let results = call_handlers(pool.clone(), role, target).await;
+                assert_committee_category_authorization_err(results).await;
+            }
         }
 
         #[test(sqlx::test(fixtures(
@@ -1150,7 +1200,16 @@ VALUES
             scripts("election_2", "election_6_no_polling_stations")
         )))]
         async fn test_committee_category_authorization_ok(pool: SqlitePool) {
-            let results = call_handlers(pool, Role::CoordinatorGSB).await;
+            let results = call_handlers(pool, Role::CoordinatorGSB, gsb_target()).await;
+            assert_committee_category_authorization_ok(results);
+        }
+
+        #[test(sqlx::test(fixtures(
+            path = "../../fixtures",
+            scripts("election_16_nbsb", "election_17_nbsb_no_polling_stations")
+        )))]
+        async fn test_committee_category_authorization_ok_nbsb(pool: SqlitePool) {
+            let results = call_handlers(pool, Role::CoordinatorNBSB, nbsb_target()).await;
             assert_committee_category_authorization_ok(results);
         }
     }

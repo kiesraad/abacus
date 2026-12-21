@@ -160,7 +160,11 @@ describe("ElectionCertificatePage", () => {
 
     await renderPage();
 
-    await user.click(screen.getByRole("button", { name: "Ik heb dit gedaan" }));
+    const button = screen.getByRole("button", { name: "Ik heb dit gedaan" });
+    await waitFor(() => {
+      expect(button).toBeEnabled();
+    });
+    await user.click(button);
 
     await waitFor(() => {
       expect(navigate).toHaveBeenCalledWith("/elections/1");

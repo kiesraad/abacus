@@ -9,7 +9,7 @@ use super::EMLImportError;
 use crate::domain::{
     election::{CandidateNumber, ElectionCategory, PGNumber},
     results::{
-        gsb_differences_counts::GSBDifferencesCounts,
+        gsb_differences_counts::GSBBSBDifferencesCounts,
         gsb_results::GSBResults,
         political_group_candidate_votes::{CandidateVotes, PoliticalGroupCandidateVotes},
         political_group_total_votes::PoliticalGroupTotalVotes,
@@ -50,7 +50,7 @@ impl GSBResults {
                 .map_err(EMLError::value_conversion)?,
             voters_counts: voters_counts(total_votes, election_category)?,
             votes_counts: votes_counts(total_votes, &political_group_votes)?,
-            differences_counts: GSBDifferencesCounts {
+            differences_counts: GSBBSBDifferencesCounts {
                 more_ballots_count: uncounted_votes(
                     total_votes,
                     UncountedVotesReason::MoreBallotsCounted,
@@ -231,7 +231,7 @@ mod tests {
                 invalid_votes_count: 5,
                 total_votes_cast_count: 1051,
             },
-            differences_counts: GSBDifferencesCounts {
+            differences_counts: GSBBSBDifferencesCounts {
                 more_ballots_count: 1,
                 fewer_ballots_count: 0,
             },
@@ -378,7 +378,7 @@ mod tests {
                     invalid_votes_count: 2,
                     total_votes_cast_count: 93,
                 },
-                differences_counts: GSBDifferencesCounts::zero(),
+                differences_counts: GSBBSBDifferencesCounts::zero(),
                 political_group_votes: vec![PoliticalGroupCandidateVotes::from_test_data_auto(
                     PGNumber::from(1),
                     &[90]
@@ -503,7 +503,7 @@ mod tests {
         assert_eq!(results.votes_counts.total_votes_cast_count, 12496);
         assert_eq!(
             results.differences_counts,
-            GSBDifferencesCounts {
+            GSBBSBDifferencesCounts {
                 more_ballots_count: 1,
                 fewer_ballots_count: 1,
             }

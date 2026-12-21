@@ -334,7 +334,7 @@ async fn get_previous_results(
                 Results::DSOFirstSession(r) => Some(r.as_common()),
                 Results::CSONextSession(r) => Some(r.as_common()),
                 Results::DSONextSession(r) => Some(r.as_common()),
-                Results::GSB(_) => None,
+                Results::GSB(_) | Results::BSB(_) => None,
             },
             _ => None,
         },

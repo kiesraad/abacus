@@ -653,6 +653,25 @@ export interface AuditLogUser {
   username: string;
 }
 
+/**
+ * BSBResults, following the fields in Model N 29-2.
+ *
+ * See Model N 29-2 Proces-verbaal van de stemopneming bij een briefstembureau" from
+ * [Rijksoverheid](https://www.rijksoverheid.nl/documenten/2023/09/14/model-n-29-2-proces-verbaal-van-de-stemopneming-bij-een-briefstembureau).
+ */
+export interface BSBResults {
+  /** Differences counts ("Verschil tussen het aantal toegelaten kiezers en het aantal getelde stembiljetten") */
+  differences_counts: GSBBSBDifferencesCounts;
+  /** Number of voters ("Kiesgerechtigden") */
+  number_of_voters: number;
+  /** Vote counts per list and candidate ("Aantal stemmen per lijst en kandidaat") */
+  political_group_votes: PoliticalGroupCandidateVotes[];
+  /** Total number of admitted voters ("Totaal aantal toegelaten kiezers") */
+  total_admitted_voters_count: number;
+  /** Votes counts ("Aantal getelde stembiljetten") */
+  votes_counts: VotesCounts;
+}
+
 export interface BackupResponse {
   created_at: string;
   filename: string;
@@ -1492,7 +1511,7 @@ export interface ExtraInvestigation {
  * Differences counts for GSB, part of the results.
  * (1.4 "Verschillen tussen aantal kiezers en uitgebrachte stemmen")
  */
-export interface GSBDifferencesCounts {
+export interface GSBBSBDifferencesCounts {
   /** Number of fewer counted ballots ("Totaal aantal minder getelde stemmen") */
   fewer_ballots_count: number;
   /** Number of more counted ballots ("Totaal aantal méér getelde stemmen") */
@@ -1542,7 +1561,7 @@ export interface GSBElectionDefinitionValidateResponse {
  */
 export interface GSBResults {
   /** Differences counts ("Verschil tussen het aantal toegelaten kiezers en het aantal getelde stembiljetten") */
-  differences_counts: GSBDifferencesCounts;
+  differences_counts: GSBBSBDifferencesCounts;
   /** Number of voters ("Kiesgerechtigden") */
   number_of_voters: number;
   /** Vote counts per list and candidate ("Aantal stemmen per lijst en kandidaat") */
@@ -2089,7 +2108,8 @@ export type Results =
   | (NextSessionResults & { model: "DSONextSession" })
   | (CSOFirstSessionResults & { model: "CSOFirstSession" })
   | (NextSessionResults & { model: "CSONextSession" })
-  | (GSBResults & { model: "GSB" });
+  | (GSBResults & { model: "GSB" })
+  | (BSBResults & { model: "BSB" });
 
 export const roleValues = [
   "administrator",

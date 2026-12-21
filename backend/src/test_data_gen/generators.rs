@@ -32,7 +32,7 @@ use crate::{
             },
             dso_first_session_results::DSOFirstSessionResults,
             extra_investigation::ExtraInvestigation,
-            gsb_differences_counts::GSBDifferencesCounts,
+            gsb_differences_counts::GSBBSBDifferencesCounts,
             gsb_results::GSBResults,
             political_group_candidate_votes::{CandidateVotes, PoliticalGroupCandidateVotes},
             political_group_total_votes::PoliticalGroupTotalVotes,
@@ -1012,7 +1012,7 @@ fn generate_results(
             number_of_voters,
             voters_counts: common.voters_counts,
             votes_counts: common.votes_counts,
-            differences_counts: GSBDifferencesCounts {
+            differences_counts: GSBBSBDifferencesCounts {
                 more_ballots_count: common.differences_counts.more_ballots_count,
                 fewer_ballots_count: common.differences_counts.fewer_ballots_count,
             },
@@ -1207,7 +1207,7 @@ fn generate_gsb_results_from_votes(
             invalid_votes_count: 0,
             total_votes_cast_count: number_of_votes,
         },
-        differences_counts: GSBDifferencesCounts {
+        differences_counts: GSBBSBDifferencesCounts {
             more_ballots_count: 0,
             fewer_ballots_count: 0,
         },

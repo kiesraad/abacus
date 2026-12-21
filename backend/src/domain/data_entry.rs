@@ -2681,7 +2681,7 @@ mod tests {
         use super::*;
         use crate::domain::{
             election::tests::election_fixture,
-            results::{gsb_differences_counts::GSBDifferencesCounts, gsb_results::GSBResults},
+            results::{gsb_differences_counts::GSBBSBDifferencesCounts, gsb_results::GSBResults},
         };
 
         fn hsb_election() -> ElectionWithPoliticalGroups {
@@ -2705,7 +2705,7 @@ mod tests {
                 number_of_voters: 1000,
                 voters_counts: results.voters_counts,
                 votes_counts: results.votes_counts,
-                differences_counts: GSBDifferencesCounts::default(),
+                differences_counts: GSBBSBDifferencesCounts::default(),
                 political_group_votes: results.political_group_votes,
             })
         }

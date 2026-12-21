@@ -13,7 +13,7 @@ use crate::domain::{
 /// (1.4 "Verschillen tussen aantal kiezers en uitgebrachte stemmen")
 #[derive(Serialize, Deserialize, ToSchema, Clone, Debug, Default, PartialEq, Eq, Hash)]
 #[serde(deny_unknown_fields)]
-pub struct GSBDifferencesCounts {
+pub struct GSBBSBDifferencesCounts {
     /// Number of more counted ballots ("Totaal aantal méér getelde stemmen")
     #[schema(value_type = u32)]
     pub more_ballots_count: Count,
@@ -22,7 +22,7 @@ pub struct GSBDifferencesCounts {
     pub fewer_ballots_count: Count,
 }
 
-impl Compare for GSBDifferencesCounts {
+impl Compare for GSBBSBDifferencesCounts {
     fn compare(&self, first_entry: &Self, different_fields: &mut Vec<String>, path: &FieldPath) {
         // compare all counts
         self.more_ballots_count.compare(
@@ -38,9 +38,9 @@ impl Compare for GSBDifferencesCounts {
     }
 }
 
-impl GSBDifferencesCounts {
-    pub fn zero() -> GSBDifferencesCounts {
-        GSBDifferencesCounts {
+impl GSBBSBDifferencesCounts {
+    pub fn zero() -> GSBBSBDifferencesCounts {
+        GSBBSBDifferencesCounts {
             more_ballots_count: 0,
             fewer_ballots_count: 0,
         }
@@ -69,7 +69,7 @@ impl GSBDifferencesCounts {
     }
 }
 
-impl Validate for GSBDifferencesCounts {
+impl Validate for GSBBSBDifferencesCounts {
     fn validate(
         &self,
         election: &ElectionWithPoliticalGroups,
@@ -123,7 +123,7 @@ mod tests {
                 invalid_votes_count: 2,
                 total_votes_cast_count: 105,
             },
-            differences_counts: GSBDifferencesCounts::zero(),
+            differences_counts: GSBBSBDifferencesCounts::zero(),
             political_group_votes: vec![PoliticalGroupCandidateVotes::from_test_data_auto(
                 PGNumber::from(1),
                 &[100],
@@ -156,7 +156,7 @@ mod tests {
                 invalid_votes_count: 2,
                 total_votes_cast_count: 103,
             },
-            differences_counts: GSBDifferencesCounts {
+            differences_counts: GSBBSBDifferencesCounts {
                 more_ballots_count: 0,
                 fewer_ballots_count: 2,
             },
@@ -192,7 +192,7 @@ mod tests {
                 invalid_votes_count: 2,
                 total_votes_cast_count: 104,
             },
-            differences_counts: GSBDifferencesCounts::zero(),
+            differences_counts: GSBBSBDifferencesCounts::zero(),
             political_group_votes: vec![PoliticalGroupCandidateVotes::from_test_data_auto(
                 PGNumber::from(1),
                 &[100],
@@ -225,7 +225,7 @@ mod tests {
                 invalid_votes_count: 3,
                 total_votes_cast_count: 105,
             },
-            differences_counts: GSBDifferencesCounts {
+            differences_counts: GSBBSBDifferencesCounts {
                 more_ballots_count: 1,
                 fewer_ballots_count: 0,
             },
@@ -261,7 +261,7 @@ mod tests {
                 invalid_votes_count: 2,
                 total_votes_cast_count: 105,
             },
-            differences_counts: GSBDifferencesCounts::zero(),
+            differences_counts: GSBBSBDifferencesCounts::zero(),
             political_group_votes: vec![PoliticalGroupCandidateVotes::from_test_data_auto(
                 PGNumber::from(1),
                 &[100],
@@ -301,7 +301,7 @@ mod tests {
                 invalid_votes_count: 2,
                 total_votes_cast_count: 103,
             },
-            differences_counts: GSBDifferencesCounts {
+            differences_counts: GSBBSBDifferencesCounts {
                 more_ballots_count: 0,
                 fewer_ballots_count: 2,
             },
@@ -347,7 +347,7 @@ mod tests {
                 invalid_votes_count: 2,
                 total_votes_cast_count: 104,
             },
-            differences_counts: GSBDifferencesCounts::zero(),
+            differences_counts: GSBBSBDifferencesCounts::zero(),
             political_group_votes: vec![PoliticalGroupCandidateVotes::from_test_data_auto(
                 PGNumber::from(1),
                 &[100],
@@ -431,7 +431,7 @@ mod tests {
                 invalid_votes_count: 3,
                 total_votes_cast_count: 105,
             },
-            differences_counts: GSBDifferencesCounts {
+            differences_counts: GSBBSBDifferencesCounts {
                 more_ballots_count: 1,
                 fewer_ballots_count: 0,
             },
@@ -464,7 +464,7 @@ mod tests {
     }
 
     fn validate(
-        data: &GSBDifferencesCounts,
+        data: &GSBBSBDifferencesCounts,
         voters_count: u32,
         votes_count: u32,
     ) -> Result<ValidationResults, DataError> {
@@ -506,7 +506,7 @@ mod tests {
         ];
 
         for (voters, votes, more, fewer, expect_error) in cases {
-            let mut data = GSBDifferencesCounts::zero();
+            let mut data = GSBBSBDifferencesCounts::zero();
             data.more_ballots_count = more;
             data.fewer_ballots_count = fewer;
             let result = validate(&data, voters, votes)?;

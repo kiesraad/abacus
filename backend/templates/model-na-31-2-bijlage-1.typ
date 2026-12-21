@@ -10,7 +10,7 @@
 #show: doc => conf(
   doc,
   header-left: [
-    Bijlage 1 - verslag telling stembureau \
+    Bijlage 1 – Verslag telling stembureau \
     #input.election.official_name
   ],
   header-right: [

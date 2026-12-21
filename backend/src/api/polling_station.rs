@@ -139,6 +139,15 @@ impl ApiErrorResponse for PollingStationRequestError {
             PollingStationRequestError::NumberNotChangeable => {
                 "The number of a polling station linked to a previous session cannot be changed"
             }
+            PollingStationRequestError::TypeNotAllowed => {
+                "A postal polling station cannot have a polling station type"
+            }
+            PollingStationRequestError::NumberOfVotersNotAllowed => {
+                "A postal polling station cannot have a number of voters"
+            }
+            PollingStationRequestError::AddressNotAllowed => {
+                "A postal polling station cannot have an address, postal code or locality"
+            }
         };
         (
             StatusCode::UNPROCESSABLE_ENTITY,
@@ -266,7 +275,7 @@ async fn polling_station_create(
     let committee_session = get_election_committee_session(&mut tx, election_id).await?;
     validate_user_is_allowed_to_perform_action(&user, &committee_session)?;
 
-    new_polling_station.validate_create()?;
+    new_polling_station.validate_create(election.committee_category)?;
     let ps_id = create(&mut tx, election_id, new_polling_station).await?;
     if !committee_session.is_next_session() {
         polling_station_repo::create_data_entry(&mut tx, ps_id).await?;
@@ -370,7 +379,7 @@ async fn polling_station_update(
     validate_user_is_allowed_to_perform_action(&user, &committee_session)?;
 
     let existing = get_for_election(&mut tx, election_id, polling_station_id).await?;
-    polling_station_update.validate_update(&existing)?;
+    polling_station_update.validate_update(committee_category, &existing)?;
     let polling_station = update(
         &mut tx,
         election_id,
@@ -741,10 +750,61 @@ mod tests {
     use crate::{
         domain::{
             election::ElectionId,
-            polling_station::{PollingStationId, PollingStationRequest},
+            polling_station::{
+                PollingStationId, PollingStationRequest, PollingStationType,
+                test_helpers::polling_station_request,
+            },
         },
         repository::user_repo::UserId,
     };
+
+    #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_16_nbsb"))))]
+    async fn test_postal_polling_station_rejects_unsupported_fields(pool: SqlitePool) {
+        let election_id = ElectionId::from(16);
+        let user = User::test_user(Role::CoordinatorNBSB, UserId::from(1));
+        let audit = AuditService::new(Some(user.clone()), None);
+
+        for request in [
+            PollingStationRequest {
+                polling_station_type: Some(PollingStationType::FixedLocation),
+                ..polling_station_request()
+            },
+            PollingStationRequest {
+                number_of_voters: Some(100),
+                ..polling_station_request()
+            },
+            PollingStationRequest {
+                address: "Teststraat 1".into(),
+                ..polling_station_request()
+            },
+        ] {
+            let create = polling_station_create(
+                user.clone(),
+                State(pool.clone()),
+                Path(election_id),
+                audit.clone(),
+                request.clone(),
+            )
+            .await
+            .into_response();
+            assert_eq!(
+                create.status(),
+                StatusCode::UNPROCESSABLE_ENTITY,
+                "{request:?}"
+            );
+
+            let update = polling_station_update(
+                user.clone(),
+                State(pool.clone()),
+                audit.clone(),
+                Path((election_id, PollingStationId::from(1611))),
+                request,
+            )
+            .await
+            .into_response();
+            assert_eq!(update.status(), StatusCode::UNPROCESSABLE_ENTITY);
+        }
+    }
 
     #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_2", "election_3"))))]
     async fn test_polling_station_number_unique_per_election(pool: SqlitePool) {

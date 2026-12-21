@@ -13,7 +13,7 @@ use crate::{
     domain::{
         committee_session::CommitteeSessionId,
         data_entry::DataEntryId,
-        election::{ElectionId, ElectionWithPoliticalGroups, NewElection},
+        election::{CommitteeCategory, ElectionId, ElectionWithPoliticalGroups, NewElection},
         identifier::id,
         investigation::{InvestigationStatus, PollingStationInvestigation},
     },
@@ -114,24 +114,55 @@ pub struct PollingStationRequest {
 pub enum PollingStationRequestError {
     NumberRequired,
     NumberNotChangeable,
+    TypeNotAllowed,
+    NumberOfVotersNotAllowed,
+    AddressNotAllowed,
 }
 
 impl PollingStationRequest {
-    pub fn validate_create(&self) -> Result<(), PollingStationRequestError> {
+    pub fn validate_create(
+        &self,
+        committee_category: CommitteeCategory,
+    ) -> Result<(), PollingStationRequestError> {
         if self.number.is_none() {
             return Err(PollingStationRequestError::NumberRequired);
         }
-        Ok(())
+        self.validate_for(committee_category)
     }
 
     pub fn validate_update(
         &self,
+        committee_category: CommitteeCategory,
         existing: &PollingStationForSession,
     ) -> Result<(), PollingStationRequestError> {
         if self.number.is_some() && existing.prev_data_entry_id().is_some() {
             return Err(PollingStationRequestError::NumberNotChangeable);
         }
-        Ok(())
+        self.validate_for(committee_category)
+    }
+
+    fn validate_for(
+        &self,
+        committee_category: CommitteeCategory,
+    ) -> Result<(), PollingStationRequestError> {
+        match committee_category {
+            CommitteeCategory::NBSB => {
+                if self.polling_station_type.is_some() {
+                    return Err(PollingStationRequestError::TypeNotAllowed);
+                }
+                if self.number_of_voters.is_some() {
+                    return Err(PollingStationRequestError::NumberOfVotersNotAllowed);
+                }
+                if !self.address.is_empty()
+                    || !self.postal_code.is_empty()
+                    || !self.locality.is_empty()
+                {
+                    return Err(PollingStationRequestError::AddressNotAllowed);
+                }
+                Ok(())
+            }
+            CommitteeCategory::GSB | CommitteeCategory::HSB | CommitteeCategory::CSB => Ok(()),
+        }
     }
 }
 
@@ -370,6 +401,18 @@ impl PollingStationsForSession {
 pub(crate) mod test_helpers {
     use super::*;
 
+    pub fn polling_station_request() -> PollingStationRequest {
+        PollingStationRequest {
+            name: "Test station".into(),
+            number: Some(42),
+            number_of_voters: None,
+            polling_station_type: None,
+            address: String::new(),
+            postal_code: String::new(),
+            locality: String::new(),
+        }
+    }
+
     /// Fixture for a vector of polling stations. The number of polling stations returned depends
     /// on the length of the `polling_station_voter_count` slice parameter.
     pub fn polling_stations_fixture(polling_station_voter_count: &[u32]) -> Vec<PollingStation> {
@@ -395,21 +438,14 @@ pub(crate) mod test_helpers {
 mod tests {
     use super::*;
     use crate::domain::election::{
-        CommitteeCategory, ElectionCategory,
+        ElectionCategory,
         tests::{election_fixture, new_election_fixture},
     };
 
     #[test]
     fn test_polling_station_number_validation() {
-        let mut request = PollingStationRequest {
-            name: "Test station".into(),
-            number: None,
-            number_of_voters: None,
-            polling_station_type: None,
-            address: String::new(),
-            postal_code: String::new(),
-            locality: String::new(),
-        };
+        let mut request = test_helpers::polling_station_request();
+        request.number = None;
         let existing = |prev_data_entry_id| {
             PollingStationForSession::Next(PollingStationNextSession {
                 committee_session_id: CommitteeSessionId::from(2),
@@ -421,18 +457,66 @@ mod tests {
         let linked = existing(Some(DataEntryId::from(1)));
 
         assert_eq!(
-            request.validate_create(),
+            request.validate_create(CommitteeCategory::GSB),
             Err(PollingStationRequestError::NumberRequired)
         );
-        assert_eq!(request.validate_update(&linked), Ok(()));
+        assert_eq!(
+            request.validate_update(CommitteeCategory::GSB, &linked),
+            Ok(())
+        );
 
         request.number = Some(42);
-        assert_eq!(request.validate_create(), Ok(()));
-        assert_eq!(request.validate_update(&existing(None)), Ok(()));
+        assert_eq!(request.validate_create(CommitteeCategory::GSB), Ok(()));
         assert_eq!(
-            request.validate_update(&linked),
+            request.validate_update(CommitteeCategory::GSB, &existing(None)),
+            Ok(())
+        );
+        assert_eq!(
+            request.validate_update(CommitteeCategory::GSB, &linked),
             Err(PollingStationRequestError::NumberNotChangeable)
         );
+    }
+
+    #[test]
+    fn test_postal_polling_station_fields() {
+        let mut request = test_helpers::polling_station_request();
+        assert_eq!(request.validate_for(CommitteeCategory::NBSB), Ok(()));
+
+        request.polling_station_type = Some(PollingStationType::FixedLocation);
+        assert_eq!(
+            request.validate_for(CommitteeCategory::NBSB),
+            Err(PollingStationRequestError::TypeNotAllowed)
+        );
+        assert_eq!(request.validate_for(CommitteeCategory::GSB), Ok(()));
+
+        request.polling_station_type = None;
+        request.number_of_voters = Some(0);
+        assert_eq!(
+            request.validate_for(CommitteeCategory::NBSB),
+            Err(PollingStationRequestError::NumberOfVotersNotAllowed)
+        );
+        assert_eq!(request.validate_for(CommitteeCategory::GSB), Ok(()));
+    }
+
+    #[test]
+    fn test_postal_polling_station_rejects_each_address_field() {
+        for (address, postal_code, locality) in [
+            ("Teststraat 1", "", ""),
+            ("", "1234 AB", ""),
+            ("", "", "Willemstad"),
+        ] {
+            let request = PollingStationRequest {
+                address: address.into(),
+                postal_code: postal_code.into(),
+                locality: locality.into(),
+                ..test_helpers::polling_station_request()
+            };
+            assert_eq!(
+                request.validate_for(CommitteeCategory::NBSB),
+                Err(PollingStationRequestError::AddressNotAllowed)
+            );
+            assert_eq!(request.validate_for(CommitteeCategory::GSB), Ok(()));
+        }
     }
 
     fn date(s: &str) -> NaiveDate {

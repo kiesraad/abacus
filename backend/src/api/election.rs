@@ -630,7 +630,6 @@ fn validate_nbsb_election(
 ) -> Result<Json<ElectionDefinitionValidateResponse>, APIError> {
     let parsed = parse_validate_request_files(&edu.files, (CommitteeCategory::NBSB, None), false)?;
 
-    // TODO: The number of voters is always 0 in the polling station file with postal polling stations, remove?
     let polling_station_file = validate_polling_station_file(
         &edu.polling_station_file,
         CommitteeCategory::NBSB,

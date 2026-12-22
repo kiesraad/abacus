@@ -19,9 +19,11 @@ use crate::{
     domain::{
         election::{CommitteeCategory, ElectionId, VoteCountingMethod},
         models::{
-            ModelN10_1InlegvelInput, ModelN10_1Input, ModelN10_2Input, ModelNa14_1Versie1Input,
-            ModelNa31_1InlegvelInput, ModelNa31_2Bijlage1Input, ModelNa31_2InlegvelInput,
-            ToPdfFileModel, error::ModelsError, votes_table::CandidatesTables,
+            ModelN10_1InlegvelInput, ModelN10_1Input, ModelN10_2Input, ModelN29_1Bijlage1Input,
+            ModelN29_1Input, ModelN29_2Bijlage1Input, ModelN29_2Bijlage2Input, ModelN29_2Input,
+            ModelNa14_1Versie1Input, ModelNa31_1InlegvelInput, ModelNa31_2Bijlage1Input,
+            ModelNa31_2InlegvelInput, ToPdfFileModel, error::ModelsError,
+            votes_table::CandidatesTables,
         },
         role::Role,
     },
@@ -49,11 +51,14 @@ pub fn router() -> OpenApiRouter<AppState> {
     use Role::*;
 
     const ADMIN_GSB_COORDINATOR: &[Role] = &[Administrator, CoordinatorGSB];
+    const ADMIN_NBSB_COORDINATOR: &[Role] = &[Administrator, CoordinatorNBSB];
 
     OpenApiRouter::default()
         .routes(routes!(election_download_n_10_1).authorize(ADMIN_GSB_COORDINATOR))
         .routes(routes!(election_download_n_10_1_inlegvel).authorize(ADMIN_GSB_COORDINATOR))
         .routes(routes!(election_download_n_10_2).authorize(ADMIN_GSB_COORDINATOR))
+        .routes(routes!(election_download_n_29_1).authorize(ADMIN_NBSB_COORDINATOR))
+        .routes(routes!(election_download_n_29_2).authorize(ADMIN_NBSB_COORDINATOR))
         .routes(routes!(election_download_na_14_1_versie1).authorize(ADMIN_GSB_COORDINATOR))
         .routes(routes!(election_download_na_31_1_inlegvel).authorize(ADMIN_GSB_COORDINATOR))
         .routes(routes!(election_download_na_31_2_bijlage1).authorize(ADMIN_GSB_COORDINATOR))
@@ -303,6 +308,187 @@ async fn election_download_n_10_2(
         .collect::<Result<Vec<_>, APIError>>()?;
 
     let (zip_response, zip_writer) = ZipResponse::new(&zip_filename);
+
+    tokio::spawn(async move {
+        if let Err(e) = generate_pdfs(models, zip_writer).await {
+            error!("Failed to generate PDFs: {e:?}");
+        }
+    });
+
+    Ok(zip_response)
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/elections/{election_id}/download_n_29_1",
+    responses(
+        (
+            status = 200,
+            description = "ZIP",
+            content_type = "application/zip",
+            headers(
+                ("Content-Disposition", description = "attachment; filename=\"filename.zip\"")
+            )
+        ),
+        (status = 401, description = "Unauthorized", body = ErrorResponse),
+        (status = 403, description = "Forbidden", body = ErrorResponse),
+        (status = 404, description = "Not found", body = ErrorResponse),
+        (status = 409, description = "Request cannot be completed", body = ErrorResponse),
+        (status = 500, description = "Internal server error", body = ErrorResponse),
+    ),
+    params(
+        ("election_id" = ElectionId, description = "Election database id"),
+    ),
+)]
+async fn election_download_n_29_1(
+    user: User,
+    State(pool): State<SqlitePool>,
+    Path(election_id): Path<ElectionId>,
+) -> Result<impl IntoResponse, APIError> {
+    let mut conn = pool.acquire().await?;
+    let election = election_repo::get(&mut conn, election_id).await?;
+    user.role().is_authorized(election.committee_category)?;
+
+    if election.committee_category != CommitteeCategory::NBSB {
+        return Err(APIError::NotFound(
+            "N 29-1 is only available for NBSB elections".into(),
+            ErrorReference::EntryNotFound,
+        ));
+    }
+
+    let current_committee_session =
+        committee_session_repo::get_election_committee_session(&mut conn, election.id).await?;
+    let polling_stations = list_polling_stations_for_session(&mut conn, &current_committee_session)
+        .await?
+        .into_polling_stations();
+    if polling_stations.is_empty() {
+        return Err(APIError::NotFound(
+            "No polling stations found".into(),
+            ErrorReference::EntryNotFound,
+        ));
+    }
+    drop(conn);
+
+    let zip_filename = format!("{}_n_29_1.zip", election.election_id);
+    let (zip_response, zip_writer) = ZipResponse::new(&zip_filename);
+    let mut models = vec![];
+    for ps in polling_stations {
+        let base_name = format!(
+            "Model_N_29_1_{}{}_Stembureau_{}",
+            election.category.to_eml_code(),
+            election.election_date.year(),
+            ps.number
+        );
+        let main_file_input = ModelN29_1Input {
+            election: election.clone().into(),
+            polling_station: ps.clone(),
+        }
+        .to_pdf_file_model(format!("{}/{}.pdf", base_name, base_name));
+
+        let attachment_file_input = ModelN29_1Bijlage1Input {
+            election: election.clone().into(),
+            polling_station: ps.clone(),
+        }
+        .to_pdf_file_model(format!("{}/{}_Bijlage_1.pdf", base_name, base_name));
+
+        models.push(main_file_input);
+        models.push(attachment_file_input);
+    }
+
+    tokio::spawn(async move {
+        if let Err(e) = generate_pdfs(models, zip_writer).await {
+            error!("Failed to generate PDFs: {e:?}");
+        }
+    });
+
+    Ok(zip_response)
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/elections/{election_id}/download_n_29_2",
+    responses(
+        (
+            status = 200,
+            description = "ZIP",
+            content_type = "application/zip",
+            headers(
+                ("Content-Disposition", description = "attachment; filename=\"filename.zip\"")
+            )
+        ),
+        (status = 401, description = "Unauthorized", body = ErrorResponse),
+        (status = 403, description = "Forbidden", body = ErrorResponse),
+        (status = 404, description = "Not found", body = ErrorResponse),
+        (status = 409, description = "Request cannot be completed", body = ErrorResponse),
+        (status = 500, description = "Internal server error", body = ErrorResponse),
+    ),
+    params(
+        ("election_id" = ElectionId, description = "Election database id"),
+    ),
+)]
+async fn election_download_n_29_2(
+    user: User,
+    State(pool): State<SqlitePool>,
+    Path(election_id): Path<ElectionId>,
+) -> Result<impl IntoResponse, APIError> {
+    let mut conn = pool.acquire().await?;
+    let election = election_repo::get(&mut conn, election_id).await?;
+    user.role().is_authorized(election.committee_category)?;
+
+    if election.committee_category != CommitteeCategory::NBSB {
+        return Err(APIError::NotFound(
+            "N 29-2 is only available for NBSB elections".into(),
+            ErrorReference::EntryNotFound,
+        ));
+    }
+
+    let current_committee_session =
+        committee_session_repo::get_election_committee_session(&mut conn, election.id).await?;
+    let polling_stations = list_polling_stations_for_session(&mut conn, &current_committee_session)
+        .await?
+        .into_polling_stations();
+    if polling_stations.is_empty() {
+        return Err(APIError::NotFound(
+            "No polling stations found".into(),
+            ErrorReference::EntryNotFound,
+        ));
+    }
+    drop(conn);
+
+    let zip_filename = format!("{}_n_29_2.zip", election.election_id);
+    let candidates_tables = CandidatesTables::new(&election)?;
+    let (zip_response, zip_writer) = ZipResponse::new(&zip_filename);
+    let mut models = vec![];
+    for ps in polling_stations {
+        let base_name = format!(
+            "Model_N_29_2_{}{}_Stembureau_{}",
+            election.category.to_eml_code(),
+            election.election_date.year(),
+            ps.number
+        );
+        let main_file_input = ModelN29_2Input {
+            candidates_tables: candidates_tables.clone(),
+            election: election.clone().into(),
+            polling_station: ps.clone(),
+        }
+        .to_pdf_file_model(format!("{}/{}.pdf", base_name, base_name));
+
+        let attachment_1_file_input = ModelN29_2Bijlage1Input {
+            election: election.clone().into(),
+            polling_station: ps.clone(),
+        }
+        .to_pdf_file_model(format!("{}/{}_Bijlage_1.pdf", base_name, base_name));
+
+        let attachment_2_file_input = ModelN29_2Bijlage2Input {
+            election: election.clone().into(),
+            polling_station: ps.clone(),
+        }
+        .to_pdf_file_model(format!("{}/{}_Bijlage_2.pdf", base_name, base_name));
+
+        models.push(main_file_input);
+        models.push(attachment_1_file_input);
+        models.push(attachment_2_file_input);
+    }
 
     tokio::spawn(async move {
         if let Err(e) = generate_pdfs(models, zip_writer).await {

@@ -40,8 +40,15 @@ interface DownloadSectionProps {
 
 function EmptyModelsSection(props: DownloadSectionProps) {
   const isCSO = props.election.counting_method === "CSO";
+  const isNBSB = props.election.committee_category === "NBSB";
   if (props.session.number === 1) {
-    return isCSO ? <CSOFirstSessionDownloadSection {...props} /> : <DSOFirstSessionDownloadSection {...props} />;
+    return isNBSB ? (
+      <NBSBFirstSessionDownloadSection {...props} />
+    ) : isCSO ? (
+      <CSOFirstSessionDownloadSection {...props} />
+    ) : (
+      <DSOFirstSessionDownloadSection {...props} />
+    );
   }
   return isCSO ? <CSONextSessionDownloadSection {...props} /> : <DSONextSessionDownloadSection {...props} />;
 }
@@ -230,6 +237,40 @@ function DSONextSessionDownloadSection({ election }: DownloadSectionProps) {
           >
             <Table.Cell>Na 31-1 inlegvel</Table.Cell>
             <Table.Cell>{t("election_management.document_na_31_1_inlegvel")}</Table.Cell>
+          </Table.ClickRow>
+        </Table.Body>
+      </Table>
+    </div>
+  );
+}
+
+function NBSBFirstSessionDownloadSection({ election }: DownloadSectionProps) {
+  return (
+    <div id="NBSB-first-session-download-section" className="mt-xl">
+      <h3 className={cls.tableTitle}>{t("election_management.empty_documents_first_session")}</h3>
+      <Table className={cn(cls.electionInformationTable)} variant="information">
+        <Table.Header>
+          <Table.HeaderCell scope="col">{t("election_management.document_model")}</Table.HeaderCell>
+          <Table.HeaderCell scope="col">{t("election_management.document_purpose")}</Table.HeaderCell>
+        </Table.Header>
+        <Table.Body>
+          <Table.ClickRow
+            downloadIcon
+            onClick={() => {
+              directDownload(`/api/elections/${election.id}/download_n_29_1`);
+            }}
+          >
+            <Table.Cell>N 29-1</Table.Cell>
+            <Table.Cell>{t("election_management.document_n_29_1")}</Table.Cell>
+          </Table.ClickRow>
+          <Table.ClickRow
+            downloadIcon
+            onClick={() => {
+              directDownload(`/api/elections/${election.id}/download_n_29_2`);
+            }}
+          >
+            <Table.Cell>N 29-2</Table.Cell>
+            <Table.Cell>{t("election_management.document_n_29_2")}</Table.Cell>
           </Table.ClickRow>
         </Table.Body>
       </Table>
@@ -479,7 +520,7 @@ export function ElectionHomePage() {
               publicKeyRegistered={!showKeypairReminder}
             />
           </div>
-          {election.committee_category === "GSB" && (
+          {(election.committee_category === "GSB" || election.committee_category === "NBSB") && (
             <EmptyModelsSection
               election={election}
               session={currentCommitteeSession}

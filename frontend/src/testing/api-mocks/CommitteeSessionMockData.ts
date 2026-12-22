@@ -27,6 +27,15 @@ export const hsbCommitteeSessionMockData: CommitteeSession = {
   start_date_time: "",
 };
 
+export const nbsbCommitteeSessionMockData: CommitteeSession = {
+  id: 4,
+  number: 1,
+  election_id: 8,
+  status: "data_entry",
+  location: "",
+  start_date_time: "",
+};
+
 export const getCommitteeSessionMockData = (committeeSession: Partial<CommitteeSession> = {}): CommitteeSession => {
   return {
     ...committeeSessionMockData,
@@ -44,6 +53,13 @@ export const getCSBCommitteeSessionMockData = (committeeSession: Partial<Committ
 export const getHSBCommitteeSessionMockData = (committeeSession: Partial<CommitteeSession> = {}): CommitteeSession => {
   return {
     ...hsbCommitteeSessionMockData,
+    ...committeeSession,
+  };
+};
+
+export const getNBSBCommitteeSessionMockData = (committeeSession: Partial<CommitteeSession> = {}): CommitteeSession => {
+  return {
+    ...nbsbCommitteeSessionMockData,
     ...committeeSession,
   };
 };

@@ -265,7 +265,6 @@ enum ListStandings<'a, LN> {
 /// a drawing of lots is required.
 ///
 /// This function will always return at least one group.
-#[expect(clippy::cognitive_complexity)]
 fn lists_with_highest_average<'a, 'b, LN: Copy + Debug + Eq>(
     standings: impl Iterator<Item = &'a ListStanding<LN>>,
     list_averages: Vec<(LN, Fraction)>,
@@ -350,7 +349,6 @@ fn lists_with_highest_average<'a, 'b, LN: Copy + Debug + Eq>(
 /// a drawing of lots is required.
 ///
 /// This function will always return at least one group.
-#[expect(clippy::cognitive_complexity)]
 fn lists_with_largest_remainder<'a, 'b, LN: Copy + Debug + Eq>(
     standings: impl Iterator<Item = &'a ListStanding<LN>>,
     list_remainders: Vec<(LN, Fraction)>,

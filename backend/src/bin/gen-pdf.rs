@@ -93,6 +93,31 @@ static VARIANTS: &[ModelVariant] = &[
         input: "model-n-10-2-variations/model-n-10-2-WS.json",
     },
     ModelVariant {
+        name: "model-n-29-1",
+        model: "model-n-29-1",
+        input: "model-n-29-1.json",
+    },
+    ModelVariant {
+        name: "model-n-29-1-bijlage-1",
+        model: "model-n-29-1-bijlage-1",
+        input: "model-n-29-1.json",
+    },
+    ModelVariant {
+        name: "model-n-29-2",
+        model: "model-n-29-2",
+        input: "model-n-29-2.json",
+    },
+    ModelVariant {
+        name: "model-n-29-2-bijlage-1",
+        model: "model-n-29-2-bijlage-1",
+        input: "model-n-29-2-bijlage.json",
+    },
+    ModelVariant {
+        name: "model-n-29-2-bijlage-2",
+        model: "model-n-29-2-bijlage-2",
+        input: "model-n-29-2-bijlage.json",
+    },
+    ModelVariant {
         name: "model-na-14-1-versie-1-GR",
         model: "model-na-14-1-versie-1",
         input: "model-na-14-1-versie-1-variations/model-na-14-1-versie-1-GR.json",

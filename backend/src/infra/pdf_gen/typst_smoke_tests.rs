@@ -25,9 +25,10 @@ use crate::{
         },
         investigation::PollingStationInvestigation,
         models::{
-            ModelN10_1InlegvelInput, ModelN10_1Input, ModelN10_2Input, ModelNa14_1Versie1Input,
-            ModelNa14_1Versie2Input, ModelNa14_2Bijlage1Input, ModelNa14_2Input,
-            ModelNa31_1InlegvelInput, ModelNa31_1Input, ModelNa31_2Bijlage1Input,
+            ModelN10_1InlegvelInput, ModelN10_1Input, ModelN10_2Input, ModelN29_1Bijlage1Input,
+            ModelN29_1Input, ModelN29_2Bijlage1Input, ModelN29_2Bijlage2Input, ModelN29_2Input,
+            ModelNa14_1Versie1Input, ModelNa14_1Versie2Input, ModelNa14_2Bijlage1Input,
+            ModelNa14_2Input, ModelNa31_1InlegvelInput, ModelNa31_1Input, ModelNa31_2Bijlage1Input,
             ModelNa31_2InlegvelInput, ModelNa31_2Input, ModelO7Input, ModelP2aInput,
             ModelP22_2Bijlage1Input, ModelP22_2Input, PdfFileModel, PdfModel,
             apportionment_footnotes::ApportionmentFootnotes,
@@ -299,6 +300,19 @@ fn random_polling_station(
         address: random_string(rng, string_length),
         postal_code: random_string(rng, string_length),
         locality: random_string(rng, string_length),
+    }
+}
+
+fn random_postal_polling_station(rng: &mut impl RngExt, string_length: usize) -> PollingStation {
+    PollingStation {
+        id: PollingStationId::from(rng.random_range(9910..9915)),
+        name: random_string(rng, string_length),
+        number: rng.random_range(0..5),
+        number_of_voters: None,
+        polling_station_type: None,
+        address: "".to_string(),
+        postal_code: "".to_string(),
+        locality: "".to_string(),
     }
 }
 
@@ -757,6 +771,142 @@ async fn test_n_10_2() {
 
             test_pdf(model).await;
         }
+    }
+}
+
+#[test(tokio::test)]
+async fn test_n_29_1() {
+    use rand::SeedableRng;
+    let mut rng = rand::rngs::StdRng::seed_from_u64(791397299);
+
+    for (parties, candidates, string_length, none_where_possible) in EDGE_VALUES {
+        let election = random_election(
+            &mut rng,
+            ElectionCategory::HouseOfRepresentatives,
+            CommitteeCategory::NBSB,
+            None,
+            parties,
+            candidates,
+            string_length,
+            none_where_possible,
+        );
+        let polling_station = random_postal_polling_station(&mut rng, string_length);
+
+        let model = PdfModel::ModelN29_1(Box::new(ModelN29_1Input {
+            election: election.into(),
+            polling_station,
+        }));
+
+        test_pdf(model).await;
+    }
+}
+
+#[test(tokio::test)]
+async fn test_n_29_1_bijlage_1() {
+    use rand::SeedableRng;
+    let mut rng = rand::rngs::StdRng::seed_from_u64(791397299);
+
+    for (parties, candidates, string_length, none_where_possible) in EDGE_VALUES {
+        let election = random_election(
+            &mut rng,
+            ElectionCategory::HouseOfRepresentatives,
+            CommitteeCategory::NBSB,
+            None,
+            parties,
+            candidates,
+            string_length,
+            none_where_possible,
+        );
+        let polling_station = random_postal_polling_station(&mut rng, string_length);
+
+        let model = PdfModel::ModelN29_1Bijlage1(Box::new(ModelN29_1Bijlage1Input {
+            election: election.into(),
+            polling_station,
+        }));
+
+        test_pdf(model).await;
+    }
+}
+
+#[test(tokio::test)]
+async fn test_n_29_2() {
+    use rand::SeedableRng;
+    let mut rng = rand::rngs::StdRng::seed_from_u64(791397299);
+
+    for (parties, candidates, string_length, none_where_possible) in EDGE_VALUES {
+        let election = random_election(
+            &mut rng,
+            ElectionCategory::HouseOfRepresentatives,
+            CommitteeCategory::NBSB,
+            None,
+            parties,
+            candidates,
+            string_length,
+            none_where_possible,
+        );
+        let polling_station = random_postal_polling_station(&mut rng, string_length);
+
+        let model = PdfModel::ModelN29_2(Box::new(ModelN29_2Input {
+            candidates_tables: CandidatesTables::new(&election).unwrap(),
+            election: election.into(),
+            polling_station,
+        }));
+
+        test_pdf(model).await;
+    }
+}
+
+#[test(tokio::test)]
+async fn test_n_29_2_bijlage_1() {
+    use rand::SeedableRng;
+    let mut rng = rand::rngs::StdRng::seed_from_u64(791397299);
+
+    for (parties, candidates, string_length, none_where_possible) in EDGE_VALUES {
+        let election = random_election(
+            &mut rng,
+            ElectionCategory::HouseOfRepresentatives,
+            CommitteeCategory::NBSB,
+            None,
+            parties,
+            candidates,
+            string_length,
+            none_where_possible,
+        );
+        let polling_station = random_postal_polling_station(&mut rng, string_length);
+
+        let model = PdfModel::ModelN29_2Bijlage1(Box::new(ModelN29_2Bijlage1Input {
+            election: election.into(),
+            polling_station,
+        }));
+
+        test_pdf(model).await;
+    }
+}
+
+#[test(tokio::test)]
+async fn test_n_29_2_bijlage_2() {
+    use rand::SeedableRng;
+    let mut rng = rand::rngs::StdRng::seed_from_u64(791397299);
+
+    for (parties, candidates, string_length, none_where_possible) in EDGE_VALUES {
+        let election = random_election(
+            &mut rng,
+            ElectionCategory::HouseOfRepresentatives,
+            CommitteeCategory::NBSB,
+            None,
+            parties,
+            candidates,
+            string_length,
+            none_where_possible,
+        );
+        let polling_station = random_postal_polling_station(&mut rng, string_length);
+
+        let model = PdfModel::ModelN29_2Bijlage2(Box::new(ModelN29_2Bijlage2Input {
+            election: election.into(),
+            polling_station,
+        }));
+
+        test_pdf(model).await;
     }
 }
 

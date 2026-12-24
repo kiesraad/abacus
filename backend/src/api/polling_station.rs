@@ -27,12 +27,13 @@ use crate::{
         filename::{format_datetime, slugify},
         polling_station::{
             PollingStationFileRequest, PollingStationId, PollingStationListResponse,
-            PollingStationRequest, PollingStationResponse, PollingStationsRequest,
+            PollingStationRequest, PollingStationRequestError, PollingStationResponse,
+            PollingStationsRequest,
         },
         role::Role,
     },
     eml::{EMLImportError, EmlHash, polling_stations_from_eml_str},
-    error::ErrorReference,
+    error::{ApiErrorResponse, ErrorReference},
     infra::audit_log::{AsAuditEvent, AuditEventLevel, AuditEventType, AuditService},
     repository::{
         committee_session_repo::get_election_committee_session,
@@ -131,6 +132,30 @@ impl AsAuditEvent for PollingStationsExportedAuditData {
     const EVENT_LEVEL: AuditEventLevel = AuditEventLevel::Success;
 }
 
+impl ApiErrorResponse for PollingStationRequestError {
+    fn to_response_parts(&self) -> (StatusCode, ErrorResponse) {
+        let message = match self {
+            PollingStationRequestError::NumberRequired => "A polling station needs a number",
+            PollingStationRequestError::NumberNotChangeable => {
+                "The number of a polling station linked to a previous session cannot be changed"
+            }
+            PollingStationRequestError::TypeNotAllowed => {
+                "A postal polling station cannot have a polling station type"
+            }
+            PollingStationRequestError::NumberOfVotersNotAllowed => {
+                "A postal polling station cannot have a number of voters"
+            }
+            PollingStationRequestError::AddressNotAllowed => {
+                "A postal polling station cannot have an address, postal code or locality"
+            }
+        };
+        (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            ErrorResponse::new(message, ErrorReference::InvalidData, false),
+        )
+    }
+}
+
 pub fn router() -> OpenApiRouter<AppState> {
     use Role::*;
 
@@ -160,9 +185,7 @@ pub fn authorize_user_and_gsb_or_nbsb_election(
 ) -> Result<(), APIError> {
     user.role().is_authorized(committee_category)?;
 
-    // Only GSB and NBSB elections have polling stations
-    if committee_category != CommitteeCategory::GSB && committee_category != CommitteeCategory::NBSB
-    {
+    if !committee_category.has_polling_stations() {
         return Err(AuthenticationError::Forbidden.into());
     }
 
@@ -230,6 +253,7 @@ pub fn validate_user_is_allowed_to_perform_action(
         (status = 403, description = "Forbidden", body = ErrorResponse),
         (status = 404, description = "Election not found", body = ErrorResponse),
         (status = 409, description = "Polling station already exists", body = ErrorResponse),
+        (status = 422, description = "Invalid polling station data", body = ErrorResponse),
         (status = 500, description = "Internal server error", body = ErrorResponse),
     ),
     params(
@@ -251,6 +275,7 @@ async fn polling_station_create(
     let committee_session = get_election_committee_session(&mut tx, election_id).await?;
     validate_user_is_allowed_to_perform_action(&user, &committee_session)?;
 
+    new_polling_station.validate_create(election.committee_category)?;
     let ps_id = create(&mut tx, election_id, new_polling_station).await?;
     if !committee_session.is_next_session() {
         polling_station_repo::create_data_entry(&mut tx, ps_id).await?;
@@ -330,6 +355,7 @@ async fn polling_station_get(
         (status = 401, description = "Unauthorized", body = ErrorResponse),
         (status = 403, description = "Forbidden", body = ErrorResponse),
         (status = 404, description = "Polling station not found", body = ErrorResponse),
+        (status = 422, description = "Invalid polling station data", body = ErrorResponse),
         (status = 500, description = "Internal server error", body = ErrorResponse),
     ),
     params(
@@ -352,6 +378,8 @@ async fn polling_station_update(
     let committee_session = get_election_committee_session(&mut tx, election_id).await?;
     validate_user_is_allowed_to_perform_action(&user, &committee_session)?;
 
+    let existing = get_for_election(&mut tx, election_id, polling_station_id).await?;
+    polling_station_update.validate_update(committee_category, &existing)?;
     let polling_station = update(
         &mut tx,
         election_id,
@@ -511,7 +539,7 @@ async fn polling_station_validate_import(
     authorize_user_and_gsb_or_nbsb_election(&user, election.committee_category)?;
 
     let (election_identifier, polling_stations) =
-        polling_stations_from_eml_str(&polling_station_request.data)?;
+        polling_stations_from_eml_str(&polling_station_request.data, election.committee_category)?;
 
     Ok((
         StatusCode::OK,
@@ -532,8 +560,10 @@ pub async fn create_imported_polling_stations(
     let mut tx = conn.begin().await?;
 
     let committee_session = get_election_committee_session(&mut tx, election.id).await?;
-    let (ps_election_identifier, polling_stations) =
-        polling_stations_from_eml_str(&polling_stations_request.polling_stations)?;
+    let (ps_election_identifier, polling_stations) = polling_stations_from_eml_str(
+        &polling_stations_request.polling_stations,
+        election.committee_category,
+    )?;
     let file_hash = EmlHash::from(polling_stations_request.polling_stations.as_bytes())
         .chunks
         .join(" ");
@@ -712,6 +742,7 @@ async fn polling_station_export(
 mod tests {
     use std::assert_matches;
 
+    use axum::response::IntoResponse;
     use sqlx::{SqlitePool, query};
     use test_log::test;
 
@@ -719,10 +750,124 @@ mod tests {
     use crate::{
         domain::{
             election::ElectionId,
-            polling_station::{PollingStationId, PollingStationRequest},
+            polling_station::{
+                PollingStationId, PollingStationRequest, PollingStationType,
+                test_helpers::polling_station_request,
+            },
         },
         repository::user_repo::UserId,
     };
+
+    #[test(sqlx::test(fixtures(
+        path = "../../fixtures",
+        scripts("election_17_nbsb_no_polling_stations")
+    )))]
+    async fn test_postal_polling_station_crud(pool: SqlitePool) {
+        let election_id = ElectionId::from(17);
+        let user = User::test_user(Role::CoordinatorNBSB, UserId::from(1));
+        let audit = AuditService::new(Some(user.clone()), None);
+        let state = State(pool);
+        let mut request = polling_station_request();
+
+        let (status, created) = polling_station_create(
+            user.clone(),
+            state.clone(),
+            Path(election_id),
+            audit.clone(),
+            request.clone(),
+        )
+        .await
+        .unwrap();
+        assert_eq!(status, StatusCode::CREATED);
+
+        let ids = (election_id, created.id);
+        let (status, station) = polling_station_get(user.clone(), state.clone(), Path(ids))
+            .await
+            .unwrap();
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(Some(station.number), request.number);
+        assert_eq!(station.name, request.name);
+        assert_eq!(station.polling_station_type, None);
+        assert_eq!(station.number_of_voters, None);
+
+        request.name = "Land Aruba te Oranjestad".into();
+        let (status, _) = polling_station_update(
+            user.clone(),
+            state.clone(),
+            audit.clone(),
+            Path(ids),
+            request,
+        )
+        .await
+        .unwrap();
+        assert_eq!(status, StatusCode::OK);
+
+        let (status, updated) = polling_station_get(user.clone(), state.clone(), Path(ids))
+            .await
+            .unwrap();
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(updated.name, "Land Aruba te Oranjestad");
+        assert_eq!(updated.number, station.number);
+        assert_eq!(updated.polling_station_type, None);
+        assert_eq!(updated.number_of_voters, None);
+
+        let status = polling_station_delete(user.clone(), state.clone(), audit, Path(ids))
+            .await
+            .unwrap();
+        assert_eq!(status, StatusCode::NO_CONTENT);
+        let list = polling_station_list(user, state, Path(election_id))
+            .await
+            .unwrap();
+        assert!(list.polling_stations.is_empty());
+    }
+
+    #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_16_nbsb"))))]
+    async fn test_postal_polling_station_rejects_unsupported_fields(pool: SqlitePool) {
+        let election_id = ElectionId::from(16);
+        let user = User::test_user(Role::CoordinatorNBSB, UserId::from(1));
+        let audit = AuditService::new(Some(user.clone()), None);
+
+        for request in [
+            PollingStationRequest {
+                polling_station_type: Some(PollingStationType::FixedLocation),
+                ..polling_station_request()
+            },
+            PollingStationRequest {
+                number_of_voters: Some(100),
+                ..polling_station_request()
+            },
+            PollingStationRequest {
+                address: "Teststraat 1".into(),
+                ..polling_station_request()
+            },
+        ] {
+            let create = polling_station_create(
+                user.clone(),
+                State(pool.clone()),
+                Path(election_id),
+                audit.clone(),
+                request.clone(),
+            )
+            .await
+            .into_response();
+            assert_eq!(
+                create.status(),
+                StatusCode::UNPROCESSABLE_ENTITY,
+                "{request:?}"
+            );
+
+            let update = polling_station_update(
+                user.clone(),
+                State(pool.clone()),
+                audit.clone(),
+                Path((election_id, PollingStationId::from(1611))),
+                request,
+            )
+            .await
+            .into_response();
+            assert_eq!(update.status(), StatusCode::UNPROCESSABLE_ENTITY);
+        }
+    }
 
     #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_2", "election_3"))))]
     async fn test_polling_station_number_unique_per_election(pool: SqlitePool) {
@@ -766,8 +911,7 @@ VALUES
 
     #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_7_four_sessions"))))]
     async fn test_create_number_required(pool: SqlitePool) {
-        let mut conn = pool.acquire().await.unwrap();
-        let mut data = PollingStationRequest {
+        let data = PollingStationRequest {
             name: "Name".to_string(),
             number: None,
             number_of_voters: None,
@@ -776,12 +920,13 @@ VALUES
             postal_code: "1234 AB".to_string(),
             locality: "Locality".to_string(),
         };
-        let result = create(&mut conn, ElectionId::from(7), data.clone()).await;
-        assert!(result.is_err());
-
-        data.number = Some(123);
-        let result = create(&mut conn, ElectionId::from(7), data).await;
-        assert!(result.is_ok());
+        let user = User::test_user(Role::CoordinatorGSB, UserId::from(1));
+        let audit = AuditService::new(Some(user.clone()), None);
+        let response =
+            polling_station_create(user, State(pool), Path(ElectionId::from(7)), audit, data)
+                .await
+                .into_response();
+        assert_eq!(response.status(), StatusCode::UNPROCESSABLE_ENTITY);
     }
 
     #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_7_four_sessions"))))]
@@ -837,7 +982,6 @@ VALUES
 
     #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_7_four_sessions"))))]
     async fn test_update_number_restricted_when_prev_session(pool: SqlitePool) {
-        let mut conn = pool.acquire().await.unwrap();
         let mut data = PollingStationRequest {
             name: "Name".to_string(),
             number: None,
@@ -850,16 +994,34 @@ VALUES
 
         let election_id = ElectionId::from(7);
         let polling_station_id = PollingStationId::from(741);
+        let user = User::test_user(Role::CoordinatorGSB, UserId::from(1));
+        let audit = AuditService::new(Some(user.clone()), None);
 
         // Update a polling station that has a prev_data_entry_id reference
         // ... without number change
-        let result = update(&mut conn, election_id, polling_station_id, data.clone()).await;
-        assert!(result.is_ok());
+        let response = polling_station_update(
+            user.clone(),
+            State(pool.clone()),
+            audit.clone(),
+            Path((election_id, polling_station_id)),
+            data.clone(),
+        )
+        .await
+        .into_response();
+        assert_eq!(response.status(), StatusCode::OK);
 
         // ... with number change
         data.number = Some(123);
-        let result = update(&mut conn, election_id, polling_station_id, data).await;
-        assert!(result.is_err());
+        let response = polling_station_update(
+            user,
+            State(pool),
+            audit,
+            Path((election_id, polling_station_id)),
+            data,
+        )
+        .await
+        .into_response();
+        assert_eq!(response.status(), StatusCode::UNPROCESSABLE_ENTITY);
     }
 
     #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_7_four_sessions"))))]
@@ -1098,26 +1260,65 @@ VALUES
             repository::user_repo::{User, UserId},
         };
 
+        /// Elections and polling stations to call the handlers with
+        struct Target {
+            election_id: ElectionId,
+            /// Election without polling stations
+            import_election_id: ElectionId,
+            polling_station_id: PollingStationId,
+            polling_station_request: PollingStationRequest,
+        }
+
+        /// GSB elections from the fixtures `election_2` and `election_6_no_polling_stations`
+        fn gsb_target() -> Target {
+            Target {
+                election_id: ElectionId::from(2),
+                import_election_id: ElectionId::from(6),
+                polling_station_id: PollingStationId::from(211),
+                polling_station_request: PollingStationRequest {
+                    name: "Test station".into(),
+                    number: Some(42),
+                    number_of_voters: Some(123),
+                    polling_station_type: None,
+                    address: "Teststraat 1".into(),
+                    postal_code: "1234 AB".into(),
+                    locality: "Testdorp".into(),
+                },
+            }
+        }
+
+        /// NBSB elections from the fixtures `election_16_nbsb` and `election_17_nbsb_no_polling_stations`
+        fn nbsb_target() -> Target {
+            Target {
+                election_id: ElectionId::from(16),
+                import_election_id: ElectionId::from(17),
+                polling_station_id: PollingStationId::from(1611),
+                polling_station_request: PollingStationRequest {
+                    name: "Land Sint Maarten te Philipsburg".into(),
+                    number: Some(3),
+                    number_of_voters: None,
+                    polling_station_type: None,
+                    address: String::new(),
+                    postal_code: String::new(),
+                    locality: String::new(),
+                },
+            }
+        }
+
         async fn call_handlers(
             pool: SqlitePool,
             coordinator_role: Role,
+            target: Target,
         ) -> Vec<(&'static str, Response)> {
             let user = User::test_user(coordinator_role, UserId::from(1));
             let audit = AuditService::new(Some(user.clone()), None);
 
-            let election_id = ElectionId::from(2);
-            let import_election_id = ElectionId::from(6);
-            let polling_station_id = PollingStationId::from(211);
-
-            let polling_station_request = PollingStationRequest {
-                name: "Test station".into(),
-                number: Some(42),
-                number_of_voters: Some(123),
-                polling_station_type: None,
-                address: "Teststraat 1".into(),
-                postal_code: "1234 AB".into(),
-                locality: "Testdorp".into(),
-            };
+            let Target {
+                election_id,
+                import_election_id,
+                polling_station_id,
+                polling_station_request,
+            } = target;
 
             #[rustfmt::skip]
             let results = vec![
@@ -1135,14 +1336,25 @@ VALUES
 
         #[test(sqlx::test(fixtures(
             path = "../../fixtures",
-            scripts("election_2", "election_6_no_polling_stations")
+            scripts(
+                "election_2",
+                "election_6_no_polling_stations",
+                "election_16_nbsb",
+                "election_17_nbsb_no_polling_stations"
+            )
         )))]
         async fn test_committee_category_authorization_err(pool: SqlitePool) {
-            let results = call_handlers(pool.clone(), Role::CoordinatorCSB).await;
-            assert_committee_category_authorization_err(results).await;
-
-            let results = call_handlers(pool, Role::CoordinatorHSB).await;
-            assert_committee_category_authorization_err(results).await;
+            for (role, target) in [
+                (Role::CoordinatorCSB, gsb_target()),
+                (Role::CoordinatorHSB, gsb_target()),
+                (Role::CoordinatorNBSB, gsb_target()),
+                (Role::CoordinatorCSB, nbsb_target()),
+                (Role::CoordinatorHSB, nbsb_target()),
+                (Role::CoordinatorGSB, nbsb_target()),
+            ] {
+                let results = call_handlers(pool.clone(), role, target).await;
+                assert_committee_category_authorization_err(results).await;
+            }
         }
 
         #[test(sqlx::test(fixtures(
@@ -1150,7 +1362,16 @@ VALUES
             scripts("election_2", "election_6_no_polling_stations")
         )))]
         async fn test_committee_category_authorization_ok(pool: SqlitePool) {
-            let results = call_handlers(pool, Role::CoordinatorGSB).await;
+            let results = call_handlers(pool, Role::CoordinatorGSB, gsb_target()).await;
+            assert_committee_category_authorization_ok(results);
+        }
+
+        #[test(sqlx::test(fixtures(
+            path = "../../fixtures",
+            scripts("election_16_nbsb", "election_17_nbsb_no_polling_stations")
+        )))]
+        async fn test_committee_category_authorization_ok_nbsb(pool: SqlitePool) {
+            let results = call_handlers(pool, Role::CoordinatorNBSB, nbsb_target()).await;
             assert_committee_category_authorization_ok(results);
         }
     }

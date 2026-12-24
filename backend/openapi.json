@@ -4452,6 +4452,16 @@
               }
             }
           },
+          "422": {
+            "description": "Invalid polling station data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -4876,6 +4886,16 @@
           },
           "404": {
             "description": "Polling station not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid polling station data",
             "content": {
               "application/json": {
                 "schema": {

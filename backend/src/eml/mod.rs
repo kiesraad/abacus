@@ -717,6 +717,7 @@ impl ElectionWithPoliticalGroups {
     ) -> Result<PollingStations, EMLError> {
         let timestamp = timestamp.unwrap_or_else(Local::now);
 
+        let channel = voting_channel_for(self.committee_category);
         PollingStations::builder()
             .version(EMLVersion::V1_3_1)
             .transaction_id(transaction_id.unwrap_or(1))
@@ -744,12 +745,17 @@ impl ElectionWithPoliticalGroups {
                     polling_stations
                         .iter()
                         .map(|ps| {
-                            let mut polling_place = PollingPlace::builder()
-                                .channel(VotingChannelType::Polling)
-                                // Use polling station name (not ps.locality which contains the physical location).
+                            let builder = PollingPlace::builder()
+                                .channel(channel)
+                                // LocalityName is the polling station name
                                 .locality_name(&ps.name[..])
+                                .polling_station_id(u64::from(ps.number));
+                            if channel == VotingChannelType::Postal {
+                                return builder.polling_station_data("0").build();
+                            }
+
+                            let mut polling_place = builder
                                 .postal_code(&ps.postal_code[..])
-                                .polling_station_id(u64::from(ps.number))
                                 // In Abacus number_of_voters on PollingStation is optional,
                                 // but EML requires at least one digit, hence the default value.
                                 .polling_station_data(
@@ -1352,8 +1358,20 @@ pub fn parse_polling_stations_eml_str(
     Ok(PollingStations::parse_eml(polling_stations_data, EMLParsingMode::StrictFallback).ok()?)
 }
 
+/// The voting channel of the polling stations of a committee (postal for NBSB,
+/// polling otherwise).
+fn voting_channel_for(committee_category: CommitteeCategory) -> VotingChannelType {
+    match committee_category {
+        CommitteeCategory::NBSB => VotingChannelType::Postal,
+        CommitteeCategory::GSB | CommitteeCategory::HSB | CommitteeCategory::CSB => {
+            VotingChannelType::Polling
+        }
+    }
+}
+
 pub fn polling_stations_from_eml_str(
     polling_stations_data: &str,
+    committee_category: CommitteeCategory,
 ) -> Result<
     (
         crate::domain::polling_station::PollingStationsElectionIdentifier,
@@ -1364,7 +1382,7 @@ pub fn polling_stations_from_eml_str(
     let polling_stations = parse_polling_stations_eml_str(polling_stations_data)?;
     Ok((
         election_identifier_from_eml(&polling_stations)?,
-        polling_stations_from_eml(&polling_stations)?,
+        polling_stations_from_eml(&polling_stations, committee_category)?,
     ))
 }
 
@@ -1380,57 +1398,83 @@ pub fn election_identifier_from_eml(
     )
 }
 
+/// Read polling stations from a polling stations EML (110b).
 pub fn polling_stations_from_eml(
     polling_stations: &PollingStations,
+    committee_category: CommitteeCategory,
 ) -> Result<Vec<crate::domain::polling_station::PollingStationRequest>, EMLImportError> {
     let contest = single_contest(&polling_stations.election_event.election.contests)?;
 
     if contest.polling_places.is_empty() {
         return Err(EMLImportError::MissingPollingStations);
     }
-    let mut result = vec![];
-    for ps in &contest.polling_places {
-        let physical_location = &ps.physical_location;
-        let pspl = &physical_location.polling_station;
-        let locality = &physical_location.address.locality;
-        // Only the first EML 1.3 location is used
-        let location = physical_location.address.locations.first();
-        result.push(crate::domain::polling_station::PollingStationRequest {
-            name: locality.locality_name.name.to_string(),
-            number: Some(
-                pspl.id
-                    .copied_value()?
-                    .value()
-                    .try_into()
-                    .map_err(|_| EMLImportError::NumberOfPollingStationsNotInRange)?,
-            ),
-            number_of_voters: pspl.data.parse::<u32>().ok(),
-            polling_station_type: physical_location
-                .reporting_unit_type
-                .as_ref()
-                .map(|t| t.copied_value())
-                .transpose()?
-                .map(crate::domain::polling_station::PollingStationType::from_eml_reporting_unit_type),
-            address: location.map(location_address).unwrap_or_default(),
-            // A postal code in the location takes precedence over the legacy postal code
-            postal_code: match location.and_then(|l| l.postal_code.as_ref()) {
-                Some(postal_code) => postal_code.raw().trim().to_string(),
-                None => locality
-                    .postal_code
-                    .as_ref()
-                    .map(|pc| &pc.number.number[..])
-                    .unwrap_or("")
-                    .to_string(),
-            },
-            locality: location
-                .and_then(|l| l.city.as_deref())
-                .unwrap_or("")
-                .trim()
-                .to_string(),
+    let expected_channel = voting_channel_for(committee_category);
+    contest
+        .polling_places
+        .iter()
+        .map(|place| polling_station_from_eml(place, expected_channel))
+        .collect()
+}
+
+fn polling_station_from_eml(
+    place: &PollingPlace,
+    expected_channel: VotingChannelType,
+) -> Result<crate::domain::polling_station::PollingStationRequest, EMLImportError> {
+    if place.channel.copied_value()? != expected_channel {
+        return Err(EMLImportError::PollingStationChannelMismatch);
+    }
+    let physical_location = &place.physical_location;
+    let pspl = &physical_location.polling_station;
+    let locality = &physical_location.address.locality;
+    let name = locality.locality_name.name.to_string();
+    let number = Some(
+        pspl.id
+            .copied_value()?
+            .value()
+            .try_into()
+            .map_err(|_| EMLImportError::NumberOfPollingStationsNotInRange)?,
+    );
+    if expected_channel == VotingChannelType::Postal {
+        return Ok(crate::domain::polling_station::PollingStationRequest {
+            name,
+            number,
+            number_of_voters: None,
+            polling_station_type: None,
+            address: String::new(),
+            postal_code: String::new(),
+            locality: String::new(),
         });
     }
 
-    Ok(result)
+    // Only the first EML 1.3 location is used
+    let location = physical_location.address.locations.first();
+    Ok(crate::domain::polling_station::PollingStationRequest {
+        name,
+        number,
+        number_of_voters: pspl.data.parse::<u32>().ok(),
+        polling_station_type: physical_location
+            .reporting_unit_type
+            .as_ref()
+            .map(|t| t.copied_value())
+            .transpose()?
+            .map(crate::domain::polling_station::PollingStationType::from_eml_reporting_unit_type),
+        address: location.map(location_address).unwrap_or_default(),
+        // A postal code in the location takes precedence over the legacy postal code
+        postal_code: match location.and_then(|l| l.postal_code.as_ref()) {
+            Some(postal_code) => postal_code.raw().trim().to_string(),
+            None => locality
+                .postal_code
+                .as_ref()
+                .map(|pc| &pc.number.number[..])
+                .unwrap_or("")
+                .to_string(),
+        },
+        locality: location
+            .and_then(|l| l.city.as_deref())
+            .unwrap_or("")
+            .trim()
+            .to_string(),
+    })
 }
 
 /// Formats the address of an EML location as e.g. `Street 12A bis Ingang achterom`.
@@ -1565,7 +1609,7 @@ mod tests {
         let contests = &mut polling_stations.election_event.election.contests;
         contests.push(contests[0].clone());
         assert_matches!(
-            polling_stations_from_eml(&polling_stations),
+            polling_stations_from_eml(&polling_stations, CommitteeCategory::GSB),
             Err(EMLImportError::InvalidNumberOfContests { found: 2 })
         );
         assert_matches!(
@@ -1575,7 +1619,7 @@ mod tests {
 
         polling_stations.election_event.election.contests.clear();
         assert_matches!(
-            polling_stations_from_eml(&polling_stations),
+            polling_stations_from_eml(&polling_stations, CommitteeCategory::GSB),
             Err(EMLImportError::InvalidNumberOfContests { found: 0 })
         );
         assert_matches!(
@@ -2131,7 +2175,11 @@ mod tests {
 
     /// Address, postal code, locality and type of the imported polling stations.
     fn imported_locations(xml: &str) -> Vec<(String, String, String, Option<PollingStationType>)> {
-        locations(polling_stations_from_eml_str(xml).unwrap().1)
+        locations(
+            polling_stations_from_eml_str(xml, CommitteeCategory::GSB)
+                .unwrap()
+                .1,
+        )
     }
 
     fn locations(
@@ -2166,8 +2214,11 @@ mod tests {
 
     #[test]
     fn test_polling_stations_from_legacy_eml() {
-        let (_, polling_stations) =
-            polling_stations_from_eml_str(include_str!("./tests/eml110b_test.eml.xml")).unwrap();
+        let (_, polling_stations) = polling_stations_from_eml_str(
+            include_str!("./tests/eml110b_test.eml.xml"),
+            CommitteeCategory::GSB,
+        )
+        .unwrap();
 
         assert_eq!(polling_stations.len(), 20);
         let first = &polling_stations[0];
@@ -2182,8 +2233,11 @@ mod tests {
 
     #[test]
     fn test_polling_stations_from_eml_with_locations() {
-        let (_, polling_stations) =
-            polling_stations_from_eml_str(include_str!("./tests/eml110b_v1_3_1.eml.xml")).unwrap();
+        let (_, polling_stations) = polling_stations_from_eml_str(
+            include_str!("./tests/eml110b_v1_3_1.eml.xml"),
+            CommitteeCategory::GSB,
+        )
+        .unwrap();
 
         // The name still comes from the legacy locality name.
         assert_eq!(
@@ -2243,7 +2297,7 @@ mod tests {
             .polling_places
             .clear();
 
-        let result = polling_stations_from_eml(&polling_stations);
+        let result = polling_stations_from_eml(&polling_stations, CommitteeCategory::GSB);
         assert_matches!(result, Err(EMLImportError::MissingPollingStations));
     }
 
@@ -2262,6 +2316,10 @@ mod tests {
             .unwrap();
         let polling_places = &eml.election_event.election.contests[0].polling_places;
 
+        assert_eq!(
+            polling_places[0].channel.copied_value().unwrap(),
+            VotingChannelType::Polling
+        );
         let first = &polling_places[0].physical_location;
         // Legacy fields are preserved
         assert_eq!(&first.address.locality.locality_name.name[..], "Testplek 1");
@@ -2316,6 +2374,102 @@ mod tests {
 
         let first = &eml.election_event.election.contests[0].polling_places[0].physical_location;
         assert!(first.reporting_unit_type.is_none());
+    }
+
+    #[test]
+    fn test_polling_stations_from_nbsb_eml() {
+        let eml = include_str!("./tests/eml110b_TK_NBSB.eml.xml");
+        let (_, polling_stations) =
+            polling_stations_from_eml_str(eml, CommitteeCategory::NBSB).unwrap();
+
+        assert_eq!(
+            polling_stations
+                .iter()
+                .map(|ps| (ps.number, ps.name.as_str()))
+                .collect::<Vec<_>>(),
+            [
+                (Some(1), "Land Aruba te Oranjestad"),
+                (Some(2), "Land Curaçao te Willemstad"),
+                (Some(3), "Land Sint Maarten te Philipsburg"),
+                (Some(4), "Land Nederland te Den Haag"),
+            ]
+        );
+
+        assert!(
+            polling_stations
+                .iter()
+                .all(|ps| ps.number_of_voters.is_none() && ps.polling_station_type.is_none())
+        );
+    }
+
+    #[test]
+    fn test_postal_import_ignores_legacy_and_structured_addresses() {
+        let xml = include_str!("./tests/eml110b_v1_3_1.eml.xml")
+            .replace(r#"Channel="polling""#, r#"Channel="postal""#);
+        let (_, stations) = polling_stations_from_eml_str(&xml, CommitteeCategory::NBSB).unwrap();
+
+        assert_eq!(stations[0].name, "Stadhuis");
+        for station in stations {
+            assert!(station.address.is_empty());
+            assert!(station.postal_code.is_empty());
+            assert!(station.locality.is_empty());
+            assert!(station.number_of_voters.is_none());
+            assert!(station.polling_station_type.is_none());
+        }
+    }
+
+    #[test]
+    fn test_polling_stations_from_eml_channel_mismatch() {
+        let postal = include_str!("./tests/eml110b_TK_NBSB.eml.xml");
+        assert_matches!(
+            polling_stations_from_eml_str(postal, CommitteeCategory::GSB).err(),
+            Some(EMLImportError::PollingStationChannelMismatch)
+        );
+
+        let mixed = postal.replacen(r#"Channel="postal""#, r#"Channel="polling""#, 1);
+        assert_ne!(mixed, postal);
+        assert_matches!(
+            polling_stations_from_eml_str(&mixed, CommitteeCategory::GSB).err(),
+            Some(EMLImportError::PollingStationChannelMismatch)
+        );
+
+        let polling = include_str!("./tests/eml110b_test.eml.xml");
+        assert_matches!(
+            polling_stations_from_eml_str(polling, CommitteeCategory::NBSB).err(),
+            Some(EMLImportError::PollingStationChannelMismatch)
+        );
+    }
+
+    #[test]
+    fn test_as_polling_stations_eml_roundtrip_nbsb() {
+        let election = election_fixture(
+            ElectionCategory::HouseOfRepresentatives,
+            CommitteeCategory::NBSB,
+            &[0],
+        );
+        let polling_stations = polling_stations_fixture(&[100]);
+
+        let eml = election
+            .as_polling_stations_eml(&polling_stations, None, None)
+            .unwrap();
+        let place = &eml.election_event.election.contests[0].polling_places[0];
+        assert_eq!(
+            place.channel.copied_value().unwrap(),
+            VotingChannelType::Postal
+        );
+        let physical = &place.physical_location;
+        assert_eq!(&physical.polling_station.data[..], "0");
+        assert!(physical.reporting_unit_type.is_none());
+        assert!(physical.address.locality.postal_code.is_none());
+        assert!(physical.address.locations.is_empty());
+
+        let xml = eml.write_eml_root_str(true, true).unwrap();
+        let (_, imported) = polling_stations_from_eml_str(&xml, CommitteeCategory::NBSB).unwrap();
+        assert_eq!(imported.len(), 1);
+        assert_eq!(imported[0].number, Some(polling_stations[0].number));
+        assert_eq!(imported[0].name, polling_stations[0].name);
+        assert_eq!(imported[0].number_of_voters, None);
+        assert_eq!(imported[0].polling_station_type, None);
     }
 
     #[test]

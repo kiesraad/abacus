@@ -557,6 +557,14 @@ impl CommitteeCategory {
             CommitteeCategory::CSB => false,
         }
     }
+
+    /// Whether elections of this category have their own polling stations
+    pub fn has_polling_stations(&self) -> bool {
+        match self {
+            CommitteeCategory::GSB | CommitteeCategory::NBSB => true,
+            CommitteeCategory::HSB | CommitteeCategory::CSB => false,
+        }
+    }
 }
 
 #[derive(

@@ -401,6 +401,7 @@ impl CommitteeSpecificTotals {
             ) => {
                 return Err(TabulationError::ResultsModelMismatch(data_source.number()));
             }
+            (_, Results::BSB(_)) => todo!("https://github.com/kiesraad/abacus/issues/4562"),
         }
 
         Ok(())
@@ -584,7 +585,7 @@ mod tests {
             checks_and_corrections::{ChecksAndCorrections, ReasonInvestigationOwnInitiative},
             differences_counts::DifferencesCounts,
             extra_investigation::ExtraInvestigation,
-            gsb_differences_counts::GSBDifferencesCounts,
+            gsb_differences_counts::GSBBSBDifferencesCounts,
             gsb_results::GSBResults,
             next_session_results::NextSessionResults,
             yes_no::YesNo,
@@ -752,7 +753,7 @@ mod tests {
                 invalid_votes_count: 3,
                 total_votes_cast_count: 35,
             },
-            differences_counts: GSBDifferencesCounts {
+            differences_counts: GSBBSBDifferencesCounts {
                 more_ballots_count: 1,
                 fewer_ballots_count: 0,
             },
@@ -788,7 +789,7 @@ mod tests {
                 invalid_votes_count: 0,
                 total_votes_cast_count: 58,
             },
-            differences_counts: GSBDifferencesCounts {
+            differences_counts: GSBBSBDifferencesCounts {
                 more_ballots_count: 0,
                 fewer_ballots_count: 2,
             },

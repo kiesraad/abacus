@@ -16,12 +16,14 @@ use crate::domain::{
     },
     field_path::FieldPath,
     results::{
-        count::Count, dso_first_session_results::DSOFirstSessionResults, gsb_results::GSBResults,
+        bsb_results::BSBResults, count::Count, dso_first_session_results::DSOFirstSessionResults,
+        gsb_results::GSBResults,
     },
     validate::{DataError, Validate, ValidateRoot, ValidationResults},
 };
 
 pub mod about_report;
+pub mod bsb_results;
 pub mod checks_and_corrections;
 pub mod common_polling_station_results;
 pub mod common_validation;
@@ -67,6 +69,10 @@ pub enum Results {
     /// HSB/CSB enters GSB results
     /// This contains the data entry values from Model Na 31-2.
     GSB(GSBResults),
+
+    /// Results for Briefstembureaus (BSB), counted by Nationaal briefstembureau (NBSB).
+    /// This contains data entry values from Model N 29-2
+    BSB(BSBResults),
 }
 
 pub struct CommonDifferencesCounts<'a> {
@@ -172,6 +178,9 @@ impl Results {
                     && method.is_none()
                     && !next
             }
+            Results::BSB(_) => {
+                matches!(category, CommitteeCategory::NBSB) && method.is_none() && !next
+            }
         };
 
         if correct {
@@ -189,6 +198,7 @@ impl Results {
             Results::DSONextSession(results) => &results.voters_counts,
             Results::CSONextSession(results) => &results.voters_counts,
             Results::GSB(results) => &results.voters_counts,
+            Results::BSB(_) => unreachable!("No voters counts for BSB"),
         }
     }
 
@@ -201,6 +211,7 @@ impl Results {
             Results::DSONextSession(results) => &mut results.voters_counts,
             Results::CSONextSession(results) => &mut results.voters_counts,
             Results::GSB(results) => &mut results.voters_counts,
+            Results::BSB(_) => unreachable!("No voters counts for BSB"),
         }
     }
 
@@ -212,6 +223,7 @@ impl Results {
             Results::DSONextSession(results) => &results.votes_counts,
             Results::CSONextSession(results) => &results.votes_counts,
             Results::GSB(results) => &results.votes_counts,
+            Results::BSB(results) => &results.votes_counts,
         }
     }
 
@@ -224,6 +236,7 @@ impl Results {
             Results::DSONextSession(results) => &mut results.votes_counts,
             Results::CSONextSession(results) => &mut results.votes_counts,
             Results::GSB(results) => &mut results.votes_counts,
+            Results::BSB(results) => &mut results.votes_counts,
         }
     }
 
@@ -247,6 +260,10 @@ impl Results {
                 fewer_ballots_count: &results.differences_counts.fewer_ballots_count,
             },
             Results::GSB(results) => CommonDifferencesCounts {
+                more_ballots_count: &results.differences_counts.more_ballots_count,
+                fewer_ballots_count: &results.differences_counts.fewer_ballots_count,
+            },
+            Results::BSB(results) => CommonDifferencesCounts {
                 more_ballots_count: &results.differences_counts.more_ballots_count,
                 fewer_ballots_count: &results.differences_counts.fewer_ballots_count,
             },
@@ -277,6 +294,10 @@ impl Results {
                 more_ballots_count: &mut results.differences_counts.more_ballots_count,
                 fewer_ballots_count: &mut results.differences_counts.fewer_ballots_count,
             },
+            Results::BSB(results) => CommonDifferenceCountsMut {
+                more_ballots_count: &mut results.differences_counts.more_ballots_count,
+                fewer_ballots_count: &mut results.differences_counts.fewer_ballots_count,
+            },
         }
     }
 
@@ -288,6 +309,7 @@ impl Results {
             Results::DSONextSession(results) => &results.political_group_votes,
             Results::CSONextSession(results) => &results.political_group_votes,
             Results::GSB(results) => &results.political_group_votes,
+            Results::BSB(results) => &results.political_group_votes,
         }
     }
 
@@ -300,6 +322,7 @@ impl Results {
             Results::DSONextSession(results) => &mut results.political_group_votes,
             Results::CSONextSession(results) => &mut results.political_group_votes,
             Results::GSB(results) => &mut results.political_group_votes,
+            Results::BSB(results) => &mut results.political_group_votes,
         }
     }
 
@@ -312,6 +335,7 @@ impl Results {
                 | (Results::DSONextSession(_), Results::DSONextSession(_))
                 | (Results::CSONextSession(_), Results::CSONextSession(_))
                 | (Results::GSB(_), Results::GSB(_))
+                | (Results::BSB(_), Results::BSB(_))
         )
     }
 
@@ -488,6 +512,7 @@ impl Compare for Results {
                 s.compare(f, different_fields, path)
             }
             (Results::GSB(s), Results::GSB(f)) => s.compare(f, different_fields, path),
+            // TODO: Add BSB https://github.com/kiesraad/abacus/issues/4529
             _ => {
                 different_fields.push(path.to_string());
             }
@@ -519,6 +544,7 @@ impl Validate for Results {
             }
             Results::CSONextSession(results) => results.as_common().validate(election, path),
             Results::GSB(results) => results.validate(election, path),
+            Results::BSB(_) => todo!("https://github.com/kiesraad/abacus/issues/4529"),
         }
     }
 }

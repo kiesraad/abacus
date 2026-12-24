@@ -1,5 +1,6 @@
 import { pollingStationMockData } from "@/testing/api-mocks/PollingStationMockData";
 import type {
+  BSBResults,
   ClaimDataEntryResponse,
   CommonPollingStationResults,
   DataEntryGetDifferencesResponse,
@@ -46,7 +47,10 @@ export const subCommitteeSource: DataEntrySource = {
   authority_name: "Juinen",
 };
 
-export function emptyResults(model: DataEntryModel = "CSOFirstSession"): Results {
+// TODO: Remove `Exclude` when BSB is implemented
+export function emptyResults(
+  model: DataEntryModel = "CSOFirstSession",
+): Exclude<Results, BSBResults & { model: "BSB" }> {
   const commonPollingStationResults: CommonPollingStationResults = {
     voters_counts: {
       poll_card_count: 0,

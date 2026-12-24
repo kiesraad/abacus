@@ -7217,6 +7217,40 @@
         },
         "additionalProperties": false
       },
+      "BSBResults": {
+        "type": "object",
+        "description": "BSBResults, following the fields in Model N 29-2.\n\nSee \"Model N 29-2 Proces-verbaal van de stemopneming bij een briefstembureau\" from\n[Kiesraad](https://www.kiesraad.nl/documenten/modellen/modellen/briefstembureaus/processen-verbaal-van-briefstembureaus-telling).",
+        "required": [
+          "total_admitted_voters_count",
+          "votes_counts",
+          "differences_counts",
+          "political_group_votes"
+        ],
+        "properties": {
+          "differences_counts": {
+            "$ref": "#/components/schemas/GSBBSBDifferencesCounts",
+            "description": "Differences counts (\"Verschil tussen het aantal toegelaten kiezers en het aantal getelde stembiljetten\")"
+          },
+          "political_group_votes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PoliticalGroupCandidateVotes"
+            },
+            "description": "Vote counts per list and candidate (\"Aantal stemmen per lijst en kandidaat\")"
+          },
+          "total_admitted_voters_count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Total number of admitted voters (\"Totaal aantal toegelaten kiezers\")",
+            "minimum": 0
+          },
+          "votes_counts": {
+            "$ref": "#/components/schemas/VotesCounts",
+            "description": "Votes counts (\"Aantal getelde stembiljetten\")"
+          }
+        },
+        "additionalProperties": false
+      },
       "BackupResponse": {
         "type": "object",
         "required": [
@@ -9549,7 +9583,7 @@
         },
         "additionalProperties": false
       },
-      "GSBDifferencesCounts": {
+      "GSBBSBDifferencesCounts": {
         "type": "object",
         "description": "Differences counts for GSB, part of the results.\n(1.4 \"Verschillen tussen aantal kiezers en uitgebrachte stemmen\")",
         "required": [
@@ -9675,7 +9709,7 @@
         ],
         "properties": {
           "differences_counts": {
-            "$ref": "#/components/schemas/GSBDifferencesCounts",
+            "$ref": "#/components/schemas/GSBBSBDifferencesCounts",
             "description": "Differences counts (\"Verschil tussen het aantal toegelaten kiezers en het aantal getelde stembiljetten\")"
           },
           "number_of_voters": {
@@ -11462,6 +11496,29 @@
               }
             ],
             "description": "HSB/CSB enters GSB results\nThis contains the data entry values from Model Na 31-2."
+          },
+          {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BSBResults",
+                "description": "Results for Briefstembureaus (BSB), counted by Nationaal briefstembureau (NBSB).\nThis contains data entry values from Model N 29-2"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "model"
+                ],
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "enum": [
+                      "BSB"
+                    ]
+                  }
+                }
+              }
+            ],
+            "description": "Results for Briefstembureaus (BSB), counted by Nationaal briefstembureau (NBSB).\nThis contains data entry values from Model N 29-2"
           }
         ],
         "description": "Results contains the results for a data entry\n\nThe exact type of results depends on the election counting method,\nelection committee category and whether this is the first or any subsequent data entry session."

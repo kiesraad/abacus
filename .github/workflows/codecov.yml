@@ -47,7 +47,7 @@ jobs:
           # Save cache only for main and release branches to prevent cache thrashing
           save-if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-') }}
       - name: Install Binstall
-        uses: cargo-bins/cargo-binstall@v1.29.0
+        uses: cargo-bins/cargo-binstall@v1.30.0
       - name: Install cargo-llvm-cov
         run: cargo binstall --locked cargo-llvm-cov
         env:

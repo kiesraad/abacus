@@ -153,10 +153,10 @@ Wat waren de locaties en zittingstijden?
 Geef aan hoe vaak de volgende situaties zijn voorgekomen:
 
 #grid(
-  number_box_with_cells[Twee of meer stembiljetten in een envelop],
-  number_box_with_cells[Geen stembiljet in de envelop],
-  number_box_with_cells[Stembiljet kwijtgeraakt],
-  number_box_with_cells[Geen verklaring voor het verschil]
+  number_box_with_cells(cells: 4)[Twee of meer stembiljetten in een envelop],
+  number_box_with_cells(cells: 4)[Geen stembiljet in de envelop],
+  number_box_with_cells(cells: 4)[Stembiljet kwijtgeraakt],
+  number_box_with_cells(cells: 4)[Geen verklaring voor het verschil]
 )
 
 ==== Andere verklaringen voor verschillen (geef ook het aantal keren dat het is geconstateerd):

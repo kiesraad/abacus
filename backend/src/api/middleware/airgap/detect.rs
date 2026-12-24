@@ -90,7 +90,6 @@ impl AirgapDetection {
         airgap_detection
     }
 
-    #[expect(clippy::cognitive_complexity)]
     async fn log_status_change(&self) {
         let event_result = if self.violation_detected() {
             AirGapViolationDetectedAuditData.as_audit_event()
@@ -120,7 +119,6 @@ impl AirgapDetection {
         };
     }
 
-    #[expect(clippy::cognitive_complexity)]
     async fn perform_detection(&self) {
         let was_connected = self.violation_detected();
 

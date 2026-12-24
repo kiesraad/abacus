@@ -22,7 +22,6 @@ pub enum CandidateNomination<'a, LV: ListVotes> {
 }
 
 /// Candidate nomination
-#[expect(clippy::cognitive_complexity)]
 pub(crate) fn candidate_nomination<'a, L: ListVotes>(
     input: &CandidateNominationInput<'a, L>,
     candidates_drawn: impl Iterator<

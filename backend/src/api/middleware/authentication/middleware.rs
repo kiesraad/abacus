@@ -66,7 +66,6 @@ pub(crate) async fn inject_user(
 }
 
 /// Middleware to extend the session lifetime
-#[expect(clippy::cognitive_complexity)]
 pub(crate) async fn extend_session(
     State(pool): State<SqlitePool>,
     OriginalUri(uri): OriginalUri,

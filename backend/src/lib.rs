@@ -1,4 +1,4 @@
-#![cfg_attr(test, allow(clippy::too_many_lines, clippy::cognitive_complexity))]
+#![cfg_attr(test, allow(clippy::too_many_lines))]
 
 use std::{future::Future, net::SocketAddr, pin::Pin, str::FromStr};
 

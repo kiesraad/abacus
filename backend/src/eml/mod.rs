@@ -1065,7 +1065,9 @@ impl ElectionWithPoliticalGroups {
                     data_source.eml_eligible_voter_count().unwrap_or(0)
                 }
                 crate::domain::results::Results::GSB(gsb_results) => gsb_results.number_of_voters,
-                crate::domain::results::Results::BSB(bsb_results) => bsb_results.number_of_voters,
+                crate::domain::results::Results::BSB(_) => {
+                    unreachable!("BSB has no `number_of_voters`")
+                }
             })
             .candidate_votes_count(results.votes_counts().total_votes_candidates_count)
             .rejected_votes(
@@ -1122,8 +1124,8 @@ impl ElectionWithPoliticalGroups {
                     crate::domain::results::Results::GSB(gsb_results) => {
                         gsb_results.number_of_voters
                     }
-                    crate::domain::results::Results::BSB(bsb_results) => {
-                        bsb_results.number_of_voters
+                    crate::domain::results::Results::BSB(_) => {
+                        unreachable!("BSB has no `number_of_voters`")
                     }
                 })
                 .previous_candidate_votes_count(

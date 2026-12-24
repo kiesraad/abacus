@@ -85,7 +85,7 @@ type TestVariant = {
   electionName: string;
   filename: string;
   corrigendumFilename: RegExp;
-  dataEntry: Exclude<Results, { model: "GSB" }>;
+  dataEntry: Exclude<Results, { model: "GSB" } | { model: "BSB" }>;
 };
 
 const variants: TestVariant[] = [

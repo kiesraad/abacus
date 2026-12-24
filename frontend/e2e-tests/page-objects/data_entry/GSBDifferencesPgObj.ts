@@ -1,12 +1,12 @@
 import type { Locator, Page } from "@playwright/test";
 
-import type { GSBDifferencesCounts } from "@/types/generated/openapi";
+import type { GSBBSBDifferencesCounts } from "@/types/generated/openapi";
 
 import { DataEntryBasePage } from "./DataEntryBasePgObj";
 
-export type MoreBallotsFields = Pick<GSBDifferencesCounts, "more_ballots_count">;
+export type MoreBallotsFields = Pick<GSBBSBDifferencesCounts, "more_ballots_count">;
 
-export type FewerBallotsFields = Pick<GSBDifferencesCounts, "fewer_ballots_count">;
+export type FewerBallotsFields = Pick<GSBBSBDifferencesCounts, "fewer_ballots_count">;
 
 export class GSBDifferencesPage extends DataEntryBasePage {
   readonly fieldset: Locator;
@@ -38,7 +38,7 @@ export class GSBDifferencesPage extends DataEntryBasePage {
     this.next = page.getByRole("button", { name: "Volgende" });
   }
 
-  async fillInPageAndClickNext(fields: GSBDifferencesCounts) {
+  async fillInPageAndClickNext(fields: GSBBSBDifferencesCounts) {
     await this.moreBallotsCount.fill(fields.more_ballots_count.toString());
     await this.fewerBallotsCount.fill(fields.fewer_ballots_count.toString());
 

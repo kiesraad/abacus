@@ -12,7 +12,8 @@
     "DSOFirstSession": "2.3",
     "CSOFirstSession": "B1-3.3",
     "DSONextSession": "2.3",
-    "CSONextSession": "B1-2.3"
+    "CSONextSession": "B1-2.3",
+    "BSB": "2.3.1"
   },
   "differences_counts": {
     "more_ballots_count": {
@@ -20,14 +21,16 @@
       "CSOFirstSession": "Aantal méér getelde stemmen",
       "DSONextSession": "Aantal méér getelde stemmen",
       "CSONextSession": "Aantal méér getelde stemmen",
-      "GSB": "Totaal aantal méér getelde stemmen"
+      "GSB": "Totaal aantal méér getelde stemmen",
+      "BSB": "Totaal aantal méér getelde stemmen"
     },
     "fewer_ballots_count": {
       "CSOFirstSession": "Aantal minder getelde stemmen",
       "DSOFirstSession": "Aantal minder getelde stemmen",
       "CSONextSession": "Aantal minder getelde stemmen",
       "DSONextSession": "Aantal minder getelde stemmen",
-      "GSB": "Totaal aantal minder getelde stemmen"
+      "GSB": "Totaal aantal minder getelde stemmen",
+      "BSB": "Totaal aantal minder getelde stemmen"
     }
   },
   "compare_votes_cast_admitted_voters": {

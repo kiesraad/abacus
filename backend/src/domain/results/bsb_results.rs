@@ -8,14 +8,11 @@ use crate::domain::results::{
 
 /// BSBResults, following the fields in Model N 29-2.
 ///
-/// See Model N 29-2 Proces-verbaal van de stemopneming bij een briefstembureau" from
-/// [Rijksoverheid](https://www.rijksoverheid.nl/documenten/2023/09/14/model-n-29-2-proces-verbaal-van-de-stemopneming-bij-een-briefstembureau).
+/// See "Model N 29-2 Proces-verbaal van de stemopneming bij een briefstembureau" from
+/// [Kiesraad](https://www.kiesraad.nl/documenten/modellen/modellen/briefstembureaus/processen-verbaal-van-briefstembureaus-telling).
 #[derive(Serialize, Deserialize, ToSchema, Clone, Debug, Default, PartialEq, Eq, Hash)]
 #[serde(deny_unknown_fields)]
 pub struct BSBResults {
-    /// Number of voters ("Kiesgerechtigden")
-    #[schema(value_type = u32)]
-    pub number_of_voters: Count,
     /// Total number of admitted voters ("Totaal aantal toegelaten kiezers")
     #[schema(value_type = u32)]
     pub total_admitted_voters_count: Count,

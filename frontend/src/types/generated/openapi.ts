@@ -656,14 +656,12 @@ export interface AuditLogUser {
 /**
  * BSBResults, following the fields in Model N 29-2.
  *
- * See Model N 29-2 Proces-verbaal van de stemopneming bij een briefstembureau" from
- * [Rijksoverheid](https://www.rijksoverheid.nl/documenten/2023/09/14/model-n-29-2-proces-verbaal-van-de-stemopneming-bij-een-briefstembureau).
+ * See "Model N 29-2 Proces-verbaal van de stemopneming bij een briefstembureau" from
+ * [Kiesraad](https://www.kiesraad.nl/documenten/modellen/modellen/briefstembureaus/processen-verbaal-van-briefstembureaus-telling).
  */
 export interface BSBResults {
   /** Differences counts ("Verschil tussen het aantal toegelaten kiezers en het aantal getelde stembiljetten") */
   differences_counts: GSBBSBDifferencesCounts;
-  /** Number of voters ("Kiesgerechtigden") */
-  number_of_voters: number;
   /** Vote counts per list and candidate ("Aantal stemmen per lijst en kandidaat") */
   political_group_votes: PoliticalGroupCandidateVotes[];
   /** Total number of admitted voters ("Totaal aantal toegelaten kiezers") */

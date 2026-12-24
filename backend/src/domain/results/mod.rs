@@ -512,6 +512,7 @@ impl Compare for Results {
                 s.compare(f, different_fields, path)
             }
             (Results::GSB(s), Results::GSB(f)) => s.compare(f, different_fields, path),
+            // TODO: Add BSB https://github.com/kiesraad/abacus/issues/4529
             _ => {
                 different_fields.push(path.to_string());
             }

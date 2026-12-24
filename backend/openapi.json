@@ -7199,9 +7199,8 @@
       },
       "BSBResults": {
         "type": "object",
-        "description": "BSBResults, following the fields in Model N 29-2.\n\nSee Model N 29-2 Proces-verbaal van de stemopneming bij een briefstembureau\" from\n[Rijksoverheid](https://www.rijksoverheid.nl/documenten/2023/09/14/model-n-29-2-proces-verbaal-van-de-stemopneming-bij-een-briefstembureau).",
+        "description": "BSBResults, following the fields in Model N 29-2.\n\nSee \"Model N 29-2 Proces-verbaal van de stemopneming bij een briefstembureau\" from\n[Kiesraad](https://www.kiesraad.nl/documenten/modellen/modellen/briefstembureaus/processen-verbaal-van-briefstembureaus-telling).",
         "required": [
-          "number_of_voters",
           "total_admitted_voters_count",
           "votes_counts",
           "differences_counts",
@@ -7211,12 +7210,6 @@
           "differences_counts": {
             "$ref": "#/components/schemas/GSBBSBDifferencesCounts",
             "description": "Differences counts (\"Verschil tussen het aantal toegelaten kiezers en het aantal getelde stembiljetten\")"
-          },
-          "number_of_voters": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Number of voters (\"Kiesgerechtigden\")",
-            "minimum": 0
           },
           "political_group_votes": {
             "type": "array",

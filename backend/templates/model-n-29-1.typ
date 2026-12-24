@@ -92,7 +92,7 @@ Wat waren de locaties en zittingstijden?
 #emph_block[
   *Let op*: Alleen in te vullen op de laatste zittingsdag
   #v(0.5em)
-  #block(width: 100%, [Het proces-verbaal moet worden ondertekend door alle aanwezige leden. Bij het #location_type zijn dit er 5.])
+  #block(width: 100%, [Het proces-verbaal moet worden ondertekend door alle aanwezige leden. Bij het #location_type zijn dit er minimaal 5.])
 ]
 #v(1em)
 #textbox[Datum en (lokale) tijd:][Plaats:]
@@ -101,6 +101,6 @@ Wat waren de locaties en zittingstijden?
 
 #textbox[Naam:][Handtekening:]
 
-#signing_form_label[De andere leden van het #location_type:]
+#signing_form_label[Andere leden van het #location_type:]
 
 #stack(spacing: 0.5em, ..range(0, 7).map(_ => textbox[Naam:][Handtekening:]))

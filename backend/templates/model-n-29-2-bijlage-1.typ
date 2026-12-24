@@ -27,7 +27,7 @@
 #emph_block[Deze bijlage heeft betrekking op de volgende zitting van het #location_type:]
 
 #empty_table(
-  columns: (11em, 11em, 1fr, 1fr),
+  columns: (11em, 11em, 14em, 1fr),
   headers: ("Datum", "Lokale tijd van - tot", "Plaats", "Locatie"),
   values: ("", "-", "", ""),
   rows: 1,

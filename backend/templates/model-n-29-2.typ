@@ -164,7 +164,7 @@ Geef aan hoe vaak de volgende situaties zijn voorgekomen:
 
 == Extra controles: toelichting briefstembureau <extra_checks>
 
-Het briefstembureau kan tijdens de zitting extra controles uitvoeren, bijvoorbeeld de stemmen gedeeltelijk hertellen. Welke extra controles het briefstembureau heeft uitgevoerd en de reden daarvan kan het briefstembureau toelichten in bijlage 2 bij dit proces-verbaal. Het geven van een toelichting is niet verplicht.
+Het briefstembureau kan tijdens de zitting _extra_ controles uitvoeren, bijvoorbeeld de stemmen gedeeltelijk hertellen. Welke extra controles het briefstembureau heeft uitgevoerd en de reden daarvan kan het briefstembureau toelichten in bijlage 2 bij dit proces-verbaal. Het geven van een toelichting is niet verplicht.
 
 #emph_block[Heeft het briefstembureau tijdens de zitting extra controles uitgevoerd?]
 
@@ -195,7 +195,7 @@ Het briefstembureau kan tijdens de zitting extra controles uitvoeren, bijvoorbee
 #emph_block[
   *Let op*: Alleen in te vullen op de laatste zittingsdag
   #v(0.5em)
-  #block(width: 100%, [Het proces-verbaal moet worden ondertekend door alle aanwezige leden. Bij het #location_type zijn dit er 5.])
+  #block(width: 100%, [Het proces-verbaal moet worden ondertekend door alle aanwezige leden. Bij het #location_type zijn dit er minimaal 5.])
 ]
 #v(1em)
 #textbox[Datum en (lokale) tijd:][Plaats:]
@@ -204,6 +204,6 @@ Het briefstembureau kan tijdens de zitting extra controles uitvoeren, bijvoorbee
 
 #textbox[Naam:][Handtekening:]
 
-#signing_form_label[De andere leden van het #location_type:]
+#signing_form_label[Andere leden van het #location_type:]
 
 #stack(spacing: 0.5em, ..range(0, 7).map(_ => textbox[Naam:][Handtekening:]))

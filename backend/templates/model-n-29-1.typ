@@ -18,8 +18,8 @@
 #set heading(numbering: none)
 
 #title_page(
-  [#input.polling_station.name],
   [#header-right],
+  [#input.polling_station.name],
   [#get_election_title(input.election), #format_date(input.election.election_date)],
   [
     Verslag van de stemming – Model N 29-1

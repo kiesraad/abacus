@@ -18,8 +18,8 @@
 #set heading(numbering: none)
 
 #title_page(
-  [#input.polling_station.name],
   [#header-right],
+  [#input.polling_station.name],
   [#get_election_title(input.election), #format_date(input.election.election_date)],
   [
     Verslag en telresultaten per lijst en kandidaat – Model N 29-2
@@ -136,7 +136,7 @@ Wat waren de locaties en zittingstijden?
 
 #box(inset: (left: 3em, bottom: 1em), empty_letterbox(
   "I",
-  cells: 3,
+  cells: 4,
   light: false,
 )[Aantal méér getelde stemmen (bereken: H _min_ D)])
 
@@ -144,7 +144,7 @@ Wat waren de locaties en zittingstijden?
 
 #box(inset: (left: 3em, bottom: 1em), empty_letterbox(
   "J",
-  cells: 3,
+  cells: 4,
   light: false,
 )[Aantal minder getelde stemmen (bereken: D _min_ H)])
 

@@ -152,11 +152,11 @@
             {
               "candidate": {
                 "number": 4,
-                "initials": "D.S.",
-                "last_name_prefix": "de",
-                "last_name": "Vegt",
-                "locality": "Hovenerwoud",
-                "gender": "Male"
+                "initials": "E.",
+                "first_name": "Eelko",
+                "last_name": "Wolvenkampenaar-van-Binnenmaas",
+                "locality": "Hoek van Zoom",
+                "gender": "Female"
               },
               "votes": 2505,
               "previous_votes": 2505
@@ -164,11 +164,11 @@
             {
               "candidate": {
                 "number": 5,
-                "initials": "T.Y.",
-                "last_name_prefix": "de",
-                "last_name": "Vegt",
-                "locality": "'s-Gravenveen",
-                "gender": "Female"
+                "initials": "N.T.U.H.Q.",
+                "first_name": "Nikky",
+                "last_name": "Zoutelandenberg-van-de-Zuiderzee",
+                "locality": "Sluisdam",
+                "gender": "Male"
               },
               "votes": 1934,
               "previous_votes": 1934
@@ -176,10 +176,11 @@
             {
               "candidate": {
                 "number": 6,
-                "initials": "J.",
-                "last_name": "Prakken",
+                "initials": "B.",
+                "first_name": "Bart",
+                "last_name": "Schimmelpenninck-van-Kleef-Op-’t-Veen",
                 "locality": "Eksterlo",
-                "gender": "Male"
+                "gender": "X"
               },
               "votes": 1520,
               "previous_votes": 1520
@@ -187,11 +188,11 @@
             {
               "candidate": {
                 "number": 7,
-                "initials": "S.",
-                "last_name_prefix": "van de",
-                "last_name": "Kerkhof",
-                "locality": "Middelgein",
-                "gender": "Female"
+                "initials": "M.",
+                "first_name": "Madelène",
+                "last_name": "Kroonenberghen-van-de-Molensluis-Polderwaard",
+                "locality": "Hoek van Zoom",
+                "gender": "X"
               },
               "votes": 1318,
               "previous_votes": 1318
@@ -199,9 +200,11 @@
             {
               "candidate": {
                 "number": 8,
-                "initials": "Z.O.",
-                "last_name": "Brienen",
-                "locality": "Lekkum",
+                "initials": "H.Z.",
+                "first_name": "Henk",
+                "last_name_prefix": "van der",
+                "last_name": "Broekhuizenboschdijk-op-den-Houteneind",
+                "locality": "Eksterlo",
                 "gender": "Female"
               },
               "votes": 1124,
@@ -210,9 +213,10 @@
             {
               "candidate": {
                 "number": 9,
-                "initials": "M.P.",
-                "last_name": "Groenen",
-                "locality": "Middelgein",
+                "initials": "L.D.Y.",
+                "first_name": "Leontien",
+                "last_name": "Stroopwafelbergen-de-Roomboterhoek-van-Ouderwaterveen",
+                "locality": "Sluisdam",
                 "gender": "X"
               },
               "votes": 998,
@@ -222,10 +226,11 @@
               "candidate": {
                 "number": 10,
                 "initials": "R.",
-                "last_name_prefix": "van de",
-                "last_name": "Kerkhof",
-                "locality": "Lekkum",
-                "gender": "Female"
+                "first_name": "Renso",
+                "last_name_prefix": "van",
+                "last_name": "Hogeboom-Bakkersvlietermeerwaard-op-den-Kaasakkerdijk",
+                "locality": "Middelgein",
+                "gender": "Male"
               },
               "votes": 898,
               "previous_votes": 898
@@ -233,10 +238,11 @@
             {
               "candidate": {
                 "number": 11,
-                "initials": "G.",
-                "last_name": "Hoogstraten",
-                "locality": "Heemdamseburg",
-                "gender": "Male"
+                "initials": "S.",
+                "first_name": "Silvana",
+                "last_name": "Vanmechelenhoutberghenschegracht-de-Groeneveldendam",
+                "locality": "Huisden",
+                "gender": "Female"
               },
               "votes": 822,
               "previous_votes": 822
@@ -244,10 +250,12 @@
             {
               "candidate": {
                 "number": 12,
-                "initials": "B.",
-                "last_name": "Katsma",
-                "locality": "Bloemstede",
-                "gender": "Male"
+                "initials": "S.T.X.",
+                "first_name": "Salomon",
+                "last_name_prefix": "van den",
+                "last_name": "Scheurkalverdijkerwaarderveldspolder-onder-de-Bomen-des-Hemelwaters",
+                "locality": "Hoek van Zoom",
+                "gender": "X"
               },
               "votes": 744,
               "previous_votes": 744
@@ -255,10 +263,12 @@
             {
               "candidate": {
                 "number": 13,
-                "initials": "X.",
-                "last_name": "Titulaer",
-                "locality": "Hovenerwoud",
-                "gender": "X"
+                "initials": "G.O.U.D.K.A.A.S.",
+                "first_name": "Gerrit",
+                "last_name_prefix": "ter",
+                "last_name": "Hogevleeschschraapmachineringsveldstradammerdammevaartdijkerbosch-aan-de-Groote-Zuiderpolder-achter-de-Windmolenkade-tussen-de-Kaasfabriek-en-de-Stroopwafelbrug-van-Oudekerk-aan-den-Amsteldam",
+                "locality": "Nieuwdorp-Overmeerschehoutkade",
+                "gender": "Male"
               },
               "votes": 684,
               "previous_votes": 684

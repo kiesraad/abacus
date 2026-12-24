@@ -703,10 +703,13 @@
         table.hline(stroke: 1pt + black),
         ..for cv in column.votes {
           let previous_votes = if with_previous_votes { cv.previous_votes } else { none }
-
-
+          let candidate_name_width = if with_previous_votes {
+              190pt
+            } else {
+              if corrected_cells == 4 { 280pt } else { 240pt }
+            }
           (
-            table.cell(align: horizon, text(top-edge: 5pt, size: 7pt, hyphenate: true, truncate(candidate_name(cv.candidate), 500pt - (corrected_cells * 52pt)))),
+            table.cell(align: horizon, text(top-edge: 5pt, size: 7pt, hyphenate: true, truncate(candidate_name(cv.candidate), candidate_name_width))),
             table.cell(fill: luma(213), align: center + horizon, text(
               number-width: "tabular",
               weight: "bold",

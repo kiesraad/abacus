@@ -27,7 +27,7 @@ use crate::{
         results::{Results, gsb_results::GSBResults},
         sub_committee::{SubCommitteeFirstSession, SubCommitteeId},
     },
-    eml::{EMLImportError, RedactedEmlHash},
+    eml::{EMLImportError, EmlHashChunks, RedactedEmlHash},
     error::ErrorReference,
     infra::audit_log::{AsAuditEvent, AuditEventLevel, AuditEventType, AuditService},
     repository::{
@@ -72,7 +72,7 @@ impl AsAuditEvent for DataEntryImportedAuditData {
 pub struct DataEntryImportValidateRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[schema(value_type = Option<Vec<String>>, nullable = false)]
-    pub hash: Option<[String; crate::eml::hash::CHUNK_COUNT]>,
+    pub hash: Option<EmlHashChunks>,
     #[schema(value_type = String, format = Binary)]
     pub data: Vec<u8>,
 }
@@ -88,7 +88,8 @@ impl<S: Send + Sync> FromRequest<S> for DataEntryImportValidateRequest {
 
 #[derive(Debug, ToSchema)]
 pub struct DataEntryImportRequest {
-    pub hash: [String; crate::eml::hash::CHUNK_COUNT],
+    #[schema(value_type = Vec<String>)]
+    pub hash: EmlHashChunks,
     #[schema(value_type = String, format = Binary)]
     pub data: Vec<u8>,
 }
@@ -107,7 +108,7 @@ impl<S: Send + Sync> FromRequest<S> for DataEntryImportRequest {
 async fn read_form_data<S: Send + Sync>(
     request: Request,
     state: &S,
-) -> Result<(Option<[String; crate::eml::hash::CHUNK_COUNT]>, Vec<u8>), APIError> {
+) -> Result<(Option<EmlHashChunks>, Vec<u8>), APIError> {
     let mut multipart = Multipart::from_request(request, state).await?;
     let mut hash = None;
     let mut data = None;
@@ -293,7 +294,7 @@ async fn validate_import(
     user: &User,
     election_id: ElectionId,
     zip_data: Vec<u8>,
-    hash: Option<&[String; crate::eml::hash::CHUNK_COUNT]>,
+    hash: Option<&EmlHashChunks>,
 ) -> Result<ValidatedImport, APIError> {
     let election = election_repo::get(conn, election_id).await?;
     user.role().is_authorized(election.committee_category)?;

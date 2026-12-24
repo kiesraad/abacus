@@ -7275,61 +7275,18 @@
         "additionalProperties": false
       },
       "CSBElectionCreationRequest": {
-        "type": "object",
-        "required": [
-          "election_hash",
-          "election_data",
-          "candidate_hash",
-          "candidate_data"
-        ],
-        "properties": {
-          "candidate_data": {
-            "type": "string"
-          },
-          "candidate_hash": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "election_data": {
-            "type": "string"
-          },
-          "election_hash": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ElectionImportFiles"
           }
-        },
-        "additionalProperties": false
+        ]
       },
       "CSBElectionCreationValidateRequest": {
-        "type": "object",
-        "required": [
-          "election_data"
-        ],
-        "properties": {
-          "candidate_data": {
-            "type": "string"
-          },
-          "candidate_hash": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "election_data": {
-            "type": "string"
-          },
-          "election_hash": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ElectionImportValidateFiles"
           }
-        },
-        "additionalProperties": false
+        ]
       },
       "CSBElectionDefinitionValidateResponse": {
         "type": "object",
@@ -9162,6 +9119,63 @@
         "format": "int32",
         "minimum": 0
       },
+      "ElectionImportFiles": {
+        "type": "object",
+        "description": "Election definition and candidate list of an import request, with user-entered hashes",
+        "required": [
+          "election_hash",
+          "election_data",
+          "candidate_hash",
+          "candidate_data"
+        ],
+        "properties": {
+          "candidate_data": {
+            "type": "string"
+          },
+          "candidate_hash": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "election_data": {
+            "type": "string"
+          },
+          "election_hash": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ElectionImportValidateFiles": {
+        "type": "object",
+        "description": "Election definition and optional candidate list of a validate request.\n\nBoth hashes are optional because the user enters them only after uploading\nthe data for validation.",
+        "required": [
+          "election_data"
+        ],
+        "properties": {
+          "candidate_data": {
+            "type": "string"
+          },
+          "candidate_hash": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "election_data": {
+            "type": "string"
+          },
+          "election_hash": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "ElectionListResponse": {
         "type": "object",
         "description": "Election list response\n\nAlso includes a list of the current committee session for each election.\nDoes not include the candidate list (political groups) to keep the response size small.",
@@ -9559,141 +9573,95 @@
         "additionalProperties": false
       },
       "GSBElectionCreationRequest": {
-        "type": "object",
-        "required": [
-          "election_hash",
-          "election_data",
-          "candidate_hash",
-          "candidate_data",
-          "counting_method",
-          "number_of_voters"
-        ],
-        "properties": {
-          "candidate_data": {
-            "type": "string"
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ElectionImportFiles"
           },
-          "candidate_hash": {
-            "type": "array",
-            "items": {
-              "type": "string"
+          {
+            "$ref": "#/components/schemas/PollingStationImportFile"
+          },
+          {
+            "type": "object",
+            "required": [
+              "counting_method",
+              "number_of_voters"
+            ],
+            "properties": {
+              "counting_method": {
+                "$ref": "#/components/schemas/VoteCountingMethod"
+              },
+              "number_of_voters": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0
+              },
+              "selected_region": {
+                "$ref": "#/components/schemas/RegionKey"
+              }
             }
-          },
-          "counting_method": {
-            "$ref": "#/components/schemas/VoteCountingMethod"
-          },
-          "election_data": {
-            "type": "string"
-          },
-          "election_hash": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "number_of_voters": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 0
-          },
-          "polling_station_data": {
-            "type": "string"
-          },
-          "polling_station_file_name": {
-            "type": "string"
-          },
-          "selected_region": {
-            "$ref": "#/components/schemas/RegionKey"
           }
-        },
-        "additionalProperties": false
+        ]
       },
       "GSBElectionCreationValidateRequest": {
-        "type": "object",
-        "required": [
-          "election_data"
-        ],
-        "properties": {
-          "candidate_data": {
-            "type": "string"
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ElectionImportValidateFiles"
           },
-          "candidate_hash": {
-            "type": "array",
-            "items": {
-              "type": "string"
+          {
+            "$ref": "#/components/schemas/PollingStationImportFile"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "counting_method": {
+                "$ref": "#/components/schemas/VoteCountingMethod"
+              },
+              "number_of_voters": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0
+              },
+              "selected_region": {
+                "$ref": "#/components/schemas/RegionKey"
+              }
             }
-          },
-          "counting_method": {
-            "$ref": "#/components/schemas/VoteCountingMethod"
-          },
-          "election_data": {
-            "type": "string"
-          },
-          "election_hash": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "number_of_voters": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 0
-          },
-          "polling_station_data": {
-            "type": "string"
-          },
-          "polling_station_file_name": {
-            "type": "string"
-          },
-          "selected_region": {
-            "$ref": "#/components/schemas/RegionKey"
           }
-        },
-        "additionalProperties": false
+        ]
       },
       "GSBElectionDefinitionValidateResponse": {
-        "type": "object",
-        "required": [
-          "hash",
-          "election",
-          "number_of_voters",
-          "gsb_list"
-        ],
-        "properties": {
-          "election": {
-            "$ref": "#/components/schemas/NewElection"
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PollingStationFileValidateResponse"
           },
-          "gsb_list": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RegionDetails"
-            }
-          },
-          "hash": {
-            "$ref": "#/components/schemas/RedactedEmlHash"
-          },
-          "hsb_list": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RegionDetails"
-            }
-          },
-          "number_of_voters": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 0
-          },
-          "polling_station_definition_matches_election": {
-            "type": "boolean"
-          },
-          "polling_stations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PollingStationRequest"
+          {
+            "type": "object",
+            "required": [
+              "hash",
+              "election",
+              "gsb_list"
+            ],
+            "properties": {
+              "election": {
+                "$ref": "#/components/schemas/NewElection"
+              },
+              "gsb_list": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RegionDetails"
+                }
+              },
+              "hash": {
+                "$ref": "#/components/schemas/RedactedEmlHash"
+              },
+              "hsb_list": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RegionDetails"
+                }
+              }
             }
           }
-        },
-        "additionalProperties": false
+        ]
       },
       "GSBResults": {
         "type": "object",
@@ -9880,67 +9848,34 @@
         }
       },
       "HSBElectionCreationRequest": {
-        "type": "object",
-        "required": [
-          "election_hash",
-          "election_data",
-          "candidate_hash",
-          "candidate_data"
-        ],
-        "properties": {
-          "candidate_data": {
-            "type": "string"
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ElectionImportFiles"
           },
-          "candidate_hash": {
-            "type": "array",
-            "items": {
-              "type": "string"
+          {
+            "type": "object",
+            "properties": {
+              "selected_region": {
+                "$ref": "#/components/schemas/RegionKey"
+              }
             }
-          },
-          "election_data": {
-            "type": "string"
-          },
-          "election_hash": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "selected_region": {
-            "$ref": "#/components/schemas/RegionKey"
           }
-        },
-        "additionalProperties": false
+        ]
       },
       "HSBElectionCreationValidateRequest": {
-        "type": "object",
-        "required": [
-          "election_data"
-        ],
-        "properties": {
-          "candidate_data": {
-            "type": "string"
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ElectionImportValidateFiles"
           },
-          "candidate_hash": {
-            "type": "array",
-            "items": {
-              "type": "string"
+          {
+            "type": "object",
+            "properties": {
+              "selected_region": {
+                "$ref": "#/components/schemas/RegionKey"
+              }
             }
-          },
-          "election_data": {
-            "type": "string"
-          },
-          "election_hash": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "selected_region": {
-            "$ref": "#/components/schemas/RegionKey"
           }
-        },
-        "additionalProperties": false
+        ]
       },
       "HSBElectionDefinitionValidateResponse": {
         "type": "object",
@@ -10535,115 +10470,69 @@
         "additionalProperties": false
       },
       "NBSBElectionCreationRequest": {
-        "type": "object",
-        "required": [
-          "election_hash",
-          "election_data",
-          "candidate_hash",
-          "candidate_data",
-          "number_of_voters"
-        ],
-        "properties": {
-          "candidate_data": {
-            "type": "string"
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ElectionImportFiles"
           },
-          "candidate_hash": {
-            "type": "array",
-            "items": {
-              "type": "string"
+          {
+            "$ref": "#/components/schemas/PollingStationImportFile"
+          },
+          {
+            "type": "object",
+            "required": [
+              "number_of_voters"
+            ],
+            "properties": {
+              "number_of_voters": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0
+              }
             }
-          },
-          "election_data": {
-            "type": "string"
-          },
-          "election_hash": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "number_of_voters": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 0
-          },
-          "polling_station_data": {
-            "type": "string"
-          },
-          "polling_station_file_name": {
-            "type": "string"
           }
-        },
-        "additionalProperties": false
+        ]
       },
       "NBSBElectionCreationValidateRequest": {
-        "type": "object",
-        "required": [
-          "election_data"
-        ],
-        "properties": {
-          "candidate_data": {
-            "type": "string"
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ElectionImportValidateFiles"
           },
-          "candidate_hash": {
-            "type": "array",
-            "items": {
-              "type": "string"
+          {
+            "$ref": "#/components/schemas/PollingStationImportFile"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "number_of_voters": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0
+              }
             }
-          },
-          "election_data": {
-            "type": "string"
-          },
-          "election_hash": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "number_of_voters": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 0
-          },
-          "polling_station_data": {
-            "type": "string"
-          },
-          "polling_station_file_name": {
-            "type": "string"
           }
-        },
-        "additionalProperties": false
+        ]
       },
       "NBSBElectionDefinitionValidateResponse": {
-        "type": "object",
-        "required": [
-          "hash",
-          "election",
-          "number_of_voters"
-        ],
-        "properties": {
-          "election": {
-            "$ref": "#/components/schemas/NewElection"
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PollingStationFileValidateResponse"
           },
-          "hash": {
-            "$ref": "#/components/schemas/RedactedEmlHash"
-          },
-          "number_of_voters": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 0
-          },
-          "polling_station_definition_matches_election": {
-            "type": "boolean"
-          },
-          "polling_stations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PollingStationRequest"
+          {
+            "type": "object",
+            "required": [
+              "hash",
+              "election"
+            ],
+            "properties": {
+              "election": {
+                "$ref": "#/components/schemas/NewElection"
+              },
+              "hash": {
+                "$ref": "#/components/schemas/RedactedEmlHash"
+              }
             }
           }
-        },
-        "additionalProperties": false
+        ]
       },
       "NewElection": {
         "type": "object",
@@ -10932,6 +10821,30 @@
           }
         }
       },
+      "PollingStationFileValidateResponse": {
+        "type": "object",
+        "description": "Result of validating the optional polling station file of a GSB or NBSB election",
+        "required": [
+          "number_of_voters"
+        ],
+        "properties": {
+          "number_of_voters": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The user-entered number of voters, otherwise the one from the polling station file",
+            "minimum": 0
+          },
+          "polling_station_definition_matches_election": {
+            "type": "boolean"
+          },
+          "polling_stations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PollingStationRequest"
+            }
+          }
+        }
+      },
       "PollingStationFirstSession": {
         "allOf": [
           {
@@ -11006,6 +10919,18 @@
         "type": "integer",
         "format": "int32",
         "minimum": 0
+      },
+      "PollingStationImportFile": {
+        "type": "object",
+        "description": "Optional polling station file of a GSB or NBSB validate or import request",
+        "properties": {
+          "polling_station_data": {
+            "type": "string"
+          },
+          "polling_station_file_name": {
+            "type": "string"
+          }
+        }
       },
       "PollingStationInvestigation": {
         "type": "object",

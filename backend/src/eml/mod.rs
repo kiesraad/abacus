@@ -38,7 +38,7 @@ use eml_nl::{
     },
 };
 pub use error::EMLImportError;
-pub use hash::{EmlHash, RedactedEmlHash};
+pub use hash::{EmlHash, EmlHashChunks, RedactedEmlHash};
 
 use crate::{
     domain::{

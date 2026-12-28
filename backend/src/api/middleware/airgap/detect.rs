@@ -144,6 +144,7 @@ impl AirgapDetection {
     }
 
     /// Detects if the system is in an airgap by attempting to connect to IPv4, IPv6 addresses and performing DNS lookups
+    #[expect(clippy::excessive_nesting)]
     async fn is_connected(&self) -> bool {
         let first_check = self.get_last_check().is_none();
         let mut set = JoinSet::new();

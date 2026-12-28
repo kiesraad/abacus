@@ -1641,6 +1641,7 @@ pub(crate) mod tests {
             ///     with 1 seat left.  
             /// Option 2 is picked, completing the apportionment
             #[test]
+            #[expect(clippy::excessive_nesting)]
             fn test_triggering_1st_round_unique_highest_average_assignment_with_same_averages() {
                 let mut input = seat_assignment_fixture_with_given_list_numbers_and_candidate_votes(
                     3,

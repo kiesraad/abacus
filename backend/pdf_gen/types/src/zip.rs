@@ -191,6 +191,7 @@ mod tests {
 
     /// Checks that writing stops when the receiving end is dropped.
     #[tokio::test]
+    #[expect(clippy::excessive_nesting)]
     async fn zip_response_stops_writing_when_connection_closes() {
         use tokio::time::{Duration, sleep};
 

@@ -1197,6 +1197,7 @@ impl ElectionWithPoliticalGroups {
             .build()
     }
 
+    #[expect(clippy::excessive_nesting)]
     fn as_eml_result_contest(
         &self,
         nominations: &CandidateNominationDetails<PoliticalGroupCandidateVotes>,

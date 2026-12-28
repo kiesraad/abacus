@@ -244,7 +244,8 @@ function DSONextSessionDownloadSection({ election }: DownloadSectionProps) {
   );
 }
 
-function NBSBFirstSessionDownloadSection({ election }: DownloadSectionProps) {
+function NBSBFirstSessionDownloadSection({ election, numberOfPollingStations }: DownloadSectionProps) {
+  const [showMissingPollingStationsModal, setShowMissingPollingStationsModal] = useState(false);
   return (
     <div id="NBSB-first-session-download-section" className="mt-xl">
       <h3 className={cls.tableTitle}>{t("election_management.empty_documents_first_session")}</h3>
@@ -257,7 +258,11 @@ function NBSBFirstSessionDownloadSection({ election }: DownloadSectionProps) {
           <Table.ClickRow
             downloadIcon
             onClick={() => {
-              directDownload(`/api/elections/${election.id}/download_n_29_1`);
+              if (numberOfPollingStations === 0) {
+                setShowMissingPollingStationsModal(true);
+              } else {
+                directDownload(`/api/elections/${election.id}/download_n_29_1`);
+              }
             }}
           >
             <Table.Cell>N 29-1</Table.Cell>
@@ -266,7 +271,11 @@ function NBSBFirstSessionDownloadSection({ election }: DownloadSectionProps) {
           <Table.ClickRow
             downloadIcon
             onClick={() => {
-              directDownload(`/api/elections/${election.id}/download_n_29_2`);
+              if (numberOfPollingStations === 0) {
+                setShowMissingPollingStationsModal(true);
+              } else {
+                directDownload(`/api/elections/${election.id}/download_n_29_2`);
+              }
             }}
           >
             <Table.Cell>N 29-2</Table.Cell>
@@ -274,6 +283,14 @@ function NBSBFirstSessionDownloadSection({ election }: DownloadSectionProps) {
           </Table.ClickRow>
         </Table.Body>
       </Table>
+      {showMissingPollingStationsModal && (
+        <MissingPollingStationsModal
+          to="polling-stations"
+          onClose={() => {
+            setShowMissingPollingStationsModal(false);
+          }}
+        />
+      )}
     </div>
   );
 }

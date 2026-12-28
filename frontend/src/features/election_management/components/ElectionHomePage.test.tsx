@@ -1216,7 +1216,12 @@ describe("ElectionHomePage", () => {
       rowIndex: number;
       role: Role;
       endpoint: ELECTION_DOWNLOAD_N_29_1_REQUEST_PATH | ELECTION_DOWNLOAD_N_29_2_REQUEST_PATH;
-    }[])("Clicking download $model works for $role", async ({ model, rowIndex, role, endpoint }) => {
+    }[])("Does not show modal on clicking download $model when polling stations exist for $role", async ({
+      model,
+      rowIndex,
+      role,
+      endpoint,
+    }) => {
       const user = userEvent.setup();
       const electionDataFirstSession = getNBSBElectionMockData();
       const directDownload = vi.spyOn(download, "directDownload").mockImplementation(() => {});
@@ -1242,6 +1247,75 @@ describe("ElectionHomePage", () => {
 
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
       expect(directDownload).toHaveBeenCalledExactlyOnceWith(endpoint);
+    });
+
+    test.each([
+      {
+        model: ["N 29-1", "Processen-verbaal per briefstembureau (stemming)"].join(""),
+        rowIndex: 1,
+        role: "coordinator_nbsb",
+      },
+      {
+        model: ["N 29-2", "Processen-verbaal per briefstembureau (telling)"].join(""),
+        rowIndex: 2,
+        role: "coordinator_nbsb",
+      },
+      {
+        model: ["N 29-1", "Processen-verbaal per briefstembureau (stemming)"].join(""),
+        rowIndex: 1,
+        role: "administrator",
+      },
+      {
+        model: ["N 29-2", "Processen-verbaal per briefstembureau (telling)"].join(""),
+        rowIndex: 2,
+        role: "administrator",
+      },
+    ] satisfies {
+      model: string;
+      rowIndex: number;
+      role: Role;
+    }[])("Shows modal on clicking download $model when polling stations missing for $role", async ({
+      model,
+      rowIndex,
+      role,
+    }) => {
+      const user = userEvent.setup();
+      const electionDataFirstSession = getNBSBElectionMockData();
+      electionDataFirstSession.polling_stations = [];
+      vi.spyOn(ReactRouter, "useNavigate").mockImplementation(() => navigate);
+      server.use(
+        http.get("/api/elections/8", () =>
+          HttpResponse.json(electionDataFirstSession satisfies ElectionDetailsResponse, { status: 200 }),
+        ),
+      );
+
+      await renderNBSBPage(role);
+
+      expect(
+        await screen.findByRole("heading", { level: 3, name: "Lege processen-verbaal voor deze verkiezing" }),
+      ).toBeVisible();
+      const downloadSection = screen.getByTestId("NBSB-first-session-download-section");
+      expect(downloadSection).toBeVisible();
+      const table = within(downloadSection).getByRole("table");
+      const rows = within(table).getAllByRole("row");
+      const row = rows[rowIndex]!;
+      expect(row).toHaveTextContent(model);
+      await user.click(row);
+
+      const modal = await screen.findByRole("dialog");
+      expect(modal).toBeVisible();
+      const title = within(modal).getByText("Voeg eerst stembureaus toe");
+      expect(title).toBeVisible();
+      const instruction = within(modal).getByText(
+        "In deze download zit voor elk onderliggend stembureau een proces-verbaal met de gegevens van dat stembureau al ingevuld. Voeg daarom eerst de onderliggende stembureaus toe.",
+      );
+      expect(instruction).toBeVisible();
+
+      const add_polling_stations_button = await within(modal).findByRole("button", { name: "Stembureaus toevoegen" });
+      expect(add_polling_stations_button).toBeVisible();
+      await user.click(add_polling_stations_button);
+
+      expect(navigate).toHaveBeenCalledExactlyOnceWith("polling-stations");
     });
   });
 

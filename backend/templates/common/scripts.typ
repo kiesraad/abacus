@@ -784,9 +784,9 @@
       }
     }
   })
-
+  let total_cells = corrected_cells + 1
   align(bottom, grid(
-    columns: (1fr,) + if with_previous_votes { (6em, 8em) } else { (corrected_cells * 2em,) },
+    columns: (1fr,) + if with_previous_votes { (6em, total_cells * 2em,) } else { (total_cells * 2em,) },
     align: (right, right),
     inset: 8pt,
     grid.cell(stroke: 0.5pt + black, align: right, fill: black, text(fill: white, sum_total(range(
@@ -797,7 +797,7 @@
       .join(" + ")))),
     ..cell_if(with_previous_votes, grid.cell(fill: luma(213), stroke: 0.5pt + black, prefilled_number(previous_total))),
     if total == none {
-      grid.cell(stroke: 0.5pt + black, inset: 0pt, empty_grid(cells: 5, thickness: 0.5pt))
+      grid.cell(stroke: 0.5pt + black, inset: 0pt, empty_grid(cells: total_cells, thickness: 0.5pt))
     } else {
       grid.cell(stroke: 0.5pt + black, if not with_previous_votes or previous_total != total { fmt-number(total, zero: "0") } else { " " })
     },

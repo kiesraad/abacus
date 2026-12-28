@@ -370,7 +370,7 @@ pub fn polling_station_name(rng: &mut impl rand::RngExt) -> String {
     }
 }
 
-const POSTAL_POLLING_STATION_NAMES: &[&str] = &[
+pub const POSTAL_POLLING_STATION_NAMES: &[&str] = &[
     "Land Aruba te Oranjestad",
     "Land Curaçao te Willemstad",
     "Land Sint Maarten te Philipsburg",

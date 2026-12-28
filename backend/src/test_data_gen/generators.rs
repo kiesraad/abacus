@@ -817,7 +817,8 @@ async fn generate_postal_polling_stations(
     election: &ElectionWithPoliticalGroups,
     conn: &mut SqliteConnection,
 ) -> Vec<(PollingStation, DataEntryId)> {
-    let number_of_ps: u32 = 4;
+    let number_of_ps: u32 = u32::try_from(super::data::POSTAL_POLLING_STATION_NAMES.len())
+        .expect("Conversion should work");
     let mut polling_stations = vec![];
     let mut remaining_voters = election.number_of_voters;
     for i in 1..=number_of_ps {

@@ -2,7 +2,10 @@
 
 use std::net::SocketAddr;
 
-use abacus::{domain::polling_station::PollingStationType, eml::polling_stations_from_eml_str};
+use abacus::{
+    domain::{election::CommitteeCategory, polling_station::PollingStationType},
+    eml::polling_stations_from_eml_str,
+};
 use async_zip::base::read::mem::ZipFileReader;
 use axum::http::{HeaderValue, StatusCode};
 use reqwest::Response;
@@ -1459,7 +1462,8 @@ async fn test_export_works(pool: SqlitePool) {
     .await;
     let xml = String::from_utf8(entry).unwrap();
 
-    let (_, polling_stations) = polling_stations_from_eml_str(&xml).unwrap();
+    let (_, polling_stations) =
+        polling_stations_from_eml_str(&xml, CommitteeCategory::GSB).unwrap();
     assert_eq!(polling_stations.len(), 2);
     assert!(polling_stations.iter().any(|ps| ps.name == "Op Rolletjes"));
     assert!(polling_stations.iter().any(|ps| ps.name == "Testplek"));

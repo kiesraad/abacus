@@ -7,6 +7,9 @@ use utoipa::ToSchema;
 
 pub const CHUNK_COUNT: usize = 16;
 
+/// SHA-256 hash of an EML file, as hexadecimal chunks of 4 characters
+pub type EmlHashChunks = [String; CHUNK_COUNT];
+
 /// Per-process salt for selecting the redacted chunks, so the index of these
 /// chunks cannot be predicted from the file alone.
 static HASH_SALT: LazyLock<[u8; 32]> = LazyLock::new(|| rand::rng().random());

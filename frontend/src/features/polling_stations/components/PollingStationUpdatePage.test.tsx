@@ -6,6 +6,7 @@ import { ElectionStatusProvider } from "@/hooks/election/ElectionStatusProvider"
 import * as useMessages from "@/hooks/messages/useMessages";
 import { getElectionMockData } from "@/testing/api-mocks/ElectionMockData";
 import { getElectionStatusMockData } from "@/testing/api-mocks/ElectionStatusMockData";
+import { postalPollingStationMockData } from "@/testing/api-mocks/PollingStationMockData";
 import {
   ElectionRequestHandler,
   ElectionStatusRequestHandler,
@@ -76,6 +77,19 @@ describe("PollingStationUpdatePage", () => {
     expect(await screen.findByTestId("polling-station-form")).toBeVisible();
     expect(screen.getByRole("textbox", { name: "Nummer" })).toHaveValue("33");
     expect(screen.getByRole("textbox", { name: "Naam" })).toHaveValue("Op Rolletjes");
+  });
+
+  test("Shows only number and name for a postal polling station", async () => {
+    overrideOnce("get", "/api/elections/1", 200, getElectionMockData({ id: 1 }, {}, [], "NBSB"));
+    overrideOnce("get", "/api/elections/1/polling_stations/1", 200, {
+      ...postalPollingStationMockData[1]!,
+      election_id: 1,
+    } satisfies PollingStation);
+    renderPage("coordinator_nbsb");
+
+    expect(await screen.findByRole("textbox", { name: "Nummer" })).toHaveValue("2");
+    expect(screen.getByRole("textbox", { name: "Naam" })).toHaveValue("Land Curaçao te Willemstad");
+    expect(screen.queryByRole("radio", { name: "Vaste locatie" })).not.toBeInTheDocument();
   });
 
   test("Navigates back on save with a success message", async () => {

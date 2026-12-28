@@ -57,9 +57,13 @@
   "type": {
     "FixedLocation": "Vaste locatie",
     "Mobile": "Mobiel",
-    "Special": "Bijzonder",
-    "SpecialExplanation": "Bijzonder (afwijkende openingstijden)",
-    "Unknown": "Onbekend"
+    "Special": "Bijzonder"
+  },
+  "type_option": {
+    "FixedLocation": "Vaste locatie",
+    "Mobile": "Mobiel",
+    "Special": "Bijzonder (afwijkende openingstijden)",
+    "Undefined": "Onbekend"
   },
   "update": "Stembureaugegevens wijzigen",
   "voters_and_vote_count": "Aantal kiezers en stemmen",

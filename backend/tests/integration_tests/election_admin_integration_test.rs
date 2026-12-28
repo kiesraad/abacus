@@ -578,10 +578,20 @@ async fn test_nbsb_election_polling_stations_validate(pool: SqlitePool) {
     let addr = serve_api(pool).await;
     let admin_cookie = login(&addr, Admin).await;
 
-    #[rustfmt::skip]
+    let nbsb_polling_stations = include_str!("../../src/eml/tests/eml110b_TK_NBSB.eml.xml");
+    let not_matching_election_id = nbsb_polling_stations.replace(
+        r#"ElectionIdentifier Id="TK2025""#,
+        r#"ElectionIdentifier Id="TK2023""#,
+    );
+    assert_ne!(nbsb_polling_stations, not_matching_election_id);
+
     let cases = [
-        ("eml110b_TK_NBSB.eml.xml", include_str!("../../src/eml/tests/eml110b_TK_NBSB.eml.xml"), true),
-        ("eml110b_not_matching_election_id.eml.xml", include_str!("../../src/eml/tests/eml110b_not_matching_election_id.eml.xml"), false)
+        ("eml110b_TK_NBSB.eml.xml", nbsb_polling_stations, true),
+        (
+            "eml110b_not_matching_election_id.eml.xml",
+            &not_matching_election_id[..],
+            false,
+        ),
     ];
 
     for (file_name, polling_station_data, matches_election) in cases {
@@ -619,6 +629,7 @@ async fn test_gsb_election_polling_stations_invalid(pool: SqlitePool) {
     let cases = [
         ("missing file name", include_str!("../../src/eml/tests/eml110b_test.eml.xml"), None),
         ("election definition sent as polling stations", ELECTION_GR.election_data, Some("eml110a_test.eml.xml")),
+        ("postal polling stations", include_str!("../../src/eml/tests/eml110b_TK_NBSB.eml.xml"), Some("eml110b_TK_NBSB.eml.xml")),
     ];
 
     for endpoint in ["validate", "import"] {
@@ -657,6 +668,7 @@ async fn test_nbsb_election_polling_stations_invalid(pool: SqlitePool) {
     let cases = [
         ("missing file name", include_str!("../../src/eml/tests/eml110b_TK_NBSB.eml.xml"), None),
         ("election definition sent as polling stations", ELECTION_TK.election_data, Some("eml110a_TK_NBSB.eml.xml")),
+        ("polling stations that are not postal", include_str!("../../src/eml/tests/eml110b_test.eml.xml"), Some("eml110b_test.eml.xml")),
     ];
 
     for endpoint in ["validate", "import"] {

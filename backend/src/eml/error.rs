@@ -39,6 +39,7 @@ pub enum EMLImportError {
     Needs230b,
     NumberOfPollingStationsNotInRange,
     NumberOfSeatsNotInRange,
+    PollingStationChannelMismatch,
     PoliticalGroupNumbersNotIncreasing {
         expected_larger_than: PGNumber,
         found: PGNumber,

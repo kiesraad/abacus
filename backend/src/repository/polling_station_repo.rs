@@ -177,12 +177,6 @@ pub async fn create(
             .await?
             .ok_or(sqlx::Error::RowNotFound)?;
 
-    if new_polling_station.number.is_none() {
-        return Err(sqlx::Error::InvalidArgument(
-            "number is required".to_string(),
-        ));
-    }
-
     let id = query_scalar!(
         r#"
         INSERT INTO polling_stations (
@@ -230,12 +224,6 @@ pub async fn create_many(
             .ok_or(sqlx::Error::RowNotFound)?;
 
     for new_polling_station in new_polling_stations {
-        if new_polling_station.number.is_none() {
-            return Err(sqlx::Error::InvalidArgument(
-                "number is required".to_string(),
-            ));
-        }
-
         let id = query_scalar!(
             r#"
             INSERT INTO polling_stations (
@@ -282,13 +270,15 @@ pub async fn update(
             .await?
             .ok_or(sqlx::Error::RowNotFound)?;
 
-    let polling_station = get(&mut tx, polling_station_id).await?;
-    if polling_station.prev_data_entry_id().is_some() && polling_station_update.number.is_some() {
-        return Err(sqlx::Error::InvalidArgument(
-            "number cannot be updated for polling stations linked to a previous session"
-                .to_string(),
-        )
-        .into());
+    if polling_station_update.number.is_some() {
+        let polling_station = get(&mut tx, polling_station_id).await?;
+        if polling_station.prev_data_entry_id().is_some() {
+            return Err(sqlx::Error::InvalidArgument(
+                "number cannot be updated for polling stations linked to a previous session"
+                    .to_string(),
+            )
+            .into());
+        }
     }
 
     let res = query_as!(
@@ -676,4 +666,38 @@ pub async fn exists(
     .await?;
 
     Ok(exists != 0)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::assert_matches;
+
+    use sqlx::SqlitePool;
+    use test_log::test;
+
+    use super::*;
+
+    #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_7_four_sessions"))))]
+    async fn test_update_rejects_number_for_station_linked_to_previous_session(pool: SqlitePool) {
+        let mut conn = pool.acquire().await.unwrap();
+        let polling_station_id = PollingStationId::from(741);
+        let request = PollingStationRequest {
+            name: "TestA".into(),
+            number: Some(123),
+            number_of_voters: None,
+            polling_station_type: None,
+            address: "Testweg 1a".into(),
+            postal_code: "1234 AA".into(),
+            locality: "Grote Stad".into(),
+        };
+
+        let result = update(&mut conn, ElectionId::from(7), polling_station_id, request).await;
+
+        assert_matches!(
+            result,
+            Err(DatabaseError::Sqlx(sqlx::Error::InvalidArgument(_)))
+        );
+        let stored = get(&mut conn, polling_station_id).await.unwrap();
+        assert_eq!(stored.number(), 1);
+    }
 }

@@ -136,6 +136,7 @@ export function PollingStationUpdatePage() {
                 <PollingStationForm
                   electionId={election.id}
                   pollingStation={requestState.data}
+                  committeeCategory={election.committee_category}
                   onSaved={handleSaved}
                   onCancel={handleCancel}
                 />

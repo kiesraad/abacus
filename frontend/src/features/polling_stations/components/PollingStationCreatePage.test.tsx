@@ -41,6 +41,15 @@ describe("PollingStationCreatePage", () => {
     expect(screen.getByRole("textbox", { name: "Naam" })).toBeVisible();
   });
 
+  test("Shows only number and name for a postal polling station", async () => {
+    overrideOnce("get", "/api/elections/1", 200, getElectionMockData({ id: 1 }, {}, [], "NBSB"));
+    renderPage();
+
+    expect(await screen.findByRole("textbox", { name: "Nummer" })).toBeVisible();
+    expect(screen.getByRole("textbox", { name: "Naam" })).toBeVisible();
+    expect(screen.queryByRole("radio", { name: "Vaste locatie" })).not.toBeInTheDocument();
+  });
+
   test("Navigates back on save with a success message", async () => {
     const user = userEvent.setup();
 

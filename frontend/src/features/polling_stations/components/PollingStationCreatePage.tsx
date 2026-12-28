@@ -49,7 +49,11 @@ export function PollingStationCreatePage() {
       <PollingStationAlert />
       <main>
         <article>
-          <PollingStationForm electionId={election.id} onSaved={handleSaved} />
+          <PollingStationForm
+            electionId={election.id}
+            committeeCategory={election.committee_category}
+            onSaved={handleSaved}
+          />
         </article>
       </main>
     </>

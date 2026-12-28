@@ -785,8 +785,11 @@
     }
   })
   let total_cells = corrected_cells + 1
+  let total_columns = if with_previous_votes {
+    if corrected_cells == 1 { (6em, 8em) } else { (6em, total_cells * 2em,) }
+  } else { (total_cells * 2em,) }
   align(bottom, grid(
-    columns: (1fr,) + if with_previous_votes { (6em, total_cells * 2em,) } else { (total_cells * 2em,) },
+    columns: (1fr,) + total_columns,
     align: (right, right),
     inset: 8pt,
     grid.cell(stroke: 0.5pt + black, align: right, fill: black, text(fill: white, sum_total(range(

@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
 use super::{
-    count::Count, gsb_differences_counts::GSBBSBDifferencesCounts,
+    count::Count, gsb_differences_counts::GSBDifferencesCounts,
     political_group_candidate_votes::PoliticalGroupCandidateVotes, voters_counts::VotersCounts,
     votes_counts::VotesCounts,
 };
@@ -32,7 +32,7 @@ pub struct GSBResults {
     /// Votes counts ("Aantal getelde stembiljetten")
     pub votes_counts: VotesCounts,
     /// Differences counts ("Verschil tussen het aantal toegelaten kiezers en het aantal getelde stembiljetten")
-    pub differences_counts: GSBBSBDifferencesCounts,
+    pub differences_counts: GSBDifferencesCounts,
     /// Vote counts per list and candidate ("Aantal stemmen per lijst en kandidaat")
     pub political_group_votes: Vec<PoliticalGroupCandidateVotes>,
 }
@@ -225,7 +225,7 @@ mod tests {
                 invalid_votes_count: 0,
                 total_votes_cast_count: 90,
             },
-            differences_counts: GSBBSBDifferencesCounts::default(),
+            differences_counts: GSBDifferencesCounts::default(),
             political_group_votes: vec![
                 PoliticalGroupCandidateVotes::from_test_data_auto(PGNumber::from(1), &[10, 20, 30]),
                 PoliticalGroupCandidateVotes::from_test_data_auto(PGNumber::from(2), &[5, 10, 15]),

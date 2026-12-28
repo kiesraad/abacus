@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
 use super::{
+    common_validation::difference_admitted_voters_count_and_votes_cast_count_above_threshold,
     differences_counts::{DifferencesCounts, validate_differences_counts},
     political_group_candidate_votes::PoliticalGroupCandidateVotes,
     voters_counts::VotersCounts,
@@ -10,7 +11,6 @@ use super::{
 use crate::domain::{
     election::ElectionWithPoliticalGroups,
     field_path::FieldPath,
-    results::common_validation::difference_admitted_voters_count_and_votes_cast_count_above_threshold,
     validate::{
         DataError, Validate, ValidationResult, ValidationResultCode, ValidationResultContext,
         ValidationResults,

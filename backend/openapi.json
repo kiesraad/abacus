@@ -7197,6 +7197,34 @@
         },
         "additionalProperties": false
       },
+      "BSBDifferencesCounts": {
+        "type": "object",
+        "description": "Differences counts for BSB, part of the results.\n(2.3 \"Verschillen tussen aantal kiezers en uitgebrachte stemmen\")",
+        "required": [
+          "compare_votes_cast_admitted_voters",
+          "more_ballots_count",
+          "fewer_ballots_count"
+        ],
+        "properties": {
+          "compare_votes_cast_admitted_voters": {
+            "$ref": "#/components/schemas/DifferenceCountsCompareVotesCastAdmittedVoters",
+            "description": "Whether total of admitted voters and total of votes cast match.\n(2.3.1 \"Vergelijk D (totaal toegelaten kiezers) en H (totaal uitgebrachte stemmen)\")"
+          },
+          "fewer_ballots_count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Number of fewer counted ballots (\"Aantal minder getelde stemmen (bereken: D min H)\")",
+            "minimum": 0
+          },
+          "more_ballots_count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Number of more counted ballots (\"Aantal méér getelde stemmen (bereken: H min D)\")",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
       "BSBResults": {
         "type": "object",
         "description": "BSBResults, following the fields in Model N 29-2.\n\nSee \"Model N 29-2 Proces-verbaal van de stemopneming bij een briefstembureau\" from\n[Kiesraad](https://www.kiesraad.nl/documenten/modellen/modellen/briefstembureaus/processen-verbaal-van-briefstembureaus-telling).",
@@ -7208,7 +7236,7 @@
         ],
         "properties": {
           "differences_counts": {
-            "$ref": "#/components/schemas/GSBBSBDifferencesCounts",
+            "$ref": "#/components/schemas/BSBDifferencesCounts",
             "description": "Differences counts (\"Verschil tussen het aantal toegelaten kiezers en het aantal getelde stembiljetten\")"
           },
           "political_group_votes": {
@@ -9549,7 +9577,7 @@
         },
         "additionalProperties": false
       },
-      "GSBBSBDifferencesCounts": {
+      "GSBDifferencesCounts": {
         "type": "object",
         "description": "Differences counts for GSB, part of the results.\n(1.4 \"Verschillen tussen aantal kiezers en uitgebrachte stemmen\")",
         "required": [
@@ -9721,7 +9749,7 @@
         ],
         "properties": {
           "differences_counts": {
-            "$ref": "#/components/schemas/GSBBSBDifferencesCounts",
+            "$ref": "#/components/schemas/GSBDifferencesCounts",
             "description": "Differences counts (\"Verschil tussen het aantal toegelaten kiezers en het aantal getelde stembiljetten\")"
           },
           "number_of_voters": {
@@ -11441,7 +11469,7 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/DSOFirstSessionResults",
-                "description": "Results for decentrally counted (DSO) elections, first election committee session.\nThis contains the data entry values from Model Model N 10-1 and possibly in combination with the values from Model Na 14-1 versie 1."
+                "description": "Results for decentrally counted (DSO) elections, first election committee session.\nThis contains the data entry values from Model N 10-1 and possibly in combination with the values from Model Na 14-1 versie 1."
               },
               {
                 "type": "object",
@@ -11458,7 +11486,7 @@
                 }
               }
             ],
-            "description": "Results for decentrally counted (DSO) elections, first election committee session.\nThis contains the data entry values from Model Model N 10-1 and possibly in combination with the values from Model Na 14-1 versie 1."
+            "description": "Results for decentrally counted (DSO) elections, first election committee session.\nThis contains the data entry values from Model N 10-1 and possibly in combination with the values from Model Na 14-1 versie 1."
           },
           {
             "allOf": [

@@ -1,8 +1,8 @@
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-use crate::domain::results::{
-    count::Count, gsb_differences_counts::GSBBSBDifferencesCounts,
+use super::{
+    bsb_differences_counts::BSBDifferencesCounts, count::Count,
     political_group_candidate_votes::PoliticalGroupCandidateVotes, votes_counts::VotesCounts,
 };
 
@@ -19,7 +19,7 @@ pub struct BSBResults {
     /// Votes counts ("Aantal getelde stembiljetten")
     pub votes_counts: VotesCounts,
     /// Differences counts ("Verschil tussen het aantal toegelaten kiezers en het aantal getelde stembiljetten")
-    pub differences_counts: GSBBSBDifferencesCounts,
+    pub differences_counts: BSBDifferencesCounts,
     /// Vote counts per list and candidate ("Aantal stemmen per lijst en kandidaat")
     pub political_group_votes: Vec<PoliticalGroupCandidateVotes>,
 }

@@ -23,6 +23,7 @@ use crate::domain::{
 };
 
 pub mod about_report;
+pub mod bsb_differences_counts;
 pub mod bsb_results;
 pub mod checks_and_corrections;
 pub mod common_polling_station_results;
@@ -53,7 +54,7 @@ pub struct IncorrectResultsModel;
 #[serde(tag = "model")]
 pub enum Results {
     /// Results for decentrally counted (DSO) elections, first election committee session.
-    /// This contains the data entry values from Model Model N 10-1 and possibly in combination with the values from Model Na 14-1 versie 1.
+    /// This contains the data entry values from Model N 10-1 and possibly in combination with the values from Model Na 14-1 versie 1.
     DSOFirstSession(DSOFirstSessionResults),
     /// Results for decentrally counted (DSO) elections, any subsequent election committee session.
     /// This contains the data entry values from Model Na 14-1 versie 2.

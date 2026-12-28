@@ -654,6 +654,20 @@ export interface AuditLogUser {
 }
 
 /**
+ * Differences counts for BSB, part of the results.
+ * (2.3 "Verschillen tussen aantal kiezers en uitgebrachte stemmen")
+ */
+export interface BSBDifferencesCounts {
+  /** Whether total of admitted voters and total of votes cast match.
+(2.3.1 "Vergelijk D (totaal toegelaten kiezers) en H (totaal uitgebrachte stemmen)") */
+  compare_votes_cast_admitted_voters: DifferenceCountsCompareVotesCastAdmittedVoters;
+  /** Number of fewer counted ballots ("Aantal minder getelde stemmen (bereken: D min H)") */
+  fewer_ballots_count: number;
+  /** Number of more counted ballots ("Aantal méér getelde stemmen (bereken: H min D)") */
+  more_ballots_count: number;
+}
+
+/**
  * BSBResults, following the fields in Model N 29-2.
  *
  * See "Model N 29-2 Proces-verbaal van de stemopneming bij een briefstembureau" from
@@ -661,7 +675,7 @@ export interface AuditLogUser {
  */
 export interface BSBResults {
   /** Differences counts ("Verschil tussen het aantal toegelaten kiezers en het aantal getelde stembiljetten") */
-  differences_counts: GSBBSBDifferencesCounts;
+  differences_counts: BSBDifferencesCounts;
   /** Vote counts per list and candidate ("Aantal stemmen per lijst en kandidaat") */
   political_group_votes: PoliticalGroupCandidateVotes[];
   /** Total number of admitted voters ("Totaal aantal toegelaten kiezers") */
@@ -1509,7 +1523,7 @@ export interface ExtraInvestigation {
  * Differences counts for GSB, part of the results.
  * (1.4 "Verschillen tussen aantal kiezers en uitgebrachte stemmen")
  */
-export interface GSBBSBDifferencesCounts {
+export interface GSBDifferencesCounts {
   /** Number of fewer counted ballots ("Totaal aantal minder getelde stemmen") */
   fewer_ballots_count: number;
   /** Number of more counted ballots ("Totaal aantal méér getelde stemmen") */
@@ -1559,7 +1573,7 @@ export interface GSBElectionDefinitionValidateResponse {
  */
 export interface GSBResults {
   /** Differences counts ("Verschil tussen het aantal toegelaten kiezers en het aantal getelde stembiljetten") */
-  differences_counts: GSBBSBDifferencesCounts;
+  differences_counts: GSBDifferencesCounts;
   /** Number of voters ("Kiesgerechtigden") */
   number_of_voters: number;
   /** Vote counts per list and candidate ("Aantal stemmen per lijst en kandidaat") */

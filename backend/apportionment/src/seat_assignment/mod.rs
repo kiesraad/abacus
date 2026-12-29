@@ -33,7 +33,7 @@ type SeatAssignmentResult<T> =
     Result<SeatAssignment<ListNumber<<T as ApportionmentInput>::List>>, ApportionmentError>;
 
 /// Seat assignment
-#[expect(clippy::too_many_lines, clippy::cognitive_complexity)]
+#[expect(clippy::too_many_lines)]
 pub(crate) fn seat_assignment<T: ApportionmentInput>(input: &T) -> SeatAssignmentResult<T> {
     info!("Seat assignment");
     info!("Seats: {}", input.number_of_seats());
@@ -1641,6 +1641,7 @@ pub(crate) mod tests {
             ///     with 1 seat left.  
             /// Option 2 is picked, completing the apportionment
             #[test]
+            #[expect(clippy::excessive_nesting)]
             fn test_triggering_1st_round_unique_highest_average_assignment_with_same_averages() {
                 let mut input = seat_assignment_fixture_with_given_list_numbers_and_candidate_votes(
                     3,

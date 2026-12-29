@@ -432,7 +432,7 @@ fn format_election_name(
 }
 
 /// Generate a random election using the limits from args.
-#[expect(clippy::too_many_lines, clippy::cognitive_complexity)]
+#[expect(clippy::too_many_lines)]
 fn generate_election(
     rng: &mut impl rand::RngExt,
     args: &GenerateElectionArgs,
@@ -844,7 +844,7 @@ async fn generate_gsb_data_entry(
 }
 
 /// Generate and store data entries for the given election based on arguments
-#[expect(clippy::too_many_lines, clippy::cognitive_complexity)]
+#[expect(clippy::too_many_lines)]
 async fn generate_hsb_csb_data_entry(
     election: &ElectionWithPoliticalGroups,
     sub_committee_first_session: SubCommitteeFirstSession,

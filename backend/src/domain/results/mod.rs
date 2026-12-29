@@ -804,6 +804,7 @@ pub mod tests {
     }
 
     #[test]
+    #[expect(clippy::excessive_nesting)]
     fn test_is_correct_model() {
         use CommitteeCategory::*;
         use VoteCountingMethod::*;

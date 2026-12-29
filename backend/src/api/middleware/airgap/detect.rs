@@ -90,7 +90,6 @@ impl AirgapDetection {
         airgap_detection
     }
 
-    #[expect(clippy::cognitive_complexity)]
     async fn log_status_change(&self) {
         let event_result = if self.violation_detected() {
             AirGapViolationDetectedAuditData.as_audit_event()
@@ -120,7 +119,6 @@ impl AirgapDetection {
         };
     }
 
-    #[expect(clippy::cognitive_complexity)]
     async fn perform_detection(&self) {
         let was_connected = self.violation_detected();
 
@@ -146,6 +144,7 @@ impl AirgapDetection {
     }
 
     /// Detects if the system is in an airgap by attempting to connect to IPv4, IPv6 addresses and performing DNS lookups
+    #[expect(clippy::excessive_nesting)]
     async fn is_connected(&self) -> bool {
         let first_check = self.get_last_check().is_none();
         let mut set = JoinSet::new();

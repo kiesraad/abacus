@@ -245,36 +245,51 @@ async fn generate_nbsb_election_data(
     committee_session: &mut CommitteeSession,
     election: &ElectionWithPoliticalGroups,
 ) -> Result<(Vec<PollingStation>, bool), GenerateError> {
-    let polling_stations_with_ids = generate_postal_polling_stations(rng, election, tx).await;
+    match election.category {
+        ElectionCategory::Municipal => Err(GenerateError::unsupported(
+            "NBSB voor Gemeenteraadsverkiezing bestaat niet",
+        )),
+        ElectionCategory::WaterAuthority => Err(GenerateError::unsupported(
+            "NBSB voor Waterschapsverkiezing bestaat niet",
+        )),
+        ElectionCategory::Provincial => Err(GenerateError::unsupported(
+            "NBSB voor Provinciale Statenverkiezing bestaat niet",
+        )),
+        ElectionCategory::HouseOfRepresentatives => {
+            let polling_stations_with_ids =
+                generate_postal_polling_stations(rng, election, tx).await;
 
-    if !polling_stations_with_ids.is_empty() {
-        *committee_session = committee_session_repo::change_status(
-            tx,
-            committee_session.id,
-            CommitteeSessionStatus::InPreparation,
-        )
-        .await?;
+            if !polling_stations_with_ids.is_empty() {
+                *committee_session = committee_session_repo::change_status(
+                    tx,
+                    committee_session.id,
+                    CommitteeSessionStatus::InPreparation,
+                )
+                .await?;
+            }
+
+            let data_entry_completed =
+                if args.with_data_entry && !polling_stations_with_ids.is_empty() {
+                    generate_nbsb_data_entries(
+                        tx,
+                        rng,
+                        args,
+                        committee_session,
+                        election,
+                        &polling_stations_with_ids,
+                    )
+                    .await?
+                } else {
+                    false
+                };
+
+            let polling_stations = polling_stations_with_ids
+                .into_iter()
+                .map(|(ps, _)| ps)
+                .collect();
+            Ok((polling_stations, data_entry_completed))
+        }
     }
-
-    let data_entry_completed = if args.with_data_entry && !polling_stations_with_ids.is_empty() {
-        generate_nbsb_data_entries(
-            tx,
-            rng,
-            args,
-            committee_session,
-            election,
-            &polling_stations_with_ids,
-        )
-        .await?
-    } else {
-        false
-    };
-
-    let polling_stations = polling_stations_with_ids
-        .into_iter()
-        .map(|(ps, _)| ps)
-        .collect();
-    Ok((polling_stations, data_entry_completed))
 }
 
 /// Set the committee session status of an HSB or CSB election to match the data entry progress

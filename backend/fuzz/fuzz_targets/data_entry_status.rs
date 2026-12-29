@@ -37,7 +37,7 @@ fn valid_empty_result(committee_category: CommitteeCategory) -> Results {
     match committee_category {
         CommitteeCategory::GSB => Results::CSOFirstSession(valid_empty_cso_result()),
         CommitteeCategory::CSB | CommitteeCategory::HSB => Results::GSB(valid_empty_gsb_result()),
-        CommitteeCategory::NBSB => todo!("NBSB results (#4528)"),
+        CommitteeCategory::NBSB => Results::BSB(valid_empty_bsb_result()),
     }
 }
 
@@ -64,6 +64,25 @@ fn valid_empty_cso_result() -> CSOFirstSessionResults {
             more_ballots_count: 0,
             fewer_ballots_count: 0,
             difference_completely_accounted_for: YesNo::default(),
+        },
+        political_group_votes: vec![],
+    }
+}
+
+fn valid_empty_bsb_result() -> BSBResults {
+    BSBResults {
+        total_admitted_voters_count: Default::default(),
+        votes_counts: Default::default(),
+        differences_counts: DifferencesCounts {
+            compare_votes_cast_admitted_voters: {
+                DifferenceCountsCompareVotesCastAdmittedVoters {
+                    admitted_voters_equal_votes_cast: true,
+                    votes_cast_greater_than_admitted_voters: false,
+                    votes_cast_smaller_than_admitted_voters: false,
+                }
+            },
+            more_ballots_count: 0,
+            fewer_ballots_count: 0,
         },
         political_group_votes: vec![],
     }
@@ -108,7 +127,11 @@ fn valid_counted_result(committee_category: CommitteeCategory) -> Results {
             votes_counts,
             ..valid_empty_gsb_result()
         }),
-        CommitteeCategory::NBSB => todo!("NBSB results (#4528)"),
+        CommitteeCategory::NBSB => Results::BSB(BSBResults {
+            total_admitted_voters_count: voters_counts.total_admitted_voters_count,
+            votes_counts,
+            ..valid_empty_bsb_result()
+        }()),
     }
 }
 
@@ -147,7 +170,11 @@ fn invalid_result(committee_category: CommitteeCategory) -> Results {
             votes_counts,
             ..valid_empty_gsb_result()
         }),
-        CommitteeCategory::NBSB => todo!("NBSB results (#4528)"),
+        CommitteeCategory::NBSB => Results::BSB(BSBResults {
+            total_admitted_voters_count: voters_counts.total_admitted_voters_count,
+            votes_counts,
+            ..valid_empty_bsb_result()
+        }),
     }
 }
 
@@ -195,7 +222,7 @@ fn election(committee_category: CommitteeCategory) -> ElectionWithPoliticalGroup
         counting_method: match committee_category {
             CommitteeCategory::GSB => Some(VoteCountingMethod::CSO),
             CommitteeCategory::CSB | CommitteeCategory::HSB => None,
-            CommitteeCategory::NBSB => todo!("NBSB results (#4528)"),
+            CommitteeCategory::NBSB => None,
         },
         election_id: "GR2025_TestLocation".to_string(),
         location: "Test Location".to_string(),

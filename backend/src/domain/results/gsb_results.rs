@@ -2,7 +2,8 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
 use super::{
-    count::Count, gsb_differences_counts::GSBDifferencesCounts,
+    common_polling_station_results::validate_political_group_votes_errors, count::Count,
+    gsb_differences_counts::GSBDifferencesCounts,
     political_group_candidate_votes::PoliticalGroupCandidateVotes, voters_counts::VotersCounts,
     votes_counts::VotesCounts,
 };
@@ -10,10 +11,7 @@ use crate::domain::{
     compare::Compare,
     election::ElectionWithPoliticalGroups,
     field_path::FieldPath,
-    validate::{
-        DataError, Validate, ValidationResult, ValidationResultCode, ValidationResultContext,
-        ValidationResults,
-    },
+    validate::{DataError, Validate, ValidationResult, ValidationResultCode, ValidationResults},
 };
 
 /// GSBResults, following the fields in Model Na 31-2.
@@ -35,65 +33,6 @@ pub struct GSBResults {
     pub differences_counts: GSBDifferencesCounts,
     /// Vote counts per list and candidate ("Aantal stemmen per lijst en kandidaat")
     pub political_group_votes: Vec<PoliticalGroupCandidateVotes>,
-}
-
-impl GSBResults {
-    fn validate_political_group_votes_errors(
-        &self,
-        political_group_candidate_votes: &PoliticalGroupCandidateVotes,
-        validation_results: &mut ValidationResults,
-        path: &FieldPath,
-    ) -> Result<(), DataError> {
-        let political_group_total_votes = self
-            .votes_counts
-            .political_group_total_votes
-            .iter()
-            .find(|political_group_total_votes| {
-                political_group_total_votes.number == political_group_candidate_votes.number
-            })
-            .ok_or(DataError::new("political group total votes should exist"))?;
-
-        // all candidate votes, cast to u64 to avoid overflow
-        let candidate_votes_sum: u64 = political_group_candidate_votes
-            .candidate_votes
-            .iter()
-            .map(|cv| cv.votes as u64)
-            .sum::<u64>();
-
-        if (candidate_votes_sum > 0 || political_group_total_votes.total > 0)
-            && political_group_candidate_votes.total == 0
-        {
-            validation_results.errors.push(ValidationResult {
-                fields: vec![path.field("total").to_string()],
-                code: ValidationResultCode::F401,
-                context: Some(ValidationResultContext {
-                    political_group_number: Some(political_group_total_votes.number),
-                }),
-            });
-        } else {
-            if political_group_candidate_votes.total as u64 != candidate_votes_sum {
-                validation_results.errors.push(ValidationResult {
-                    fields: vec![path.to_string()],
-                    code: ValidationResultCode::F402,
-                    context: Some(ValidationResultContext {
-                        political_group_number: Some(political_group_candidate_votes.number),
-                    }),
-                });
-            }
-
-            if political_group_candidate_votes.total != political_group_total_votes.total {
-                validation_results.errors.push(ValidationResult {
-                    fields: vec![path.field("total").to_string()],
-                    code: ValidationResultCode::F403,
-                    context: Some(ValidationResultContext {
-                        political_group_number: Some(political_group_candidate_votes.number),
-                    }),
-                });
-            }
-        }
-
-        Ok(())
-    }
 }
 
 impl Compare for GSBResults {
@@ -183,7 +122,12 @@ impl Validate for GSBResults {
 
         for (i, pgcv) in self.political_group_votes.iter().enumerate() {
             let pgcv_path = path.field("political_group_votes").index(i);
-            self.validate_political_group_votes_errors(pgcv, &mut validation_results, &pgcv_path)?;
+            validate_political_group_votes_errors(
+                &self.votes_counts,
+                pgcv,
+                &mut validation_results,
+                &pgcv_path,
+            )?;
         }
 
         Ok(validation_results)
@@ -198,6 +142,7 @@ mod tests {
     use crate::domain::{
         election::{CommitteeCategory, ElectionCategory, PGNumber, tests::election_fixture},
         results::political_group_total_votes::PoliticalGroupTotalVotes,
+        validate::ValidationResultContext,
     };
 
     fn create_test_data() -> GSBResults {
@@ -275,7 +220,7 @@ mod tests {
         Ok(())
     }
 
-    /// GSB CSO, GSB DSO, HSB, CSB | F.401: 'Kandidaten en lijsttotalen': Er zijn (stemmen op kandidaten of het lijsttotaal van corresponderende E.x is groter dan 0) en het totaal aantal stemmen op een lijst = leeg of 0
+    /// GSB CSO, GSB DSO, NBSB, HSB, CSB | F.401: 'Kandidaten en lijsttotalen': Er zijn (stemmen op kandidaten of het lijsttotaal van corresponderende E.x is groter dan 0) en het totaal aantal stemmen op een lijst = leeg of 0
     #[test]
     fn test_f401() -> Result<(), DataError> {
         // Only F.401 is triggered.
@@ -406,7 +351,7 @@ mod tests {
         Ok(())
     }
 
-    /// GSB CSO, GSB DSO, HSB, CSB | F.402: 'Kandidaten en lijsttotalen': (Als F.401 niet getoond wordt) Totaal aantal stemmen op een lijst <> som van aantal stemmen op de kandidaten van die lijst
+    /// GSB CSO, GSB DSO, NBSB, HSB, CSB | F.402: 'Kandidaten en lijsttotalen': (Als F.401 niet getoond wordt) Totaal aantal stemmen op een lijst <> som van aantal stemmen op de kandidaten van die lijst
     #[test]
     fn test_f402() -> Result<(), DataError> {
         let mut data = create_test_data();
@@ -444,7 +389,7 @@ mod tests {
         Ok(())
     }
 
-    /// GSB CSO, GSB DSO, HSB, CSB | F.403: 'Kandidaten en lijsttotalen': (Als F.401 niet getoond wordt) Totaal aantal stemmen op een lijst komt niet overeen met het lijsttotaal van corresponderende E.x
+    /// GSB CSO, GSB DSO, NBSB, HSB, CSB | F.403: 'Kandidaten en lijsttotalen': (Als F.401 niet getoond wordt) Totaal aantal stemmen op een lijst komt niet overeen met het lijsttotaal van corresponderende E.x
     #[test]
     fn test_f403() -> Result<(), DataError> {
         let mut data = create_test_data();

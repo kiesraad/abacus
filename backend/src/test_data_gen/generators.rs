@@ -1534,7 +1534,6 @@ mod tests {
         use ElectionCategory::*;
         use VoteCountingMethod::*;
 
-        // TODO: Add NBSB election in issue https://github.com/kiesraad/abacus/issues/4529
         let creation_results = [
             create_test_election(&election(GSB, Municipal, Some(CSO)), &pool, None).await,
             create_test_election(&election(GSB, Municipal, Some(DSO)), &pool, None).await,
@@ -1556,7 +1555,7 @@ mod tests {
                 None,
             )
             .await,
-            //create_test_election(&election(NBSB, HouseOfRepresentatives, None), &pool, None).await,
+            create_test_election(&election(NBSB, HouseOfRepresentatives, None), &pool, None).await,
             create_test_election(&election(HSB, HouseOfRepresentatives, None), &pool, None).await,
         ];
 

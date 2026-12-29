@@ -31,6 +31,18 @@ pub fn gsb_differences_counts_zero() -> serde_json::Value {
     })
 }
 
+pub fn bsb_differences_counts_zero() -> serde_json::Value {
+    serde_json::json!({
+        "more_ballots_count": 0,
+        "fewer_ballots_count": 0,
+        "compare_votes_cast_admitted_voters": {
+            "admitted_voters_equal_votes_cast": true,
+            "votes_cast_greater_than_admitted_voters": false,
+            "votes_cast_smaller_than_admitted_voters": false,
+        },
+    })
+}
+
 pub fn political_group_votes_from_test_data_auto(
     number: u32,
     candidate_votes: &[u32],
@@ -135,6 +147,39 @@ pub fn example_dso_data_entry(client_state: Option<&str>) -> serde_json::Value {
                 "total_votes_cast_count": 104,
             },
             "differences_counts": differences_counts_zero(),
+            "political_group_votes": [
+                political_group_votes_from_test_data_auto(1, &[40, 20]),
+                political_group_votes_from_test_data_auto(2, &[30, 12]),
+            ],
+        },
+        "client_state": client_state,
+    })
+}
+
+/// Example BSB data entry for an election with two parties with two candidates.
+pub fn example_bsb_data_entry(client_state: Option<&str>) -> serde_json::Value {
+    serde_json::json!({
+        "progress": 60,
+        "data": {
+            "model": "BSB",
+            "total_admitted_voters_count": 104,
+            "votes_counts": {
+                "political_group_total_votes": [
+                    {
+                        "number": 1,
+                        "total": 60,
+                    },
+                    {
+                        "number": 2,
+                        "total": 42,
+                    },
+                ],
+                "total_votes_candidates_count": 102,
+                "blank_votes_count": 1,
+                "invalid_votes_count": 1,
+                "total_votes_cast_count": 104,
+            },
+            "differences_counts": bsb_differences_counts_zero(),
             "political_group_votes": [
                 political_group_votes_from_test_data_auto(1, &[40, 20]),
                 political_group_votes_from_test_data_auto(2, &[30, 12]),
@@ -350,7 +395,7 @@ pub async fn create_any_result(
             CommitteeCategory::GSB => FixtureUser::TypistGSB,
             CommitteeCategory::HSB => FixtureUser::TypistHSB,
             CommitteeCategory::CSB => FixtureUser::TypistCSB,
-            CommitteeCategory::NBSB => todo!("NBSB typists (#4524)"),
+            CommitteeCategory::NBSB => FixtureUser::TypistNBSB,
         },
     )
     .await;
@@ -366,7 +411,7 @@ pub async fn create_any_result(
                 None => panic!("Invalid election {election_id:?}"),
             },
             CommitteeCategory::CSB | CommitteeCategory::HSB => example_gsb_data_entry(None),
-            CommitteeCategory::NBSB => todo!("NBSB results (#4528)"),
+            CommitteeCategory::NBSB => example_bsb_data_entry(None),
         },
     )
     .await;
@@ -376,7 +421,7 @@ pub async fn create_any_result(
             CommitteeCategory::GSB => FixtureUser::Typist2GSB,
             CommitteeCategory::HSB => FixtureUser::Typist2HSB,
             CommitteeCategory::CSB => FixtureUser::Typist2CSB,
-            CommitteeCategory::NBSB => todo!("NBSB typists (#4524)"),
+            CommitteeCategory::NBSB => FixtureUser::Typist2NBSB,
         },
     )
     .await;
@@ -392,7 +437,7 @@ pub async fn create_any_result(
                 None => panic!("Invalid election {election_id:?}"),
             },
             CommitteeCategory::CSB | CommitteeCategory::HSB => example_gsb_data_entry(None),
-            CommitteeCategory::NBSB => todo!("NBSB results (#4528)"),
+            CommitteeCategory::NBSB => example_bsb_data_entry(None),
         },
     )
     .await;
@@ -421,6 +466,17 @@ pub async fn create_dso_result(addr: &SocketAddr, data_entry_id: u32, election_i
     .await;
 }
 
+// pub async fn create_bsb_result(addr: &SocketAddr, data_entry_id: u32, election_id: u32) {
+//     create_any_result(
+//         addr,
+//         data_entry_id,
+//         election_id,
+//         CommitteeCategory::NBSB,
+//         None,
+//     )
+//     .await;
+// }
+
 pub async fn create_gsb_result(addr: &SocketAddr, data_entry_id: u32, election_id: u32) {
     create_any_result(
         addr,
@@ -445,7 +501,7 @@ pub async fn create_any_result_with_non_example_data_entry(
             CommitteeCategory::GSB => FixtureUser::TypistGSB,
             CommitteeCategory::HSB => FixtureUser::TypistHSB,
             CommitteeCategory::CSB => FixtureUser::TypistCSB,
-            CommitteeCategory::NBSB => todo!("NBSB typists (#4524)"),
+            CommitteeCategory::NBSB => FixtureUser::TypistNBSB,
         },
     )
     .await;
@@ -456,7 +512,7 @@ pub async fn create_any_result_with_non_example_data_entry(
             CommitteeCategory::GSB => FixtureUser::Typist2GSB,
             CommitteeCategory::HSB => FixtureUser::Typist2HSB,
             CommitteeCategory::CSB => FixtureUser::Typist2CSB,
-            CommitteeCategory::NBSB => todo!("NBSB typists (#4524)"),
+            CommitteeCategory::NBSB => FixtureUser::Typist2NBSB,
         },
     )
     .await;
@@ -696,8 +752,8 @@ pub enum FixtureUser {
     CoordinatorCSB,
     TypistGSB,
     Typist2GSB,
-    //TypistNBSB,
-    //Typist2NBSB,
+    TypistNBSB,
+    Typist2NBSB,
     TypistHSB,
     Typist2HSB,
     TypistCSB,
@@ -714,8 +770,8 @@ impl FixtureUser {
             Self::CoordinatorHSB => ("coordinator5", "Coordinator5Password05"),
             Self::TypistGSB => ("typist1", "Typist1Password01"),
             Self::Typist2GSB => ("typist2", "Typist2Password02"),
-            //Self::TypistNBSB => ("typist7", "Typist7Password07"),
-            //Self::Typist2NBSB => ("typist8", "Typist8Password08"),
+            Self::TypistNBSB => ("typist7", "Typist7Password07"),
+            Self::Typist2NBSB => ("typist8", "Typist8Password08"),
             Self::TypistCSB => ("typist3", "Typist3Password03"),
             Self::Typist2CSB => ("typist4", "Typist4Password04"),
             Self::TypistHSB => ("typist5", "Typist5Password05"),

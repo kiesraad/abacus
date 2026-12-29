@@ -1,5 +1,9 @@
+use bsb_results::BSBResults;
 use common_polling_station_results::CommonPollingStationResults;
+use count::Count;
 use cso_first_session_results::CSOFirstSessionResults;
+use dso_first_session_results::DSOFirstSessionResults;
+use gsb_results::GSBResults;
 use next_session_results::NextSessionResults;
 use political_group_candidate_votes::{CandidateVotes, PoliticalGroupCandidateVotes};
 use political_group_total_votes::PoliticalGroupTotalVotes;
@@ -15,10 +19,6 @@ use crate::domain::{
         CommitteeCategory, ElectionWithPoliticalGroups, PoliticalGroup, VoteCountingMethod,
     },
     field_path::FieldPath,
-    results::{
-        bsb_results::BSBResults, count::Count, dso_first_session_results::DSOFirstSessionResults,
-        gsb_results::GSBResults,
-    },
     validate::{DataError, Validate, ValidateRoot, ValidationResults},
 };
 
@@ -144,7 +144,7 @@ impl Results {
             (CommitteeCategory::CSB, true) | (CommitteeCategory::HSB, true) => {
                 unreachable!("CSB and HSB cannot have a next session")
             }
-            (CommitteeCategory::NBSB, _) => todo!("NBSB results (#4528)"),
+            (CommitteeCategory::NBSB, _) => Results::BSB(BSBResults::empty(election)),
         }
     }
 
@@ -213,6 +213,25 @@ impl Results {
             Results::CSONextSession(results) => &mut results.voters_counts,
             Results::GSB(results) => &mut results.voters_counts,
             Results::BSB(_) => unreachable!("No voters counts for BSB"),
+        }
+    }
+
+    pub fn total_admitted_voters_count_mut(&mut self) -> &mut Count {
+        match self {
+            Results::DSOFirstSession(results) => {
+                &mut results.voters_counts.total_admitted_voters_count
+            }
+            Results::CSOFirstSession(results) => {
+                &mut results.voters_counts.total_admitted_voters_count
+            }
+            Results::DSONextSession(results) => {
+                &mut results.voters_counts.total_admitted_voters_count
+            }
+            Results::CSONextSession(results) => {
+                &mut results.voters_counts.total_admitted_voters_count
+            }
+            Results::GSB(results) => &mut results.voters_counts.total_admitted_voters_count,
+            Results::BSB(results) => &mut results.total_admitted_voters_count,
         }
     }
 
@@ -497,6 +516,24 @@ impl GSBResults {
     }
 }
 
+impl BSBResults {
+    pub fn empty(election: &ElectionWithPoliticalGroups) -> Self {
+        Self {
+            total_admitted_voters_count: Default::default(),
+            votes_counts: VotesCounts {
+                political_group_total_votes: Results::default_political_group_total_votes(
+                    &election.political_groups,
+                ),
+                ..Default::default()
+            },
+            differences_counts: Default::default(),
+            political_group_votes: Results::default_political_group_votes(
+                &election.political_groups,
+            ),
+        }
+    }
+}
+
 impl Compare for Results {
     fn compare(&self, first_entry: &Self, different_fields: &mut Vec<String>, path: &FieldPath) {
         match (self, first_entry) {
@@ -513,7 +550,7 @@ impl Compare for Results {
                 s.compare(f, different_fields, path)
             }
             (Results::GSB(s), Results::GSB(f)) => s.compare(f, different_fields, path),
-            // TODO: Add BSB https://github.com/kiesraad/abacus/issues/4529
+            (Results::BSB(s), Results::BSB(f)) => s.compare(f, different_fields, path),
             _ => {
                 different_fields.push(path.to_string());
             }
@@ -545,7 +582,7 @@ impl Validate for Results {
             }
             Results::CSONextSession(results) => results.as_common().validate(election, path),
             Results::GSB(results) => results.validate(election, path),
-            Results::BSB(_) => todo!("https://github.com/kiesraad/abacus/issues/4529"),
+            Results::BSB(results) => results.validate(election, path),
         }
     }
 }
@@ -819,6 +856,34 @@ pub mod tests {
         }
 
         #[test]
+        fn test_nbsb() {
+            let first_session = CommitteeSession::first_session();
+            let election = election_fixture(
+                ElectionCategory::HouseOfRepresentatives,
+                CommitteeCategory::NBSB,
+                &[2],
+            );
+
+            let results = Results::new(&election, &first_session, None);
+
+            assert_matches!(results, Results::BSB(_));
+        }
+
+        #[test]
+        fn test_hsb() {
+            let first_session = CommitteeSession::first_session();
+            let election = election_fixture(
+                ElectionCategory::HouseOfRepresentatives,
+                CommitteeCategory::HSB,
+                &[2],
+            );
+
+            let results = Results::new(&election, &first_session, None);
+
+            assert_matches!(results, Results::GSB(_));
+        }
+
+        #[test]
         fn test_csb() {
             let first_session = CommitteeSession::first_session();
             let election =
@@ -844,6 +909,7 @@ pub mod tests {
         let cso_first_session =
             Results::CSOFirstSession(CSOFirstSessionResults::empty(&gsb_election));
         let cso_next_session = Results::CSONextSession(NextSessionResults::empty(&gsb_election));
+        let bsb = Results::BSB(BSBResults::default());
         let gsb = Results::GSB(GSBResults::default());
 
         let results_variants = [
@@ -851,6 +917,7 @@ pub mod tests {
             &dso_next_session,
             &cso_first_session,
             &cso_next_session,
+            &bsb,
             &gsb,
         ];
 
@@ -864,6 +931,7 @@ pub mod tests {
             (&cso_first_session, GSB, Some(CSO), &first),
             (&cso_first_session, GSB, Some(CSO), &next),
             (&cso_next_session, GSB, Some(CSO), &next),
+            (&bsb, NBSB, None, &first),
             (&gsb, HSB, None, &first),
             (&gsb, CSB, None, &first),
         ];

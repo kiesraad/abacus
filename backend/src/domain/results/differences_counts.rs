@@ -90,6 +90,95 @@ impl Compare for DifferenceCountsCompareVotesCastAdmittedVoters {
     }
 }
 
+pub fn validate_no_differences(
+    more_ballots_count: Count,
+    fewer_ballots_count: Count,
+    total_voters_count: u32,
+    total_votes_count: u32,
+    validation_results: &mut ValidationResults,
+    path: &FieldPath,
+) {
+    if total_voters_count == total_votes_count
+        && (more_ballots_count != 0 || fewer_ballots_count != 0)
+    {
+        let mut fields = vec![];
+        if more_ballots_count != 0 {
+            fields.push(path.field("more_ballots_count").to_string());
+        }
+        if fewer_ballots_count != 0 {
+            fields.push(path.field("fewer_ballots_count").to_string());
+        }
+
+        if !fields.is_empty() {
+            validation_results.errors.push(ValidationResult {
+                fields,
+                code: ValidationResultCode::F305,
+                context: None,
+            });
+        }
+    }
+}
+
+pub fn validate_votes_count_larger_than_voters_count(
+    more_ballots_count: Count,
+    fewer_ballots_count: Count,
+    total_voters_count: u32,
+    total_votes_count: u32,
+    validation_results: &mut ValidationResults,
+    path: &FieldPath,
+) {
+    if total_votes_count > total_voters_count
+        && more_ballots_count != (total_votes_count - total_voters_count)
+    {
+        validation_results.errors.push(ValidationResult {
+            fields: vec![path.field("more_ballots_count").to_string()],
+            code: ValidationResultCode::F306,
+            context: None,
+        });
+    }
+
+    if total_votes_count > total_voters_count && fewer_ballots_count != 0 {
+        validation_results.errors.push(ValidationResult {
+            fields: vec![
+                path.field("more_ballots_count").to_string(),
+                path.field("fewer_ballots_count").to_string(),
+            ],
+            code: ValidationResultCode::F307,
+            context: None,
+        });
+    }
+}
+
+pub fn validate_votes_count_smaller_than_voters_count(
+    more_ballots_count: Count,
+    fewer_ballots_count: Count,
+    total_voters_count: u32,
+    total_votes_count: u32,
+    validation_results: &mut ValidationResults,
+    path: &FieldPath,
+) {
+    if total_votes_count < total_voters_count
+        && fewer_ballots_count != (total_voters_count - total_votes_count)
+    {
+        validation_results.errors.push(ValidationResult {
+            fields: vec![path.field("fewer_ballots_count").to_string()],
+            code: ValidationResultCode::F308,
+            context: None,
+        });
+    }
+
+    if total_votes_count < total_voters_count && more_ballots_count != 0 {
+        validation_results.errors.push(ValidationResult {
+            fields: vec![
+                path.field("more_ballots_count").to_string(),
+                path.field("fewer_ballots_count").to_string(),
+            ],
+            code: ValidationResultCode::F309,
+            context: None,
+        });
+    }
+}
+
 impl DifferencesCounts {
     pub fn zero() -> DifferencesCounts {
         DifferencesCounts {
@@ -104,77 +193,6 @@ impl DifferencesCounts {
         }
     }
 
-    fn validate_differences_checkboxes(
-        &self,
-        total_voters_count: u32,
-        total_votes_count: u32,
-        validation_results: &mut ValidationResults,
-        path: &FieldPath,
-    ) {
-        let equal_checked = self
-            .compare_votes_cast_admitted_voters
-            .admitted_voters_equal_votes_cast;
-        let greater_than_checked = self
-            .compare_votes_cast_admitted_voters
-            .votes_cast_greater_than_admitted_voters;
-        let smaller_than_checked = self
-            .compare_votes_cast_admitted_voters
-            .votes_cast_smaller_than_admitted_voters;
-
-        if equal_checked && (total_voters_count != total_votes_count) {
-            validation_results.errors.push(ValidationResult {
-                fields: vec![
-                    path.field(
-                        "compare_votes_cast_admitted_voters.admitted_voters_equal_votes_cast",
-                    )
-                    .to_string(),
-                ],
-                code: ValidationResultCode::F301,
-                context: None,
-            });
-        }
-
-        if greater_than_checked && total_votes_count <= total_voters_count {
-            validation_results.errors.push(ValidationResult {
-                fields: vec![
-          path.field(
-            "compare_votes_cast_admitted_voters.votes_cast_greater_than_admitted_voters",
-          )
-            .to_string(),
-        ],
-                code: ValidationResultCode::F302,
-                context: None,
-            });
-        }
-
-        if smaller_than_checked && total_votes_count >= total_voters_count {
-            validation_results.errors.push(ValidationResult {
-                fields: vec![
-          path.field(
-            "compare_votes_cast_admitted_voters.votes_cast_smaller_than_admitted_voters",
-          )
-            .to_string(),
-        ],
-                code: ValidationResultCode::F303,
-                context: None,
-            });
-        }
-
-        // Check if all or multiple fields are checked or none at all.
-        let compare_matches = [equal_checked, greater_than_checked, smaller_than_checked]
-            .into_iter()
-            .filter(|b| *b)
-            .count();
-
-        if compare_matches != 1 {
-            validation_results.errors.push(ValidationResult {
-                fields: vec![path.field("compare_votes_cast_admitted_voters").to_string()],
-                code: ValidationResultCode::F304,
-                context: None,
-            });
-        }
-    }
-
     fn validate_no_differences(
         &self,
         total_voters_count: u32,
@@ -182,25 +200,14 @@ impl DifferencesCounts {
         validation_results: &mut ValidationResults,
         path: &FieldPath,
     ) {
-        if total_voters_count == total_votes_count
-            && (self.more_ballots_count != 0 || self.fewer_ballots_count != 0)
-        {
-            let mut fields = vec![];
-            if self.more_ballots_count != 0 {
-                fields.push(path.field("more_ballots_count").to_string());
-            }
-            if self.fewer_ballots_count != 0 {
-                fields.push(path.field("fewer_ballots_count").to_string());
-            }
-
-            if !fields.is_empty() {
-                validation_results.errors.push(ValidationResult {
-                    fields,
-                    code: ValidationResultCode::F305,
-                    context: None,
-                });
-            }
-        }
+        validate_no_differences(
+            self.more_ballots_count,
+            self.fewer_ballots_count,
+            total_voters_count,
+            total_votes_count,
+            validation_results,
+            path,
+        );
     }
 
     fn validate_votes_count_larger_than_voters_count(
@@ -210,26 +217,14 @@ impl DifferencesCounts {
         validation_results: &mut ValidationResults,
         path: &FieldPath,
     ) {
-        if total_votes_count > total_voters_count
-            && self.more_ballots_count != (total_votes_count - total_voters_count)
-        {
-            validation_results.errors.push(ValidationResult {
-                fields: vec![path.field("more_ballots_count").to_string()],
-                code: ValidationResultCode::F306,
-                context: None,
-            });
-        }
-
-        if total_votes_count > total_voters_count && self.fewer_ballots_count != 0 {
-            validation_results.errors.push(ValidationResult {
-                fields: vec![
-                    path.field("more_ballots_count").to_string(),
-                    path.field("fewer_ballots_count").to_string(),
-                ],
-                code: ValidationResultCode::F307,
-                context: None,
-            });
-        }
+        validate_votes_count_larger_than_voters_count(
+            self.more_ballots_count,
+            self.fewer_ballots_count,
+            total_voters_count,
+            total_votes_count,
+            validation_results,
+            path,
+        );
     }
 
     fn validate_votes_count_smaller_than_voters_count(
@@ -239,26 +234,14 @@ impl DifferencesCounts {
         validation_results: &mut ValidationResults,
         path: &FieldPath,
     ) {
-        if total_votes_count < total_voters_count
-            && self.fewer_ballots_count != (total_voters_count - total_votes_count)
-        {
-            validation_results.errors.push(ValidationResult {
-                fields: vec![path.field("fewer_ballots_count").to_string()],
-                code: ValidationResultCode::F308,
-                context: None,
-            });
-        }
-
-        if total_votes_count < total_voters_count && self.more_ballots_count != 0 {
-            validation_results.errors.push(ValidationResult {
-                fields: vec![
-                    path.field("more_ballots_count").to_string(),
-                    path.field("fewer_ballots_count").to_string(),
-                ],
-                code: ValidationResultCode::F309,
-                context: None,
-            });
-        }
+        validate_votes_count_smaller_than_voters_count(
+            self.more_ballots_count,
+            self.fewer_ballots_count,
+            total_voters_count,
+            total_votes_count,
+            validation_results,
+            path,
+        );
     }
 
     fn validate_accounted_for(
@@ -295,6 +278,73 @@ impl DifferencesCounts {
     }
 }
 
+impl DifferenceCountsCompareVotesCastAdmittedVoters {
+    pub fn validate_differences_checkboxes(
+        &self,
+        total_voters_count: u32,
+        total_votes_count: u32,
+        validation_results: &mut ValidationResults,
+        path: &FieldPath,
+    ) {
+        let equal_checked = self.admitted_voters_equal_votes_cast;
+        let greater_than_checked = self.votes_cast_greater_than_admitted_voters;
+        let smaller_than_checked = self.votes_cast_smaller_than_admitted_voters;
+
+        if equal_checked && (total_voters_count != total_votes_count) {
+            validation_results.errors.push(ValidationResult {
+                fields: vec![
+                    path.field(
+                        "compare_votes_cast_admitted_voters.admitted_voters_equal_votes_cast",
+                    )
+                    .to_string(),
+                ],
+                code: ValidationResultCode::F301,
+                context: None,
+            });
+        }
+
+        if greater_than_checked && total_votes_count <= total_voters_count {
+            validation_results.errors.push(ValidationResult {
+                fields: vec![
+                    path.field(
+                        "compare_votes_cast_admitted_voters.votes_cast_greater_than_admitted_voters",
+                    )
+                        .to_string(),
+                ],
+                code: ValidationResultCode::F302,
+                context: None,
+            });
+        }
+
+        if smaller_than_checked && total_votes_count >= total_voters_count {
+            validation_results.errors.push(ValidationResult {
+                fields: vec![
+                    path.field(
+                        "compare_votes_cast_admitted_voters.votes_cast_smaller_than_admitted_voters",
+                    )
+                        .to_string(),
+                ],
+                code: ValidationResultCode::F303,
+                context: None,
+            });
+        }
+
+        // Check if all or multiple fields are checked or none at all.
+        let compare_matches = [equal_checked, greater_than_checked, smaller_than_checked]
+            .into_iter()
+            .filter(|b| *b)
+            .count();
+
+        if compare_matches != 1 {
+            validation_results.errors.push(ValidationResult {
+                fields: vec![path.field("compare_votes_cast_admitted_voters").to_string()],
+                code: ValidationResultCode::F304,
+                context: None,
+            });
+        }
+    }
+}
+
 pub fn validate_differences_counts(
     differences_counts: &DifferencesCounts,
     total_voters_count: u32,
@@ -302,12 +352,14 @@ pub fn validate_differences_counts(
     validation_results: &mut ValidationResults,
     differences_counts_path: &FieldPath,
 ) -> Result<(), DataError> {
-    differences_counts.validate_differences_checkboxes(
-        total_voters_count,
-        total_votes_count,
-        validation_results,
-        differences_counts_path,
-    );
+    differences_counts
+        .compare_votes_cast_admitted_voters
+        .validate_differences_checkboxes(
+            total_voters_count,
+            total_votes_count,
+            validation_results,
+            differences_counts_path,
+        );
 
     differences_counts.validate_no_differences(
         total_voters_count,
@@ -820,7 +872,7 @@ mod tests {
         Ok(validation_results)
     }
 
-    /// GSB CSO, GSB DSO | F.301: "Vergelijk D&H": (Als checkbox D=H is aangevinkt) D<>H
+    /// GSB CSO, GSB DSO, NBSB | F.301: "Vergelijk D&H": (Als checkbox D=H is aangevinkt) D<>H
     #[test]
     fn test_f301() -> Result<(), DataError> {
         // D = H checked & D = H
@@ -860,7 +912,7 @@ mod tests {
         Ok(())
     }
 
-    /// GSB CSO, GSB DSO | F.302: "Vergelijk D&H": (Als checkbox H>D is aangevinkt) H<=D
+    /// GSB CSO, GSB DSO, NBSB | F.302: "Vergelijk D&H": (Als checkbox H>D is aangevinkt) H<=D
     #[test]
     fn test_f302() -> Result<(), DataError> {
         // H > D checked & H > D
@@ -920,7 +972,7 @@ mod tests {
         Ok(())
     }
 
-    /// GSB CSO, GSB DSO | F.303: "Vergelijk D&H": (Als checkbox H<D is aangevinkt) H>=D
+    /// GSB CSO, GSB DSO, NBSB | F.303: "Vergelijk D&H": (Als checkbox H<D is aangevinkt) H>=D
     #[test]
     fn test_f303() -> Result<(), DataError> {
         // H < D checked & H < D
@@ -982,7 +1034,7 @@ mod tests {
         Ok(())
     }
 
-    /// GSB CSO, GSB DSO | F.304: "Vergelijk D&H": Meerdere aangevinkt of geen enkele aangevinkt  
+    /// GSB CSO, GSB DSO, NBSB | F.304: "Vergelijk D&H": Meerdere aangevinkt of geen enkele aangevinkt  
     #[test]
     fn test_f304() -> Result<(), DataError> {
         let f304 = ValidationResult {
@@ -1020,7 +1072,7 @@ mod tests {
         Ok(())
     }
 
-    /// GSB CSO, GSB DSO | F.305: (Als D = H) I en/of J zijn ingevuld
+    /// GSB CSO, GSB DSO, NBSB | F.305: (Als D = H) I en/of J zijn ingevuld
     #[test]
     fn test_f305() -> Result<(), DataError> {
         // (description, H=votes, D=voters, I=more_ballots, J=fewer_ballots, expect_f305, expected_fields)
@@ -1065,7 +1117,7 @@ mod tests {
         Ok(())
     }
 
-    /// GSB CSO, GSB DSO | F.306: (Als H > D) I <> H - D
+    /// GSB CSO, GSB DSO, NBSB | F.306: (Als H > D) I <> H - D
     #[test]
     fn test_f306() -> Result<(), DataError> {
         let f306 = ValidationResult {
@@ -1096,7 +1148,7 @@ mod tests {
         Ok(())
     }
 
-    /// GSB CSO, GSB DSO | F.307: (Als H > D) J is ingevuld
+    /// GSB CSO, GSB DSO, NBSB | F.307: (Als H > D) J is ingevuld
     #[test]
     fn test_f307() -> Result<(), DataError> {
         let f307 = ValidationResult {
@@ -1130,7 +1182,7 @@ mod tests {
         Ok(())
     }
 
-    /// GSB CSO, GSB DSO | F.308: (Als H < D) J <> D - H
+    /// GSB CSO, GSB DSO, NBSB | F.308: (Als H < D) J <> D - H
     #[test]
     fn test_f308() -> Result<(), DataError> {
         let f308 = ValidationResult {
@@ -1161,7 +1213,7 @@ mod tests {
         Ok(())
     }
 
-    /// GSB CSO, GSB DSO | F.309: (Als H < D) I is ingevuld
+    /// GSB CSO, GSB DSO, NBSB | F.309: (Als H < D) I is ingevuld
     #[test]
     fn test_f309() -> Result<(), DataError> {
         let f309 = ValidationResult {

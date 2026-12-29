@@ -151,7 +151,9 @@ impl VotesCounts {
         validation_results: &mut ValidationResults,
         path: &FieldPath,
     ) {
-        if election.committee_category == CommitteeCategory::GSB {
+        if election.committee_category == CommitteeCategory::GSB
+            || election.committee_category == CommitteeCategory::NBSB
+        {
             if above_percentage_threshold(self.blank_votes_count, self.total_votes_cast_count, 3) {
                 validation_results.warnings.push(ValidationResult {
                     fields: vec![path.field("blank_votes_count").to_string()],
@@ -232,6 +234,7 @@ impl Validate for VotesCounts {
 
 #[cfg(test)]
 mod tests {
+    use strum::VariantArray;
     use test_log::test;
 
     use super::*;
@@ -268,7 +271,7 @@ mod tests {
         )
     }
 
-    /// GSB CSO, GSB DSO, HSB, CSB | F.202: 'Aantal kiezers en stemmen': (Als F.204 niet getoond wordt) E.1 t/m E.n tellen niet op naar E
+    /// GSB CSO, GSB DSO, NBSB, HSB, CSB | F.202: 'Aantal kiezers en stemmen': (Als F.204 niet getoond wordt) E.1 t/m E.n tellen niet op naar E
     #[test]
     fn test_f202() -> Result<(), DataError> {
         let validation_results = validate(GSB, &[50, 30, 20], 100, 0, 0, 100)?;
@@ -285,16 +288,16 @@ mod tests {
             context: None,
         }];
 
-        // Applies for GSB, HSB and CSB
-        for category in [GSB, HSB, CSB] {
-            let validation_results = validate(category, &[49, 30, 20], 100, 0, 0, 100)?;
+        // Applies for GSB, NBSB, HSB and CSB
+        for category in CommitteeCategory::VARIANTS {
+            let validation_results = validate(*category, &[49, 30, 20], 100, 0, 0, 100)?;
             assert_eq!(validation_results.errors, f202);
         }
 
         Ok(())
     }
 
-    /// GSB CSO, GSB DSO, HSB, CSB | F.203: 'Aantal kiezers en stemmen': (Als F.204 niet getoond wordt) stemmen op kandidaten + blanco stemmen + ongeldige stemmen <> totaal aantal uitgebrachte stemmen
+    /// GSB CSO, GSB DSO, NBSB, HSB, CSB | F.203: 'Aantal kiezers en stemmen': (Als F.204 niet getoond wordt) stemmen op kandidaten + blanco stemmen + ongeldige stemmen <> totaal aantal uitgebrachte stemmen
     #[test]
     fn test_f203() -> Result<(), DataError> {
         let validation_results = validate(GSB, &[50, 30, 20], 100, 1, 2, 103)?;
@@ -311,16 +314,16 @@ mod tests {
             context: None,
         }];
 
-        // Applies for GSB, HSB and CSB
-        for category in [GSB, HSB, CSB] {
-            let validation_results = validate(category, &[50, 30, 20], 100, 1, 2, 104)?;
+        // Applies for GSB, NBSB, HSB and CSB
+        for category in CommitteeCategory::VARIANTS {
+            let validation_results = validate(*category, &[50, 30, 20], 100, 1, 2, 104)?;
             assert_eq!(validation_results.errors, f203);
         }
 
         Ok(())
     }
 
-    /// GSB CSO, GSB DSO, HSB, CSB | F.204: 'Aantal kiezers en stemmen': De som van lijsttotalen (E.1 t/m E.n) is groter dan 0 en E = leeg of 0
+    /// GSB CSO, GSB DSO, NBSB, HSB, CSB | F.204: 'Aantal kiezers en stemmen': De som van lijsttotalen (E.1 t/m E.n) is groter dan 0 en E = leeg of 0
     #[test]
     fn test_f204() -> Result<(), DataError> {
         // No error
@@ -333,45 +336,47 @@ mod tests {
             context: None,
         }];
 
-        // Applies for GSB, HSB and CSB
+        // Applies for GSB, NBSB, HSB and CSB
         // Error: sum of political group totals is 100, but total votes on candidates is 0
         // F.202/F.203 errors should not be triggered, since F.204 takes precedence
-        for category in [GSB, HSB, CSB] {
-            let validation_results = validate(category, &[50, 30, 20], 0, 1, 2, 103)?;
+        for category in CommitteeCategory::VARIANTS {
+            let validation_results = validate(*category, &[50, 30, 20], 0, 1, 2, 103)?;
             assert_eq!(validation_results.errors, f204);
         }
 
         Ok(())
     }
 
-    /// GSB CSO, GSB DSO | W.201: 'Aantal kiezers en stemmen': Aantal blanco stemmen is groter dan of gelijk aan 3% van het totaal aantal uitgebrachte stemmen
+    /// GSB CSO, GSB DSO, NBSB | W.201: 'Aantal kiezers en stemmen': Aantal blanco stemmen is groter dan of gelijk aan 3% van het totaal aantal uitgebrachte stemmen
     #[test]
     fn test_w201() -> Result<(), DataError> {
-        // < 3% of blank votes
-        let validation_results = validate(GSB, &[40, 20, 11], 98, 2, 0, 100)?;
-        assert!(validation_results.warnings.is_empty());
+        for category in [GSB, NBSB] {
+            // < 3% of blank votes
+            let mut validation_results = validate(category, &[40, 20, 11], 98, 2, 0, 100)?;
+            assert!(validation_results.warnings.is_empty());
 
-        // == 3% of blank votes
-        let validation_results = validate(GSB, &[40, 20, 10], 97, 3, 0, 100)?;
-        assert_eq!(
-            validation_results.warnings,
-            [ValidationResult {
-                code: ValidationResultCode::W201,
-                fields: vec!["votes_counts.blank_votes_count".into()],
-                context: None,
-            }],
-        );
+            // == 3% of blank votes
+            validation_results = validate(category, &[40, 20, 10], 97, 3, 0, 100)?;
+            assert_eq!(
+                validation_results.warnings,
+                [ValidationResult {
+                    code: ValidationResultCode::W201,
+                    fields: vec!["votes_counts.blank_votes_count".into()],
+                    context: None,
+                }],
+            );
 
-        // > 3% of blank votes
-        let validation_results = validate(GSB, &[40, 20, 9], 96, 4, 0, 100)?;
-        assert_eq!(
-            validation_results.warnings,
-            [ValidationResult {
-                code: ValidationResultCode::W201,
-                fields: vec!["votes_counts.blank_votes_count".into()],
-                context: None,
-            }],
-        );
+            // > 3% of blank votes
+            validation_results = validate(category, &[40, 20, 9], 96, 4, 0, 100)?;
+            assert_eq!(
+                validation_results.warnings,
+                [ValidationResult {
+                    code: ValidationResultCode::W201,
+                    fields: vec!["votes_counts.blank_votes_count".into()],
+                    context: None,
+                }],
+            );
+        }
 
         // Not applicable for HSB and CSB
         for category in [HSB, CSB] {
@@ -382,34 +387,36 @@ mod tests {
         Ok(())
     }
 
-    /// GSB CSO, GSB DSO | W.202: 'Aantal kiezers en stemmen': Aantal ongeldige stemmen is groter dan of gelijk aan 3% van het totaal aantal uitgebrachte stemmen
+    /// GSB CSO, GSB DSO, NBSB | W.202: 'Aantal kiezers en stemmen': Aantal ongeldige stemmen is groter dan of gelijk aan 3% van het totaal aantal uitgebrachte stemmen
     #[test]
     fn test_w202() -> Result<(), DataError> {
-        // < 3% of invalid votes
-        let validation_results = validate(GSB, &[40, 20, 11], 98, 0, 2, 100)?;
-        assert!(validation_results.warnings.is_empty());
+        for category in [GSB, NBSB] {
+            // < 3% of invalid votes
+            let mut validation_results = validate(category, &[40, 20, 11], 98, 0, 2, 100)?;
+            assert!(validation_results.warnings.is_empty());
 
-        // == 3% of invalid votes
-        let validation_results = validate(GSB, &[40, 20, 10], 97, 0, 3, 100)?;
-        assert_eq!(
-            validation_results.warnings,
-            [ValidationResult {
-                code: ValidationResultCode::W202,
-                fields: vec!["votes_counts.invalid_votes_count".into()],
-                context: None,
-            }],
-        );
+            // == 3% of invalid votes
+            validation_results = validate(category, &[40, 20, 10], 97, 0, 3, 100)?;
+            assert_eq!(
+                validation_results.warnings,
+                [ValidationResult {
+                    code: ValidationResultCode::W202,
+                    fields: vec!["votes_counts.invalid_votes_count".into()],
+                    context: None,
+                }],
+            );
 
-        // > 3% of invalid votes
-        let validation_results = validate(GSB, &[40, 20, 9], 96, 0, 4, 100)?;
-        assert_eq!(
-            validation_results.warnings,
-            [ValidationResult {
-                code: ValidationResultCode::W202,
-                fields: vec!["votes_counts.invalid_votes_count".into()],
-                context: None,
-            }],
-        );
+            // > 3% of invalid votes
+            validation_results = validate(category, &[40, 20, 9], 96, 0, 4, 100)?;
+            assert_eq!(
+                validation_results.warnings,
+                [ValidationResult {
+                    code: ValidationResultCode::W202,
+                    fields: vec!["votes_counts.invalid_votes_count".into()],
+                    context: None,
+                }],
+            );
+        }
 
         // Not applicable for HSB and CSB
         for category in [HSB, CSB] {
@@ -420,7 +427,7 @@ mod tests {
         Ok(())
     }
 
-    /// GSB CSO, GSB DSO, HSB, CSB | W.204: 'Aantal kiezers en stemmen': Totaal aantal uitgebrachte stemmen leeg of 0
+    /// GSB CSO, GSB DSO, NBSB, HSB, CSB | W.204: 'Aantal kiezers en stemmen': Totaal aantal uitgebrachte stemmen leeg of 0
     #[test]
     fn test_w204() -> Result<(), DataError> {
         let validation_results = validate(GSB, &[50, 30, 20], 100, 0, 0, 100)?;
@@ -432,9 +439,9 @@ mod tests {
             context: None,
         }];
 
-        // Applies for GSB, HSB and CSB
-        for category in [GSB, HSB, CSB] {
-            let validation_results = validate(category, &[0, 0, 0], 0, 0, 0, 0)?;
+        // Applies for GSB, NBSB, HSB and CSB
+        for category in CommitteeCategory::VARIANTS {
+            let validation_results = validate(*category, &[0, 0, 0], 0, 0, 0, 0)?;
             assert_eq!(validation_results.warnings, w204);
         }
 
@@ -466,28 +473,30 @@ mod tests {
             },
         ];
 
-        let validation_results = validate(GSB, &[50, 30, 20], 99, 10, 10, 0)?;
-        assert_eq!(validation_results.errors, expect_errors);
-        assert_eq!(
-            validation_results.warnings,
-            [
-                ValidationResult {
-                    code: ValidationResultCode::W201,
-                    fields: vec!["votes_counts.blank_votes_count".into()],
-                    context: None,
-                },
-                ValidationResult {
-                    code: ValidationResultCode::W202,
-                    fields: vec!["votes_counts.invalid_votes_count".into()],
-                    context: None,
-                },
-                ValidationResult {
-                    code: ValidationResultCode::W204,
-                    fields: vec!["votes_counts.total_votes_cast_count".into()],
-                    context: None,
-                }
-            ],
-        );
+        for category in [GSB, NBSB] {
+            let validation_results = validate(category, &[50, 30, 20], 99, 10, 10, 0)?;
+            assert_eq!(validation_results.errors, expect_errors);
+            assert_eq!(
+                validation_results.warnings,
+                [
+                    ValidationResult {
+                        code: ValidationResultCode::W201,
+                        fields: vec!["votes_counts.blank_votes_count".into()],
+                        context: None,
+                    },
+                    ValidationResult {
+                        code: ValidationResultCode::W202,
+                        fields: vec!["votes_counts.invalid_votes_count".into()],
+                        context: None,
+                    },
+                    ValidationResult {
+                        code: ValidationResultCode::W204,
+                        fields: vec!["votes_counts.total_votes_cast_count".into()],
+                        context: None,
+                    }
+                ],
+            );
+        }
 
         // HSB and CSB do not have W.201/W.202 warnings
         for category in [HSB, CSB] {

@@ -12,6 +12,8 @@ use abacus::{
         },
         results::{
             Results,
+            bsb_differences_counts::BSBDifferencesCounts,
+            bsb_results::BSBResults,
             counting_differences_polling_station::CountingDifferencesPollingStation,
             cso_first_session_results::CSOFirstSessionResults,
             differences_counts::{
@@ -73,7 +75,7 @@ fn valid_empty_bsb_result() -> BSBResults {
     BSBResults {
         total_admitted_voters_count: Default::default(),
         votes_counts: Default::default(),
-        differences_counts: DifferencesCounts {
+        differences_counts: BSBDifferencesCounts {
             compare_votes_cast_admitted_voters: {
                 DifferenceCountsCompareVotesCastAdmittedVoters {
                     admitted_voters_equal_votes_cast: true,
@@ -131,7 +133,7 @@ fn valid_counted_result(committee_category: CommitteeCategory) -> Results {
             total_admitted_voters_count: voters_counts.total_admitted_voters_count,
             votes_counts,
             ..valid_empty_bsb_result()
-        }()),
+        }),
     }
 }
 
@@ -684,6 +686,8 @@ struct Input {
 #[expect(clippy::upper_case_acronyms)]
 enum ArbitraryCommitteeCategory {
     GSB,
+    NBSB,
+    //HSB,
     CSB,
 }
 
@@ -691,6 +695,8 @@ impl From<ArbitraryCommitteeCategory> for CommitteeCategory {
     fn from(category: ArbitraryCommitteeCategory) -> Self {
         match category {
             ArbitraryCommitteeCategory::GSB => CommitteeCategory::GSB,
+            ArbitraryCommitteeCategory::NBSB => CommitteeCategory::NBSB,
+            //ArbitraryCommitteeCategory::HSB => CommitteeCategory::HSB,
             ArbitraryCommitteeCategory::CSB => CommitteeCategory::CSB,
         }
     }

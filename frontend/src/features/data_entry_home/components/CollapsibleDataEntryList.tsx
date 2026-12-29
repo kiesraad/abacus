@@ -1,21 +1,17 @@
 import { DataEntryList } from "@/features/data_entry_home/components/DataEntryList";
 import type { DataEntryStatusWithUserStatus } from "@/features/data_entry_home/utils/util";
 import { t } from "@/i18n/translate";
-import type { ElectionId } from "@/types/generated/openapi";
+import type { ElectionWithPoliticalGroups } from "@/types/generated/openapi";
 import { cn } from "@/utils/classnames";
 import cls from "./DataEntryHome.module.css";
 
 interface CollapsibleDataEntryListProps {
-  electionId: ElectionId;
+  election: ElectionWithPoliticalGroups;
   availableDataEntries: DataEntryStatusWithUserStatus[];
   onToggle: () => void;
 }
 
-export function CollapsibleDataEntryList({
-  electionId,
-  availableDataEntries,
-  onToggle,
-}: CollapsibleDataEntryListProps) {
+export function CollapsibleDataEntryList({ election, availableDataEntries, onToggle }: CollapsibleDataEntryListProps) {
   return (
     <div className={cls.dataEntryList}>
       <details onToggle={onToggle}>
@@ -26,7 +22,7 @@ export function CollapsibleDataEntryList({
             {t("data_entry_home.view_list")}
           </span>
         </summary>
-        <DataEntryList electionId={electionId} dataEntries={availableDataEntries} />
+        <DataEntryList election={election} dataEntries={availableDataEntries} showHeading={true} />
       </details>
     </div>
   );

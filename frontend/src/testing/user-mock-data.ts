@@ -11,8 +11,7 @@ export function getTypistUser(): NonNullable<UseUserReturn> {
 }
 
 export function getCoordinatorUser(
-  // TODO #4524: include the NBSB once it has its own roles
-  committeeCategory: Lowercase<Exclude<CommitteeCategory, "NBSB">> = "gsb",
+  committeeCategory: Lowercase<CommitteeCategory> = "gsb",
 ): NonNullable<UseUserReturn> {
   return {
     needs_password_change: false,

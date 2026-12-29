@@ -5,6 +5,7 @@ import { describe, expect, test, vi } from "vitest";
 import { CollapsibleDataEntryList } from "@/features/data_entry_home/components/CollapsibleDataEntryList";
 import { getDataEntryWithStatusList } from "@/features/data_entry_home/utils/util";
 import * as useUser from "@/hooks/user/useUser";
+import { electionMockData } from "@/testing/api-mocks/ElectionMockData";
 import { getElectionStatusMockData } from "@/testing/api-mocks/ElectionStatusMockData";
 import { server } from "@/testing/server";
 import { render, screen, within } from "@/testing/test-utils";
@@ -17,7 +18,7 @@ function renderComponent({ statuses }: ElectionStatusResponse) {
   const entries = getDataEntryWithStatusList({ statuses, user: typist });
   vi.spyOn(useUser, "useUser").mockReturnValue(typist);
   const onToggle = vi.fn();
-  render(<CollapsibleDataEntryList electionId={1} availableDataEntries={entries} onToggle={onToggle} />);
+  render(<CollapsibleDataEntryList election={electionMockData} availableDataEntries={entries} onToggle={onToggle} />);
 }
 
 describe("CollapsibleDataEntryList component", () => {

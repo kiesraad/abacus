@@ -20,6 +20,7 @@ import { isLocalElection } from "./election";
 
 type ModelForGSB = Extract<DataEntryModel, "DSOFirstSession" | "CSOFirstSession" | "DSONextSession" | "CSONextSession">;
 type ModelForCSB = Extract<DataEntryModel, "GSB">;
+type ModelForBSB = Extract<DataEntryModel, "BSB">;
 
 const isEntryForGSB = (model: DataEntryModel): model is ModelForGSB => {
   switch (model) {
@@ -29,12 +30,17 @@ const isEntryForGSB = (model: DataEntryModel): model is ModelForGSB => {
     case "CSONextSession":
       return true;
     case "GSB":
+    case "BSB":
       return false;
   }
 };
 
 const isEntryForCSB = (model: DataEntryModel): model is ModelForCSB => {
   return model === "GSB";
+};
+
+const isEntryForBSB = (model: DataEntryModel): model is ModelForBSB => {
+  return model === "BSB";
 };
 
 const createVotersAndVotesRows = (
@@ -227,6 +233,17 @@ export const createDifferencesSection = (model: DataEntryModel): DataEntrySectio
         },
         differencesInputGrid,
       ],
+    };
+  }
+
+  if (isEntryForBSB(model)) {
+    // TODO: Add BSB data entry https://github.com/kiesraad/abacus/issues/4530
+    return {
+      id: "differences_counts",
+      title: t("differences_counts.form_title"),
+      short_title: t("differences_counts.short_title"),
+      sectionNumber: t(`differences_counts.section_number.${model}`),
+      subsections: [],
     };
   }
 
@@ -555,6 +572,9 @@ function buildDataEntryStructure(model: DataEntryModel, election: ElectionWithPo
         createDifferencesSection(model),
         ...createPoliticalGroupSections(election),
       ];
+    case "BSB":
+      // TODO: Add BSB data entry: https://github.com/kiesraad/abacus/issues/4530
+      return [];
   }
 }
 

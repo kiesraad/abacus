@@ -138,8 +138,10 @@ test.describe("data entry - correct differences", () => {
   });
 
   test.describe("assert correction result", () => {
-    const firstDataEntry = dataEntryRequest.data;
-    const secondDataEntry = dataEntryWithDifferencesRequest.data;
+    // TODO: Remove `Extract` when BSB is implemented
+    const firstDataEntry = dataEntryRequest.data as Extract<Results, { model: "CSOFirstSession" }>;
+    // TODO: Remove `Extract` when BSB is implemented
+    const secondDataEntry = dataEntryWithDifferencesRequest.data as Extract<Results, { model: "CSOFirstSession" }>;
 
     async function testCorrection({
       coordinator,
@@ -153,7 +155,8 @@ test.describe("data entry - correct differences", () => {
       typist: Page;
       dataEntry: DataEntryFixture;
       entry: 1 | 2;
-      correction: Results;
+      // TODO: Remove `Exclude` when BSB is implemented
+      correction: Exclude<Results, { model: "BSB" }>;
       expectResolved: boolean;
     }) {
       // Start data entry, go to section with differences

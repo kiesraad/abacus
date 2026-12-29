@@ -1,20 +1,20 @@
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
+use super::{
+    PollingStationResults,
+    about_report::{AboutReport, ChecksAndCorrectionsPresent, CorrigendumPresent},
+    checks_and_corrections::ChecksAndCorrections,
+    differences_counts::DifferencesCounts,
+    political_group_candidate_votes::PoliticalGroupCandidateVotes,
+    voters_counts::VotersCounts,
+    votes_counts::VotesCounts,
+    yes_no::YesNo,
+};
 use crate::domain::{
     compare::Compare,
     election::ElectionWithPoliticalGroups,
     field_path::FieldPath,
-    results::{
-        PollingStationResults,
-        about_report::{AboutReport, ChecksAndCorrectionsPresent, CorrigendumPresent},
-        checks_and_corrections::ChecksAndCorrections,
-        differences_counts::DifferencesCounts,
-        political_group_candidate_votes::PoliticalGroupCandidateVotes,
-        voters_counts::VotersCounts,
-        votes_counts::VotesCounts,
-        yes_no::YesNo,
-    },
     validate::{DataError, Validate, ValidationResult, ValidationResultCode, ValidationResults},
 };
 

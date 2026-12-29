@@ -653,6 +653,37 @@ export interface AuditLogUser {
   username: string;
 }
 
+/**
+ * Differences counts for BSB, part of the results.
+ * (2.3 "Verschillen tussen aantal kiezers en uitgebrachte stemmen")
+ */
+export interface BSBDifferencesCounts {
+  /** Whether total of admitted voters and total of votes cast match.
+(2.3.1 "Vergelijk D (totaal toegelaten kiezers) en H (totaal uitgebrachte stemmen)") */
+  compare_votes_cast_admitted_voters: DifferenceCountsCompareVotesCastAdmittedVoters;
+  /** Number of fewer counted ballots ("Aantal minder getelde stemmen (bereken: D min H)") */
+  fewer_ballots_count: number;
+  /** Number of more counted ballots ("Aantal méér getelde stemmen (bereken: H min D)") */
+  more_ballots_count: number;
+}
+
+/**
+ * BSBResults, following the fields in Model N 29-2.
+ *
+ * See "Model N 29-2 Proces-verbaal van de stemopneming bij een briefstembureau" from
+ * [Kiesraad](https://www.kiesraad.nl/documenten/modellen/modellen/briefstembureaus/processen-verbaal-van-briefstembureaus-telling).
+ */
+export interface BSBResults {
+  /** Differences counts ("Verschil tussen het aantal toegelaten kiezers en het aantal getelde stembiljetten") */
+  differences_counts: BSBDifferencesCounts;
+  /** Vote counts per list and candidate ("Aantal stemmen per lijst en kandidaat") */
+  political_group_votes: PoliticalGroupCandidateVotes[];
+  /** Total number of admitted voters ("Totaal aantal toegelaten kiezers") */
+  total_admitted_voters_count: number;
+  /** Votes counts ("Aantal getelde stembiljetten") */
+  votes_counts: VotesCounts;
+}
+
 export interface BackupResponse {
   created_at: string;
   filename: string;
@@ -2077,7 +2108,8 @@ export type Results =
   | (NextSessionResults & { model: "DSONextSession" })
   | (CSOFirstSessionResults & { model: "CSOFirstSession" })
   | (NextSessionResults & { model: "CSONextSession" })
-  | (GSBResults & { model: "GSB" });
+  | (GSBResults & { model: "GSB" })
+  | (BSBResults & { model: "BSB" });
 
 export const roleValues = [
   "administrator",

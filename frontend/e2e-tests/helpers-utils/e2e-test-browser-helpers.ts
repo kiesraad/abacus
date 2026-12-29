@@ -46,9 +46,11 @@ export async function fillDataEntryPages(page: Page, results: Results) {
 
   const votersAndVotesPage = new VotersAndVotesPage(page);
   await expect(votersAndVotesPage.fieldset).toBeVisible();
+
+  // TODO: Handle BSB when it is implemented: https://github.com/kiesraad/abacus/issues/4530
   if (results.model === "GSB") {
     await votersAndVotesPage.fillInPageAndClickNextForModelGSB(results);
-  } else {
+  } else if (results.model !== "BSB") {
     await votersAndVotesPage.fillInPageAndClickNext(results.voters_counts, results.votes_counts);
   }
 

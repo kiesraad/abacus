@@ -5,7 +5,8 @@
     "CSOFirstSession": "Toegelaten kiezers en uitgebrachte stemmen",
     "DSONextSession": "Toegelaten kiezers en uitgebrachte stemmen",
     "CSONextSession": "Toegelaten kiezers en uitgebrachte stemmen",
-    "GSB": "Kiesgerechtigden, toegelaten kiezers en uitgebrachte stemmen"
+    "GSB": "Kiesgerechtigden, toegelaten kiezers en uitgebrachte stemmen",
+    "BSB": "Toegelaten kiezers en uitgebrachte stemmen"
   },
   "short_title": "Aantal kiezers en stemmen",
   "section_number": {
@@ -13,7 +14,8 @@
     "CSOFirstSession": "B1-3.1 en 3.2",
     "DSONextSession": "2.1 en 2.2",
     "CSONextSession": "B1-2.1 en 2.2",
-    "GSB": ""
+    "GSB": "",
+    "BSB": ""
   },
   "number_of_votes_corrigendum": "Voer je een corrigendum in, en staat het aantal kiesgerechtigden niet op het formulier? Pak dan het oorspronkelijke proces-verbaal erbij, en vul de waarde in die daar staat ingevuld.",
   "voters_counts": {

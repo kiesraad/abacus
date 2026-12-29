@@ -401,6 +401,7 @@ impl CommitteeSpecificTotals {
             ) => {
                 return Err(TabulationError::ResultsModelMismatch(data_source.number()));
             }
+            (_, Results::BSB(_)) => todo!("https://github.com/kiesraad/abacus/issues/4562"),
         }
 
         Ok(())

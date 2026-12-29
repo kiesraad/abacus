@@ -145,6 +145,132 @@ async fn test_election_n_10_2_download(pool: SqlitePool) {
     assert!(reader.entry().uncompressed_size() > 1024);
 }
 
+#[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_16_nbsb", "users"))))]
+async fn test_election_n_29_1_download(pool: SqlitePool) {
+    let addr = serve_api(pool).await;
+    let coordinator_cookie = login(&addr, CoordinatorNBSB).await;
+
+    let url = format!("http://{addr}/api/elections/16/download_n_29_1");
+    let response = reqwest::Client::new()
+        .get(&url)
+        .header("cookie", coordinator_cookie)
+        .send()
+        .await
+        .unwrap();
+    let content_disposition = response.headers().get("Content-Disposition");
+    let content_type = response.headers().get("Content-Type");
+
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(content_type.unwrap(), "application/zip");
+
+    let content_disposition_string = content_disposition.unwrap().to_str().unwrap();
+    assert_eq!(&content_disposition_string[..21], "attachment; filename=");
+    assert_eq!(&content_disposition_string[21..], "\"TK2025_n_29_1.zip\"");
+
+    let bytes = response.bytes().await.unwrap();
+    assert!(bytes.len() > 1024);
+
+    let archive = ZipFileReader::new(bytes.to_vec()).await.unwrap();
+
+    let reader = archive.reader_with_entry(0).await.unwrap();
+    assert_eq!(
+        reader.entry().filename().as_str().unwrap(),
+        "Model_N_29_1_TK2025_Stembureau_1/Model_N_29_1_TK2025_Stembureau_1.pdf"
+    );
+    assert!(reader.entry().uncompressed_size() > 1024);
+
+    let reader = archive.reader_with_entry(1).await.unwrap();
+    assert_eq!(
+        reader.entry().filename().as_str().unwrap(),
+        "Model_N_29_1_TK2025_Stembureau_1/Model_N_29_1_TK2025_Stembureau_1_Bijlage_1.pdf"
+    );
+    assert!(reader.entry().uncompressed_size() > 1024);
+
+    let reader = archive.reader_with_entry(2).await.unwrap();
+    assert_eq!(
+        reader.entry().filename().as_str().unwrap(),
+        "Model_N_29_1_TK2025_Stembureau_2/Model_N_29_1_TK2025_Stembureau_2.pdf"
+    );
+    assert!(reader.entry().uncompressed_size() > 1024);
+
+    let reader = archive.reader_with_entry(3).await.unwrap();
+    assert_eq!(
+        reader.entry().filename().as_str().unwrap(),
+        "Model_N_29_1_TK2025_Stembureau_2/Model_N_29_1_TK2025_Stembureau_2_Bijlage_1.pdf"
+    );
+    assert!(reader.entry().uncompressed_size() > 1024);
+}
+
+#[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_16_nbsb", "users"))))]
+async fn test_election_n_29_2_download(pool: SqlitePool) {
+    let addr = serve_api(pool).await;
+    let coordinator_cookie = login(&addr, CoordinatorNBSB).await;
+
+    let url = format!("http://{addr}/api/elections/16/download_n_29_2");
+    let response = reqwest::Client::new()
+        .get(&url)
+        .header("cookie", coordinator_cookie)
+        .send()
+        .await
+        .unwrap();
+    let content_disposition = response.headers().get("Content-Disposition");
+    let content_type = response.headers().get("Content-Type");
+
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(content_type.unwrap(), "application/zip");
+
+    let content_disposition_string = content_disposition.unwrap().to_str().unwrap();
+    assert_eq!(&content_disposition_string[..21], "attachment; filename=");
+    assert_eq!(&content_disposition_string[21..], "\"TK2025_n_29_2.zip\"");
+
+    let bytes = response.bytes().await.unwrap();
+    assert!(bytes.len() > 1024);
+
+    let archive = ZipFileReader::new(bytes.to_vec()).await.unwrap();
+
+    let reader = archive.reader_with_entry(0).await.unwrap();
+    assert_eq!(
+        reader.entry().filename().as_str().unwrap(),
+        "Model_N_29_2_TK2025_Stembureau_1/Model_N_29_2_TK2025_Stembureau_1.pdf"
+    );
+    assert!(reader.entry().uncompressed_size() > 1024);
+
+    let reader = archive.reader_with_entry(1).await.unwrap();
+    assert_eq!(
+        reader.entry().filename().as_str().unwrap(),
+        "Model_N_29_2_TK2025_Stembureau_1/Model_N_29_2_TK2025_Stembureau_1_Bijlage_1.pdf"
+    );
+    assert!(reader.entry().uncompressed_size() > 1024);
+
+    let reader = archive.reader_with_entry(2).await.unwrap();
+    assert_eq!(
+        reader.entry().filename().as_str().unwrap(),
+        "Model_N_29_2_TK2025_Stembureau_1/Model_N_29_2_TK2025_Stembureau_1_Bijlage_2.pdf"
+    );
+    assert!(reader.entry().uncompressed_size() > 1024);
+
+    let reader = archive.reader_with_entry(3).await.unwrap();
+    assert_eq!(
+        reader.entry().filename().as_str().unwrap(),
+        "Model_N_29_2_TK2025_Stembureau_2/Model_N_29_2_TK2025_Stembureau_2.pdf"
+    );
+    assert!(reader.entry().uncompressed_size() > 1024);
+
+    let reader = archive.reader_with_entry(4).await.unwrap();
+    assert_eq!(
+        reader.entry().filename().as_str().unwrap(),
+        "Model_N_29_2_TK2025_Stembureau_2/Model_N_29_2_TK2025_Stembureau_2_Bijlage_1.pdf"
+    );
+    assert!(reader.entry().uncompressed_size() > 1024);
+
+    let reader = archive.reader_with_entry(5).await.unwrap();
+    assert_eq!(
+        reader.entry().filename().as_str().unwrap(),
+        "Model_N_29_2_TK2025_Stembureau_2/Model_N_29_2_TK2025_Stembureau_2_Bijlage_2.pdf"
+    );
+    assert!(reader.entry().uncompressed_size() > 1024);
+}
+
 #[test(sqlx::test(fixtures(path = "../../fixtures", scripts("election_11_dso", "users"))))]
 async fn test_election_na_14_1_versie1_download(pool: SqlitePool) {
     let addr = serve_api(pool).await;

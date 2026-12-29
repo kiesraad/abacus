@@ -286,6 +286,18 @@ export interface ELECTION_DOWNLOAD_N_10_2_REQUEST_PARAMS {
 }
 export type ELECTION_DOWNLOAD_N_10_2_REQUEST_PATH = `/api/elections/${ElectionId}/download_n_10_2`;
 
+// /api/elections/{election_id}/download_n_29_1
+export interface ELECTION_DOWNLOAD_N_29_1_REQUEST_PARAMS {
+  election_id: ElectionId;
+}
+export type ELECTION_DOWNLOAD_N_29_1_REQUEST_PATH = `/api/elections/${ElectionId}/download_n_29_1`;
+
+// /api/elections/{election_id}/download_n_29_2
+export interface ELECTION_DOWNLOAD_N_29_2_REQUEST_PARAMS {
+  election_id: ElectionId;
+}
+export type ELECTION_DOWNLOAD_N_29_2_REQUEST_PATH = `/api/elections/${ElectionId}/download_n_29_2`;
+
 // /api/elections/{election_id}/download_na_14_1_versie1
 export interface ELECTION_DOWNLOAD_NA_14_1_VERSIE1_REQUEST_PARAMS {
   election_id: ElectionId;

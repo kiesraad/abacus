@@ -23,6 +23,8 @@ use crate::{
         results::{
             Results, VerifyModels,
             about_report::{AboutReport, ChecksAndCorrectionsPresent, CorrigendumPresent},
+            bsb_differences_counts::BSBDifferencesCounts,
+            bsb_results::BSBResults,
             checks_and_corrections::{ChecksAndCorrections, ReasonInvestigationOwnInitiative},
             common_polling_station_results::CommonPollingStationResults,
             counting_differences_polling_station::CountingDifferencesPollingStation,
@@ -79,7 +81,28 @@ async fn generate_gsb_data_entries(
     .await?;
 
     let (_, second_entries) =
-        generate_gsb_data_entry(election, polling_stations, rng, conn, args).await;
+        generate_gsb_nbsb_data_entry(election, polling_stations, rng, conn, args).await;
+    Ok(second_entries == polling_stations.len())
+}
+
+/// Generate NBSB data entries and return whether data entry is completed
+async fn generate_nbsb_data_entries(
+    conn: &mut SqliteConnection,
+    rng: &mut StdRng,
+    args: &GenerateElectionArgs,
+    committee_session: &CommitteeSession,
+    election: &ElectionWithPoliticalGroups,
+    polling_stations: &[(PollingStation, DataEntryId)],
+) -> Result<bool, GenerateError> {
+    committee_session_repo::change_status(
+        conn,
+        committee_session.id,
+        CommitteeSessionStatus::DataEntry,
+    )
+    .await?;
+
+    let (_, second_entries) =
+        generate_gsb_nbsb_data_entry(election, polling_stations, rng, conn, args).await;
     Ok(second_entries == polling_stations.len())
 }
 
@@ -111,7 +134,7 @@ async fn generate_hsb_csb_data_entries(
     Ok(second_entries > 0)
 }
 
-/// Create GSB sub-committees (with data entries if requested) and return whether data entry is completed
+/// Create GSB subcommittees (with data entries if requested) and return whether data entry is completed
 async fn generate_gsbs(
     rng: &mut impl rand::RngExt,
     tx: &mut SqliteConnection,
@@ -214,6 +237,61 @@ async fn generate_gsb_election_data(
     Ok((polling_stations, data_entry_completed))
 }
 
+/// Generate polling stations and data entries for an NBSB election
+async fn generate_nbsb_election_data(
+    rng: &mut StdRng,
+    tx: &mut SqliteConnection,
+    args: &GenerateElectionArgs,
+    committee_session: &mut CommitteeSession,
+    election: &ElectionWithPoliticalGroups,
+) -> Result<(Vec<PollingStation>, bool), GenerateError> {
+    match election.category {
+        ElectionCategory::Municipal => Err(GenerateError::unsupported(
+            "NBSB voor Gemeenteraadsverkiezing bestaat niet",
+        )),
+        ElectionCategory::WaterAuthority => Err(GenerateError::unsupported(
+            "NBSB voor Waterschapsverkiezing bestaat niet",
+        )),
+        ElectionCategory::Provincial => Err(GenerateError::unsupported(
+            "NBSB voor Provinciale Statenverkiezing bestaat niet",
+        )),
+        ElectionCategory::HouseOfRepresentatives => {
+            let polling_stations_with_ids =
+                generate_postal_polling_stations(rng, election, tx).await;
+
+            if !polling_stations_with_ids.is_empty() {
+                *committee_session = committee_session_repo::change_status(
+                    tx,
+                    committee_session.id,
+                    CommitteeSessionStatus::InPreparation,
+                )
+                .await?;
+            }
+
+            let data_entry_completed =
+                if args.with_data_entry && !polling_stations_with_ids.is_empty() {
+                    generate_nbsb_data_entries(
+                        tx,
+                        rng,
+                        args,
+                        committee_session,
+                        election,
+                        &polling_stations_with_ids,
+                    )
+                    .await?
+                } else {
+                    false
+                };
+
+            let polling_stations = polling_stations_with_ids
+                .into_iter()
+                .map(|(ps, _)| ps)
+                .collect();
+            Ok((polling_stations, data_entry_completed))
+        }
+    }
+}
+
 /// Set the committee session status of an HSB or CSB election to match the data entry progress
 async fn set_status_from_data_entry(
     tx: &mut SqliteConnection,
@@ -232,7 +310,7 @@ async fn set_status_from_data_entry(
     Ok(())
 }
 
-/// Create the GSB sub-committees for an HSB election, optionally with data entries,
+/// Create the GSB subcommittees for an HSB election, optionally with data entries,
 /// and set the committee session status to match the data entry progress
 async fn generate_hsb_election_data(
     rng: &mut impl rand::RngExt,
@@ -267,7 +345,7 @@ async fn generate_hsb_election_data(
     Ok((Vec::new(), data_entry_complete))
 }
 
-/// Create the sub-committee(s) for a CSB election, optionally with data entries,
+/// Create the subcommittee(s) for a CSB election, optionally with data entries,
 /// and set the committee session status to match the data entry progress
 async fn generate_csb_election_data(
     rng: &mut impl rand::RngExt,
@@ -364,7 +442,10 @@ pub async fn create_test_election(
             )
             .await?
         }
-        CommitteeCategory::NBSB => todo!("NBSB test data (#4532)"),
+        CommitteeCategory::NBSB => {
+            generate_nbsb_election_data(&mut rng, &mut tx, args, &mut committee_session, &election)
+                .await?
+        }
         CommitteeCategory::CSB => {
             generate_csb_election_data(
                 &mut rng,
@@ -545,13 +626,12 @@ fn generate_election(
 
     let counting_method = match args.committee_category {
         CommitteeCategory::GSB => Some(args.counting_method.unwrap_or(VoteCountingMethod::CSO)),
-        CommitteeCategory::CSB | CommitteeCategory::HSB => {
+        CommitteeCategory::CSB | CommitteeCategory::HSB | CommitteeCategory::NBSB => {
             if args.counting_method.is_some() {
                 warn!("ignoring counting method: only applies to committee category GSB");
             }
             None
         }
-        CommitteeCategory::NBSB => todo!("NBSB test data (#4532)"),
     };
 
     let is_municipal = match args.election_category {
@@ -569,6 +649,8 @@ fn generate_election(
             // except TK CSB committees, because then the authority name is "De Kiesraad"
             "De Kiesraad".to_string()
         }
+    } else if args.committee_category == CommitteeCategory::NBSB {
+        "NBSB".to_string()
     } else {
         // for GSBs we use another locality
         super::data::locality(rng).to_owned()
@@ -583,7 +665,7 @@ fn generate_election(
         authority_id: match args.committee_category {
             CommitteeCategory::CSB => "CSB".to_string(),
             CommitteeCategory::HSB => format!("HSB{}", district_number),
-            CommitteeCategory::NBSB => todo!("NBSB test data (#4532)"),
+            CommitteeCategory::NBSB => "9010".to_string(),
             CommitteeCategory::GSB => {
                 if is_municipal {
                     domain
@@ -624,10 +706,12 @@ fn generate_election(
         category: args.election_category,
         sub_category: args.election_category.sub_category(number_of_seats),
         number_of_seats,
-        number_of_voters: if args.committee_category == CommitteeCategory::GSB {
+        number_of_voters: if args.committee_category == CommitteeCategory::GSB
+            || args.committee_category == CommitteeCategory::NBSB
+        {
             rng.random_range(args.voters.clone())
         } else {
-            // only relevant for GSB, so set to default value for MaxVotes in EML_NL
+            // only relevant for GSB and NBSB, so set to default value for MaxVotes in EML_NL
             1
         },
         election_date,
@@ -743,16 +827,73 @@ async fn generate_polling_stations(
     polling_stations
 }
 
+async fn generate_postal_polling_stations(
+    rng: &mut impl rand::RngExt,
+    election: &ElectionWithPoliticalGroups,
+    conn: &mut SqliteConnection,
+) -> Vec<(PollingStation, DataEntryId)> {
+    let number_of_ps: u32 = u32::try_from(super::data::POSTAL_POLLING_STATION_NAMES.len())
+        .expect("Conversion should work");
+    let mut polling_stations = vec![];
+    let mut remaining_voters = election.number_of_voters;
+    for i in 1..=number_of_ps {
+        // compute a some somewhat distributed number of voters for each polling station
+        let remaining_ps = number_of_ps - i + 1;
+        let ps_num_voters = if remaining_ps == 1 {
+            remaining_voters
+        } else {
+            let sample_voters = remaining_voters / remaining_ps;
+            #[expect(clippy::cast_possible_truncation)]
+            let min_sample_voters = (sample_voters as f64 * 0.9) as u32;
+            #[expect(clippy::cast_possible_truncation)]
+            let max_sample_voters = (sample_voters as f64 * 1.1) as u32;
+            rng.random_range(min_sample_voters..=max_sample_voters)
+        };
+        remaining_voters -= ps_num_voters;
+
+        let ps_id = polling_station_repo::create(
+            conn,
+            election.id,
+            PollingStationRequest {
+                name: super::data::postal_polling_station_name(
+                    usize::try_from(i - 1).expect("Conversion should work"),
+                ),
+                number: Some(i),
+                number_of_voters: None,
+                polling_station_type: None,
+                address: "".to_string(),
+                postal_code: "".to_string(),
+                locality: "".to_string(),
+            },
+        )
+        .await
+        .expect("Failed to create postal polling station");
+        let data_entry_id = polling_station_repo::create_data_entry(conn, ps_id)
+            .await
+            .expect("Data entry should be created");
+        let ps = polling_station_repo::get(conn, ps_id)
+            .await
+            .expect("Failed to get postal polling station");
+        polling_stations.push((ps.into_polling_station(), data_entry_id));
+    }
+
+    polling_stations
+}
+
 /// Generate and store data entries for the given election based on arguments
 #[expect(clippy::too_many_lines)]
-async fn generate_gsb_data_entry(
+async fn generate_gsb_nbsb_data_entry(
     election: &ElectionWithPoliticalGroups,
     polling_stations: &[(PollingStation, DataEntryId)],
     rng: &mut impl rand::RngExt,
     conn: &mut SqliteConnection,
     args: &GenerateElectionArgs,
 ) -> (usize, usize) {
-    info!("Generating data entries for GSB election");
+    info!(
+        "Generating data entries for {} election",
+        election.committee_category
+    );
+
     let now = chrono::Utc::now();
     let first_entry_chance = rng.random_range(args.first_data_entry.clone()).min(100);
     let second_entry_chance = rng.random_range(args.second_data_entry.clone()).min(100);
@@ -811,11 +952,35 @@ async fn generate_gsb_data_entry(
                     }
                 };
 
+            let first_entry_user_id: UserId = match election.committee_category {
+                CommitteeCategory::GSB => UserId::from(5),
+                CommitteeCategory::NBSB => UserId::from(17),
+                CommitteeCategory::HSB => {
+                    unreachable!("HSB data entries are generated by generate_hsb_csb_data_entry")
+                }
+                CommitteeCategory::CSB => {
+                    unreachable!("CSB data entries are generated by generate_hsb_csb_data_entry")
+                }
+            };
             if rng.random_ratio(second_entry_chance, 100) {
+                let second_entry_user_id: UserId = match election.committee_category {
+                    CommitteeCategory::GSB => UserId::from(6),
+                    CommitteeCategory::NBSB => UserId::from(18),
+                    CommitteeCategory::HSB => {
+                        unreachable!(
+                            "HSB data entries are generated by generate_hsb_csb_data_entry"
+                        )
+                    }
+                    CommitteeCategory::CSB => {
+                        unreachable!(
+                            "CSB data entries are generated by generate_hsb_csb_data_entry"
+                        )
+                    }
+                };
                 // generate a definitive data entry
                 let state = DataEntryStatus::Definitive(Definitive {
-                    first_entry_origin: DataEntryOrigin::Typist(UserId::from(5)), // first typist from users in fixtures
-                    second_entry_user_id: UserId::from(6), // second typist from users in fixtures
+                    first_entry_origin: DataEntryOrigin::Typist(first_entry_user_id), // first typist from users in fixtures
+                    second_entry_user_id, // second typist from users in fixtures
                     finished_at: ts,
                     finalised_with_warnings,
                     results: results.clone(),
@@ -828,7 +993,7 @@ async fn generate_gsb_data_entry(
             } else {
                 // generate only a first data entry
                 let state = DataEntryStatus::FirstEntryFinalised(FirstEntryFinalised {
-                    first_entry_origin: DataEntryOrigin::Typist(UserId::from(5)), // first typist from users in fixtures
+                    first_entry_origin: DataEntryOrigin::Typist(first_entry_user_id), // first typist from users in fixtures
                     finalised_first_entry: results.clone(),
                     first_entry_finished_at: ts,
                     finalised_with_warnings,
@@ -925,18 +1090,22 @@ async fn generate_hsb_csb_data_entry(
         let first_entry_user_id: UserId = match election.committee_category {
             CommitteeCategory::CSB => UserId::from(9),
             CommitteeCategory::HSB => UserId::from(13),
-            CommitteeCategory::NBSB => todo!("NBSB test data (#4532)"),
+            CommitteeCategory::NBSB => {
+                unreachable!("NBSB data entries are generated by generate_gsb_nbsb_data_entry")
+            }
             CommitteeCategory::GSB => {
-                unreachable!("GSB data entries are generated by generate_gsb_data_entry")
+                unreachable!("GSB data entries are generated by generate_gsb_nbsb_data_entry")
             }
         };
         if rng.random_ratio(second_entry_chance, 100) {
             let second_entry_user_id: UserId = match election.committee_category {
                 CommitteeCategory::CSB => UserId::from(10),
                 CommitteeCategory::HSB => UserId::from(14),
-                CommitteeCategory::NBSB => todo!("NBSB test data (#4532)"),
+                CommitteeCategory::NBSB => {
+                    unreachable!("NBSB data entries are generated by generate_gsb_nbsb_data_entry")
+                }
                 CommitteeCategory::GSB => {
-                    unreachable!("GSB data entries are generated by generate_gsb_data_entry")
+                    unreachable!("GSB data entries are generated by generate_gsb_nbsb_data_entry")
                 }
             };
             // generate a definitive data entry
@@ -1008,6 +1177,18 @@ fn generate_results(
                 political_group_votes: common.political_group_votes,
             })
         }
+        (NBSB, None) => Results::BSB(BSBResults {
+            total_admitted_voters_count: common.voters_counts.total_admitted_voters_count,
+            votes_counts: common.votes_counts,
+            differences_counts: BSBDifferencesCounts {
+                compare_votes_cast_admitted_voters: common
+                    .differences_counts
+                    .compare_votes_cast_admitted_voters,
+                more_ballots_count: common.differences_counts.more_ballots_count,
+                fewer_ballots_count: common.differences_counts.fewer_ballots_count,
+            },
+            political_group_votes: common.political_group_votes,
+        }),
         (CSB, None) | (HSB, None) => Results::GSB(GSBResults {
             number_of_voters,
             voters_counts: common.voters_counts,
@@ -1353,6 +1534,7 @@ mod tests {
         use ElectionCategory::*;
         use VoteCountingMethod::*;
 
+        // TODO: Add NBSB election in issue https://github.com/kiesraad/abacus/issues/4529
         let creation_results = [
             create_test_election(&election(GSB, Municipal, Some(CSO)), &pool, None).await,
             create_test_election(&election(GSB, Municipal, Some(DSO)), &pool, None).await,
@@ -1374,6 +1556,7 @@ mod tests {
                 None,
             )
             .await,
+            //create_test_election(&election(NBSB, HouseOfRepresentatives, None), &pool, None).await,
             create_test_election(&election(HSB, HouseOfRepresentatives, None), &pool, None).await,
         ];
 

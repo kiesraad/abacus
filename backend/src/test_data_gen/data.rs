@@ -370,6 +370,22 @@ pub fn polling_station_name(rng: &mut impl rand::RngExt) -> String {
     }
 }
 
+pub const POSTAL_POLLING_STATION_NAMES: &[&str] = &[
+    "Land Aruba te Oranjestad",
+    "Land Curaçao te Willemstad",
+    "Land Sint Maarten te Philipsburg",
+    "Land Nederland te Den Haag",
+];
+
+/// Generate a postal polling station name, using the index given
+pub fn postal_polling_station_name(index: usize) -> String {
+    POSTAL_POLLING_STATION_NAMES
+        .get(index)
+        .expect("Index should exist in slice")
+        .to_owned()
+        .to_string()
+}
+
 /// Generate a random election domain id using the given random number generator
 pub fn domain_id(rng: &mut impl rand::RngExt) -> String {
     let num = rng.random_range(100..1000);

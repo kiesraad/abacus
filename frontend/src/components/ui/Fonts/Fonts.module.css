@@ -1,0 +1,53 @@
+.fonts {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+
+  h2 {
+    margin-bottom: 0.75rem;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 4rem;
+  font-size: 1.75rem;
+  line-height: 2.75rem;
+}
+
+.characters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.5rem;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.5rem;
+    background-color: var(--base-white);
+    border: 1px solid var(--gray-200);
+    border-radius: 0.25rem;
+  }
+}
+
+.glyphs {
+  display: flex;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  font-size: 1.75rem;
+  line-height: 2.5rem;
+}
+
+.codePoint {
+  color: var(--gray-600);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}

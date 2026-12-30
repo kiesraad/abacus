@@ -4,7 +4,11 @@ import { ApiClient } from "@/api/ApiClient";
 import { ApiResponseStatus } from "@/api/ApiResult";
 import { electionMockData } from "@/testing/api-mocks/ElectionMockData";
 import { pollingStationMockData } from "@/testing/api-mocks/PollingStationMockData";
-import { DataEntryDiscardHandler, DataEntryFinaliseHandler } from "@/testing/api-mocks/RequestHandlers";
+import {
+  DataEntryDiscardHandler,
+  DataEntryFinaliseHandler,
+  DataEntrySaveHandler,
+} from "@/testing/api-mocks/RequestHandlers";
 import { validationResultMockData } from "@/testing/api-mocks/ValidationResultMockData";
 import { overrideOnce, server } from "@/testing/server";
 import type { DATA_ENTRY_FINALISE_REQUEST_PATH, DataEntrySource, Results } from "@/types/generated/openapi";
@@ -416,7 +420,7 @@ describe("onSubmitForm", () => {
     } satisfies DataEntryAction);
   });
 
-  test("Aborting", async () => {
+  test("Aborting on an earlier section sends the cached values of the furthest section", async () => {
     const dispatch = vi.fn();
 
     const defaultState = getDefaultDataEntryState();
@@ -454,12 +458,16 @@ describe("onSubmitForm", () => {
       },
     });
 
-    const result = await submit("voters_votes_counts", {}, { aborting: true });
+    const result = await submit("counting_differences_polling_station", {}, { aborting: true });
 
     expect(dispatch).toHaveBeenCalledTimes(3);
 
     expect(dispatch.mock.calls[0]).toStrictEqual([
-      { type: "SET_STATUS", status: "saving", sectionId: "voters_votes_counts" } satisfies DataEntryAction,
+      {
+        type: "SET_STATUS",
+        status: "saving",
+        sectionId: "counting_differences_polling_station",
+      } satisfies DataEntryAction,
     ]);
     expect(dispatch.mock.calls[1]).toStrictEqual([{ type: "SET_STATUS", status: "aborted" } satisfies DataEntryAction]);
 
@@ -488,12 +496,49 @@ describe("onSubmitForm", () => {
         type: "FORM_SAVED",
         data,
         validationResults: { errors: [], warnings: [] },
-        sectionId: "voters_votes_counts",
+        sectionId: "counting_differences_polling_station",
         aborting: true,
         continueToNextSection: true,
       } satisfies DataEntryAction,
     ]);
     expect(result).toBe(true);
+  });
+
+  test("Aborting on the cached section sends the current values", async () => {
+    const dispatch = vi.fn();
+
+    const state: DataEntryState = {
+      ...getDefaultDataEntryState(),
+      cache: {
+        key: "voters_votes_counts",
+        data: {
+          "voters_counts.poll_card_count": "99",
+          "voters_counts.proxy_certificate_count": "",
+        },
+      },
+    };
+
+    const client = new ApiClient();
+
+    const requestPath = "/api/data_entries/1/1";
+    const submit = onSubmitForm(client, requestPath, dispatch, state);
+
+    server.use(DataEntrySaveHandler);
+
+    const result = await submit(
+      "voters_votes_counts",
+      {
+        "voters_counts.poll_card_count": "",
+        "voters_counts.proxy_certificate_count": "7",
+      },
+      { aborting: true },
+    );
+    expect(result).toBe(true);
+
+    expect(dispatch.mock.calls[2]?.[0]).toMatchObject({
+      type: "FORM_SAVED",
+      data: { voters_counts: { poll_card_count: 0, proxy_certificate_count: 7 } },
+    });
   });
 
   test("Resets values of a section that becomes disabled by the submitted values", async () => {

@@ -1,7 +1,11 @@
+use std::collections::BTreeSet;
+
 use chrono::Utc;
 use pdf_gen::generate_pdf;
 use test_log::test;
+use ttf_parser::{Face, name_id};
 
+use super::sources::load_fonts;
 use crate::domain::{
     committee_session::committee_session_fixture,
     election::{
@@ -65,22 +69,63 @@ async fn it_generates_a_pdf() {
     assert!(!content.buffer.is_empty());
 }
 
-#[test(tokio::test)]
-async fn the_default_font_supports_teletex_chars() {
-    // See backend/templates/inputs/test-teletex-charset.json for the list of characters that are expected to be supported.
-    let input = (32..127)
-        .map(|codepoint| char::from_u32(codepoint).unwrap())
-        .collect::<String>();
+#[test]
+fn font_supports_teletex_chars() {
+    // Source: Logisch Ontwerp BRP, section 5.1.2 (tables 6 and 7), https://www.rvig.nl/lo-brp
+    let charset: Vec<(String, String, String)> = serde_json::from_str(include_str!(
+        "../../../templates/inputs/test-teletex-charset.json"
+    ))
+    .unwrap();
+    let teletex_chars: String = charset.into_iter().map(|(ch, _, _)| ch).collect();
 
-    let filtered_input = filter_input::replace_unsupported_glyphs(&input);
-    assert_eq!(input, filtered_input);
+    // Includes some non-Teletex characters, such as ĳ, and the input filter's replacement character
+    let supported_chars: String = (' '..='~')
+        .chain('¡'..='ž')
+        .chain(teletex_chars.chars())
+        .chain(['\u{fffd}'])
+        .collect();
+    assert_eq!(
+        filter_input::replace_unsupported_glyphs(&supported_chars),
+        supported_chars
+    );
 
-    let input = (161..383)
-        .map(|codepoint| char::from_u32(codepoint).unwrap())
-        .collect::<String>();
+    let dm_sans_fonts: Vec<(String, Face)> = load_fonts()
+        .iter()
+        .map(|font| {
+            let face = Face::parse(font.0, 0).unwrap();
+            let name = face
+                .names()
+                .into_iter()
+                .filter(|name| name.name_id == name_id::POST_SCRIPT_NAME)
+                .find_map(|name| name.to_string())
+                .unwrap();
+            (name, face)
+        })
+        .filter(|(name, _)| name.starts_with("DMSans-"))
+        .collect();
+    assert_eq!(dm_sans_fonts.len(), 6);
 
-    let filtered_input = filter_input::replace_unsupported_glyphs(&input);
-    assert_eq!(input, filtered_input);
+    // Test that the other variants support all characters in DMSans-Regular
+    let (_, regular) = dm_sans_fonts
+        .iter()
+        .find(|(name, _)| name == "DMSans-Regular")
+        .unwrap();
+    let mut required_chars: BTreeSet<char> = supported_chars.chars().collect();
+    for subtable in regular.tables().cmap.unwrap().subtables {
+        if subtable.is_unicode() {
+            subtable.codepoints(|codepoint| required_chars.extend(char::from_u32(codepoint)));
+        }
+    }
+    let missing: Vec<(&str, char)> = dm_sans_fonts
+        .iter()
+        .flat_map(|(name, face)| {
+            required_chars
+                .iter()
+                .filter(|&&ch| face.glyph_index(ch).is_none())
+                .map(|&ch| (name.as_str(), ch))
+        })
+        .collect();
+    assert_eq!(missing, vec![]);
 }
 
 #[test(tokio::test)]

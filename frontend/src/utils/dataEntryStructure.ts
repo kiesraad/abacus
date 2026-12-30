@@ -43,6 +43,47 @@ const isEntryForBSB = (model: DataEntryModel): model is ModelForBSB => {
   return model === "BSB";
 };
 
+const votersRows = (election: ElectionWithPoliticalGroups, model: DataEntryModel): InputGridSubsectionRow[] => {
+  return isEntryForBSB(model)
+    ? [
+        {
+          code: "D",
+          path: "total_admitted_voters_count",
+          title: t("voters_votes_counts.voters_counts.total_admitted_voters_count"),
+          isTotal: true,
+          addSeparator: true,
+          autoFocusInput: isEntryForBSB(model),
+        },
+      ]
+    : [
+        {
+          code: "A",
+          path: "voters_counts.poll_card_count",
+          title: t("voters_votes_counts.voters_counts.poll_card_count"),
+          autoFocusInput: isEntryForGSB(model),
+        },
+        {
+          code: "B",
+          path: "voters_counts.proxy_certificate_count",
+          title: t("voters_votes_counts.voters_counts.proxy_certificate_count"),
+        },
+        {
+          code: "C",
+          path: "voters_counts.voter_card_count",
+          title: t("voters_votes_counts.voters_counts.voter_card_count"),
+          isDisabled: isLocalElection(election.category),
+          addSeparator: true,
+        },
+        {
+          code: "D",
+          path: "voters_counts.total_admitted_voters_count",
+          title: t("voters_votes_counts.voters_counts.total_admitted_voters_count"),
+          isTotal: true,
+          addSeparator: true,
+        },
+      ];
+};
+
 const createVotersAndVotesRows = (
   election: ElectionWithPoliticalGroups,
   model: DataEntryModel,
@@ -53,33 +94,10 @@ const createVotersAndVotesRows = (
     title: `${t("total")} ${formatPoliticalGroupName(politicalGroup)}`,
     addSeparator: index === election.political_groups.length - 1,
   }));
+  const rowsVotersCounts: InputGridSubsectionRow[] = votersRows(election, model);
 
   return [
-    {
-      code: "A",
-      path: "voters_counts.poll_card_count",
-      title: t("voters_votes_counts.voters_counts.poll_card_count"),
-      autoFocusInput: isEntryForGSB(model),
-    },
-    {
-      code: "B",
-      path: "voters_counts.proxy_certificate_count",
-      title: t("voters_votes_counts.voters_counts.proxy_certificate_count"),
-    },
-    {
-      code: "C",
-      path: "voters_counts.voter_card_count",
-      title: t("voters_votes_counts.voters_counts.voter_card_count"),
-      isDisabled: isLocalElection(election.category),
-      addSeparator: true,
-    },
-    {
-      code: "D",
-      path: "voters_counts.total_admitted_voters_count",
-      title: t("voters_votes_counts.voters_counts.total_admitted_voters_count"),
-      isTotal: true,
-      addSeparator: true,
-    },
+    ...rowsVotersCounts,
     ...rowsPerPoliticalGroup,
     {
       code: "E",
@@ -113,7 +131,7 @@ export const createVotersAndVotesSection = (
 ): DataEntrySection => {
   const subsections: DataEntrySection["subsections"] = [];
 
-  if (!isEntryForGSB(model)) {
+  if (isEntryForCSB(model)) {
     subsections.push({
       type: "inputGrid",
       headers: [t("field"), t("counted_number"), t("description")],
@@ -137,7 +155,7 @@ export const createVotersAndVotesSection = (
   };
 };
 
-const createCompareVotesCastCheckboxes = (model: ModelForGSB): CheckboxesSubsection => {
+const createCompareVotesCastCheckboxes = (model: ModelForGSB | ModelForBSB): CheckboxesSubsection => {
   return {
     type: "checkboxes",
     title: tx(`differences_counts.compare_votes_cast_admitted_voters.title.${model}`),
@@ -183,10 +201,11 @@ const createDifferenceAccountedForCheckboxes = (model: ModelForGSB): CheckboxesS
   };
 };
 
-const createDifferencesDescription = (model: ModelForGSB): MessageSubsection => {
+const createDifferencesDescription = (model: ModelForGSB | ModelForBSB): MessageSubsection => {
   switch (model) {
     case "DSOFirstSession":
     case "CSOFirstSession":
+    case "BSB":
       return {
         type: "message",
         message: t("differences_counts.form_description"),
@@ -237,13 +256,12 @@ export const createDifferencesSection = (model: DataEntryModel): DataEntrySectio
   }
 
   if (isEntryForBSB(model)) {
-    // TODO: Add BSB data entry https://github.com/kiesraad/abacus/issues/4530
     return {
       id: "differences_counts",
       title: t("differences_counts.form_title"),
       short_title: t("differences_counts.short_title"),
       sectionNumber: t(`differences_counts.section_number.${model}`),
-      subsections: [],
+      subsections: [createDifferencesDescription(model), createCompareVotesCastCheckboxes(model), differencesInputGrid],
     };
   }
 
@@ -567,14 +585,12 @@ function buildDataEntryStructure(model: DataEntryModel, election: ElectionWithPo
     case "DSONextSession":
     case "CSONextSession":
     case "GSB":
+    case "BSB":
       return [
         createVotersAndVotesSection(model, election),
         createDifferencesSection(model),
         ...createPoliticalGroupSections(election),
       ];
-    case "BSB":
-      // TODO: Add BSB data entry: https://github.com/kiesraad/abacus/issues/4530
-      return [];
   }
 }
 

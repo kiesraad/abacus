@@ -1,4 +1,5 @@
 import { codecovVitePlugin } from "@codecov/vite-plugin";
+import { msw } from "msw/vite";
 import { defineConfig, mergeConfig } from "vite";
 
 import viteConfig from "./vite-prod.config.ts";
@@ -8,6 +9,8 @@ export default defineConfig((configEnv) =>
     viteConfig(configEnv),
     defineConfig({
       plugins: [
+        // Serve and emit the MSW worker script, startMockAPI() sets up the worker itself
+        process.env.API_MODE === "mock" && msw({ mode: "worker-only" }),
         codecovVitePlugin({
           enableBundleAnalysis: process.env.CODECOV_TOKEN !== undefined,
           bundleName: "abacus-frontend",

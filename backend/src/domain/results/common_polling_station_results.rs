@@ -31,63 +31,60 @@ pub struct CommonPollingStationResults {
     pub political_group_votes: Vec<PoliticalGroupCandidateVotes>,
 }
 
-impl CommonPollingStationResults {
-    fn validate_political_group_votes_errors(
-        &self,
-        political_group_candidate_votes: &PoliticalGroupCandidateVotes,
-        validation_results: &mut ValidationResults,
-        path: &FieldPath,
-    ) -> Result<(), DataError> {
-        let political_group_total_votes = self
-            .votes_counts
-            .political_group_total_votes
-            .iter()
-            .find(|political_group_total_votes| {
-                political_group_total_votes.number == political_group_candidate_votes.number
-            })
-            .ok_or(DataError::new("political group total votes should exist"))?;
+pub fn validate_political_group_votes_errors(
+    votes_counts: &VotesCounts,
+    political_group_candidate_votes: &PoliticalGroupCandidateVotes,
+    validation_results: &mut ValidationResults,
+    path: &FieldPath,
+) -> Result<(), DataError> {
+    let political_group_total_votes = votes_counts
+        .political_group_total_votes
+        .iter()
+        .find(|political_group_total_votes| {
+            political_group_total_votes.number == political_group_candidate_votes.number
+        })
+        .ok_or(DataError::new("political group total votes should exist"))?;
 
-        // all candidate votes, cast to u64 to avoid overflow
-        let candidate_votes_sum: u64 = political_group_candidate_votes
-            .candidate_votes
-            .iter()
-            .map(|cv| cv.votes as u64)
-            .sum::<u64>();
+    // all candidate votes, cast to u64 to avoid overflow
+    let candidate_votes_sum: u64 = political_group_candidate_votes
+        .candidate_votes
+        .iter()
+        .map(|cv| cv.votes as u64)
+        .sum::<u64>();
 
-        if (candidate_votes_sum > 0 || political_group_total_votes.total > 0)
-            && political_group_candidate_votes.total == 0
-        {
+    if (candidate_votes_sum > 0 || political_group_total_votes.total > 0)
+        && political_group_candidate_votes.total == 0
+    {
+        validation_results.errors.push(ValidationResult {
+            fields: vec![path.field("total").to_string()],
+            code: ValidationResultCode::F401,
+            context: Some(ValidationResultContext {
+                political_group_number: Some(political_group_total_votes.number),
+            }),
+        });
+    } else {
+        if political_group_candidate_votes.total as u64 != candidate_votes_sum {
             validation_results.errors.push(ValidationResult {
-                fields: vec![path.field("total").to_string()],
-                code: ValidationResultCode::F401,
+                fields: vec![path.to_string()],
+                code: ValidationResultCode::F402,
                 context: Some(ValidationResultContext {
-                    political_group_number: Some(political_group_total_votes.number),
+                    political_group_number: Some(political_group_candidate_votes.number),
                 }),
             });
-        } else {
-            if political_group_candidate_votes.total as u64 != candidate_votes_sum {
-                validation_results.errors.push(ValidationResult {
-                    fields: vec![path.to_string()],
-                    code: ValidationResultCode::F402,
-                    context: Some(ValidationResultContext {
-                        political_group_number: Some(political_group_candidate_votes.number),
-                    }),
-                });
-            }
-
-            if political_group_candidate_votes.total != political_group_total_votes.total {
-                validation_results.errors.push(ValidationResult {
-                    fields: vec![path.field("total").to_string()],
-                    code: ValidationResultCode::F403,
-                    context: Some(ValidationResultContext {
-                        political_group_number: Some(political_group_candidate_votes.number),
-                    }),
-                });
-            }
         }
 
-        Ok(())
+        if political_group_candidate_votes.total != political_group_total_votes.total {
+            validation_results.errors.push(ValidationResult {
+                fields: vec![path.field("total").to_string()],
+                code: ValidationResultCode::F403,
+                context: Some(ValidationResultContext {
+                    political_group_number: Some(political_group_candidate_votes.number),
+                }),
+            });
+        }
     }
+
+    Ok(())
 }
 
 impl Validate for CommonPollingStationResults {
@@ -98,13 +95,10 @@ impl Validate for CommonPollingStationResults {
     ) -> Result<ValidationResults, DataError> {
         let mut validation_results = ValidationResults::default();
         let total_votes_count = self.votes_counts.total_votes_cast_count;
-
-        validation_results.join(
-            self.votes_counts
-                .validate(election, &path.field("votes_counts"))?,
-        );
-
         let votes_counts_path = path.field("votes_counts");
+
+        validation_results.join(self.votes_counts.validate(election, &votes_counts_path)?);
+
         let voters_counts_path = path.field("voters_counts");
 
         let total_voters_count = self.voters_counts.total_admitted_voters_count;
@@ -150,7 +144,12 @@ impl Validate for CommonPollingStationResults {
 
         for (i, pgcv) in self.political_group_votes.iter().enumerate() {
             let pgcv_path = path.field("political_group_votes").index(i);
-            self.validate_political_group_votes_errors(pgcv, &mut validation_results, &pgcv_path)?;
+            validate_political_group_votes_errors(
+                &self.votes_counts,
+                pgcv,
+                &mut validation_results,
+                &pgcv_path,
+            )?;
         }
 
         Ok(validation_results)
@@ -245,7 +244,7 @@ mod tests {
         Ok(())
     }
 
-    /// GSB CSO, GSB DSO | W.203: 'Aantal kiezers en stemmen': Verschil tussen totaal aantal toegelaten kiezers en totaal aantal uitgebrachte stemmen is groter dan of gelijk aan 2% en groter dan of gelijk aan 15
+    /// GSB CSO, GSB DSO, NBSB | W.203: 'Aantal kiezers en stemmen': Verschil tussen totaal aantal toegelaten kiezers en totaal aantal uitgebrachte stemmen is groter dan of gelijk aan 2% en groter dan of gelijk aan 15
     #[test]
     fn test_w203() -> Result<(), DataError> {
         let cases = [
@@ -286,7 +285,7 @@ mod tests {
         Ok(())
     }
 
-    /// GSB CSO, GSB DSO, HSB, CSB | F.401: 'Kandidaten en lijsttotalen': Er zijn (stemmen op kandidaten of het lijsttotaal van corresponderende E.x is groter dan 0) en het totaal aantal stemmen op een lijst = leeg of 0
+    /// GSB CSO, GSB DSO, NBSB, HSB, CSB | F.401: 'Kandidaten en lijsttotalen': Er zijn (stemmen op kandidaten of het lijsttotaal van corresponderende E.x is groter dan 0) en het totaal aantal stemmen op een lijst = leeg of 0
     #[test]
     fn test_f401() -> Result<(), DataError> {
         // Only F.401 is triggered.
@@ -417,7 +416,7 @@ mod tests {
         Ok(())
     }
 
-    /// GSB CSO, GSB DSO, HSB, CSB | F.402: 'Kandidaten en lijsttotalen': (Als F.401 niet getoond wordt) Totaal aantal stemmen op een lijst <> som van aantal stemmen op de kandidaten van die lijst
+    /// GSB CSO, GSB DSO, NBSB, HSB, CSB | F.402: 'Kandidaten en lijsttotalen': (Als F.401 niet getoond wordt) Totaal aantal stemmen op een lijst <> som van aantal stemmen op de kandidaten van die lijst
     #[test]
     fn test_f402() -> Result<(), DataError> {
         let mut data = create_test_data();
@@ -455,7 +454,7 @@ mod tests {
         Ok(())
     }
 
-    /// GSB CSO, GSB DSO, HSB, CSB | F.403: 'Kandidaten en lijsttotalen': (Als F.401 niet getoond wordt) Totaal aantal stemmen op een lijst komt niet overeen met het lijsttotaal van corresponderende E.x
+    /// GSB CSO, GSB DSO, NBSB, HSB, CSB | F.403: 'Kandidaten en lijsttotalen': (Als F.401 niet getoond wordt) Totaal aantal stemmen op een lijst komt niet overeen met het lijsttotaal van corresponderende E.x
     #[test]
     fn test_f403() -> Result<(), DataError> {
         let mut data = create_test_data();

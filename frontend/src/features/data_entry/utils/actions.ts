@@ -80,7 +80,7 @@ export function onSubmitForm(
     }
 
     let data = mapSectionValues(state.results, currentValues, dataEntrySection);
-    if (aborting && state.cache) {
+    if (aborting && state.cache && state.cache.key !== sectionId) {
       const cache = state.cache;
       const cachedDataEntrySection = state.dataEntryStructure.find((s) => s.id === cache.key);
       if (cachedDataEntrySection) {

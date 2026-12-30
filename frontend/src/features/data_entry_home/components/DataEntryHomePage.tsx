@@ -20,6 +20,11 @@ export function DataEntryHomePage() {
   const { currentCommitteeSession, election, refetch: refetchElection } = useElection();
   const { statuses, refetch: refetchStatuses } = useElectionStatus();
   const { dataEntryWithStatus, availableCurrentUser, inProgressCurrentUser } = useAvailableDataEntries(statuses);
+  const polling_station_type = election.committee_category === "NBSB" ? "postal" : "regular";
+  const pageTitle =
+    location.hash === "#next"
+      ? t(`data_entry_home.continue_next_polling_station.${polling_station_type}`)
+      : t(`data_entry_home.which_polling_station.${polling_station_type}`);
 
   // live data polling (initial fetch + 30s interval + visibility change)
   useLiveData(refetchStatuses, true);
@@ -47,9 +52,7 @@ export function DataEntryHomePage() {
         <article>
           <fieldset>
             <legend className="mb-sm">
-              <h2>
-                {location.hash === "#next" ? t("data_entry_home.insert_another") : t("data_entry_home.insert_title")}
-              </h2>
+              <h2>{pageTitle}</h2>
             </legend>
 
             <UnfinishedEntriesList electionId={election.id} dataEntries={inProgressCurrentUser} />
@@ -58,13 +61,13 @@ export function DataEntryHomePage() {
               <>
                 <DataEntryPicker dataEntryWithStatus={dataEntryWithStatus} />
                 <CollapsibleDataEntryList
-                  electionId={election.id}
+                  election={election}
                   availableDataEntries={availableCurrentUser}
                   onToggle={() => void refetchStatuses()}
                 />
               </>
             ) : (
-              <DataEntryList electionId={election.id} dataEntries={availableCurrentUser} />
+              <DataEntryList election={election} dataEntries={availableCurrentUser} showHeading={false} />
             )}
           </fieldset>
         </article>

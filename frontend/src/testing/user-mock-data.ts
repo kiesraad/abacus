@@ -1,18 +1,17 @@
 import type { UseUserReturn } from "@/hooks/user/useUser";
 import type { CommitteeCategory } from "@/types/generated/openapi";
 
-export function getTypistUser(): NonNullable<UseUserReturn> {
+export function getTypistUser(committeeCategory: Lowercase<CommitteeCategory> = "gsb"): NonNullable<UseUserReturn> {
   return {
     needs_password_change: false,
-    role: "typist_gsb",
+    role: `typist_${committeeCategory}`,
     user_id: 1,
     username: "testuser",
   };
 }
 
 export function getCoordinatorUser(
-  // TODO #4524: include the NBSB once it has its own roles
-  committeeCategory: Lowercase<Exclude<CommitteeCategory, "NBSB">> = "gsb",
+  committeeCategory: Lowercase<CommitteeCategory> = "gsb",
 ): NonNullable<UseUserReturn> {
   return {
     needs_password_change: false,

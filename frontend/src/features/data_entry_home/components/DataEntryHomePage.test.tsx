@@ -12,6 +12,8 @@ import { getElectionMockData } from "@/testing/api-mocks/ElectionMockData";
 import {
   CSBStatusResponseMock,
   getElectionStatusMockData,
+  HSBStatusResponseMock,
+  NBSBStatusResponseMock,
   statusResponseMock,
 } from "@/testing/api-mocks/ElectionStatusMockData";
 import { ElectionListRequestHandler, ElectionRequestHandler } from "@/testing/api-mocks/RequestHandlers";
@@ -117,13 +119,18 @@ describe("DataEntryHomePage", () => {
 
   test.each(committeeCategoryValues)("Show different title for next entry (%s)", async (cat: CommitteeCategory) => {
     const { router } = await renderDataEntryHomePage(cat);
-    expect(await screen.findByRole("heading", { name: "Welk stembureau ga je invoeren?" })).toBeVisible();
+    const heading = cat === "NBSB" ? "Welk briefstembureau ga je invoeren?" : "Welk stembureau ga je invoeren?";
+    expect(await screen.findByRole("heading", { name: heading })).toBeVisible();
 
     await router.navigate({ hash: "next" });
     await waitFor(() => {
-      expect(screen.queryByRole("heading", { name: "Welk stembureau ga je invoeren?" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("heading", { name: heading })).not.toBeInTheDocument();
     });
-    expect(await screen.findByRole("heading", { name: "Verder met een volgend stembureau?" })).toBeVisible();
+    expect(
+      await screen.findByRole("heading", {
+        name: cat === "NBSB" ? "Verder met een volgend briefstembureau?" : "Verder met een volgend stembureau?",
+      }),
+    ).toBeVisible();
   });
 
   test.each(committeeCategoryValues)("Show alert when session is paused (%s)", async (cat: CommitteeCategory) => {
@@ -162,6 +169,45 @@ describe("DataEntryHomePage", () => {
     expect(screen.queryByRole("table")).not.toBeVisible();
   });
 
+  test("Show only expanded list for NBSB", async () => {
+    await renderDataEntryHomePage("NBSB", {}, NBSBStatusResponseMock);
+
+    // Picker and collapsed list not rendered
+    expect(screen.queryByLabelText("Voer het nummer in:")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("openList")).not.toBeInTheDocument();
+
+    // List is shown, sorted alphabetically on name
+    expect(screen.queryByRole("heading", { name: "Kies het stembureau" })).not.toBeInTheDocument();
+    const table = await screen.findByRole("table");
+    expect(table).toBeVisible();
+    expect(table).toHaveTableContent([
+      ["Nummer", "Briefstembureau"],
+      ["1", "Land Aruba te Oranjestad 1e invoer"],
+    ]);
+  });
+
+  test("Show only expanded list for HSB", async () => {
+    await renderDataEntryHomePage("HSB", {}, HSBStatusResponseMock);
+
+    // Picker and collapsed list not rendered
+    expect(screen.queryByLabelText("Voer het nummer in:")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("openList")).not.toBeInTheDocument();
+
+    // List is shown, sorted alphabetically on name
+    expect(screen.queryByRole("heading", { name: "Kies het stembureau" })).not.toBeInTheDocument();
+    const table = await screen.findByRole("table");
+    expect(table).toBeVisible();
+    expect(table).toHaveTableContent([
+      ["Nummer", "Stembureau"],
+      ["0005", "Bloemstede 1e invoer"],
+      ["0006", "Eemstricht 2e invoer"],
+      ["0003", "Eksterlo 1e invoer"],
+      ["0002", "'s-Gravenveen 1e invoer"],
+      ["0004", "Hovenerwoud 1e invoer"],
+      ["0001", "Juinen 1e invoer"],
+    ]);
+  });
+
   test("Show only expanded list for CSB", async () => {
     await renderDataEntryHomePage("CSB", {}, CSBStatusResponseMock);
 
@@ -170,7 +216,7 @@ describe("DataEntryHomePage", () => {
     expect(screen.queryByTestId("openList")).not.toBeInTheDocument();
 
     // List is shown, sorted alphabetically on name
-    expect(await screen.findByRole("heading", { name: "Kies het stembureau" })).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Kies het stembureau" })).not.toBeInTheDocument();
     const table = await screen.findByRole("table");
     expect(table).toBeVisible();
     expect(table).toHaveTableContent([

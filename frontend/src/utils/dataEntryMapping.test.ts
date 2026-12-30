@@ -154,8 +154,10 @@ describe("mapSectionValues", () => {
 
     const result = mapSectionValues(current, formValues, testSection);
 
-    expect(result.voters_counts.poll_card_count).toBe(1234); // Should be converted to number
-    expect(result.voters_counts.proxy_certificate_count).toBe(2567); // Should be converted to number
+    if (result.model !== "BSB") {
+      expect(result.voters_counts.poll_card_count).toBe(1234); // Should be converted to number
+      expect(result.voters_counts.proxy_certificate_count).toBe(2567); // Should be converted to number
+    }
   });
 
   test("should handle voters_counts fields", () => {
@@ -187,10 +189,12 @@ describe("mapSectionValues", () => {
 
     const result = mapSectionValues(current, formValues, votersCountsSection);
 
-    expect(result.voters_counts.poll_card_count).toBe(123);
-    expect(result.voters_counts.proxy_certificate_count).toBe(45);
-    expect(result.voters_counts.voter_card_count).toBe(undefined);
-    expect(result.voters_counts.total_admitted_voters_count).toBe(235);
+    if (result.model !== "BSB") {
+      expect(result.voters_counts.poll_card_count).toBe(123);
+      expect(result.voters_counts.proxy_certificate_count).toBe(45);
+      expect(result.voters_counts.voter_card_count).toBe(undefined);
+      expect(result.voters_counts.total_admitted_voters_count).toBe(235);
+    }
   });
 
   test("should handle votes_counts fields", () => {
@@ -369,7 +373,9 @@ describe("mapSectionValues", () => {
 
     const result = mapSectionValues(current, formValues, numbersSection);
 
-    expect(result.voters_counts.poll_card_count).toBe(1234);
+    if (result.model !== "BSB") {
+      expect(result.voters_counts.poll_card_count).toBe(1234);
+    }
     expect(result.votes_counts.total_votes_candidates_count).toBe(2567);
     expect(result.political_group_votes[0]?.candidate_votes[0]?.votes).toBe(89);
   });
@@ -399,7 +405,9 @@ describe("mapSectionValues", () => {
 
     const result = mapSectionValues(current, formValues, emptyValuesSection);
 
-    expect(result.voters_counts.poll_card_count).toBe(0);
+    if (result.model !== "BSB") {
+      expect(result.voters_counts.poll_card_count).toBe(0);
+    }
     expect(result.votes_counts.blank_votes_count).toBe(0);
   });
 
@@ -446,11 +454,13 @@ describe("mapResultsToSectionValues", () => {
 
   test("should extract voters_votes_counts section fields", () => {
     const results = emptyResults();
-    results.voters_counts = {
-      poll_card_count: 123,
-      proxy_certificate_count: 45,
-      total_admitted_voters_count: 235,
-    };
+    if (results.model !== "BSB") {
+      results.voters_counts = {
+        poll_card_count: 123,
+        proxy_certificate_count: 45,
+        total_admitted_voters_count: 235,
+      };
+    }
     results.votes_counts = {
       political_group_total_votes: [
         { number: 1, total: 50 },

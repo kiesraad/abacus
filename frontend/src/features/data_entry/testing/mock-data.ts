@@ -1,6 +1,7 @@
 import { electionMockData } from "@/testing/api-mocks/ElectionMockData";
 import { pollingStationMockData } from "@/testing/api-mocks/PollingStationMockData";
 import type {
+  BSBResults,
   CSOFirstSessionResults,
   DATA_ENTRY_SAVE_REQUEST_BODY,
   DSOFirstSessionResults,
@@ -86,6 +87,16 @@ export function getDSOInitialValues(election = electionMockData): DSOFirstSessio
   };
 }
 
+export function getBSBInitialValues(election = electionMockData): BSBResults {
+  const { voters_counts, votes_counts, differences_counts, political_group_votes } = getCommonInitialValues(election);
+  return {
+    total_admitted_voters_count: voters_counts.total_admitted_voters_count,
+    votes_counts,
+    differences_counts,
+    political_group_votes,
+  };
+}
+
 export function getDefaultFormSection(id: FormSectionId, index: number): FormSection {
   return {
     id,
@@ -139,10 +150,15 @@ export function getDefaultDataEntryState(model: DataEntryModel = "CSOFirstSessio
               model,
               ...getDSOInitialValues(),
             }
-          : {
-              model,
-              ...getCommonInitialValues(),
-            },
+          : model === "BSB"
+            ? {
+                model,
+                ...getBSBInitialValues(),
+              }
+            : {
+                model,
+                ...getCommonInitialValues(),
+              },
     entryNumber: 1,
     previousResults: null,
     source: {

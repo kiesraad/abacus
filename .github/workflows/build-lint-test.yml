@@ -105,7 +105,7 @@ jobs:
           # Save cache only for main and release branches to prevent cache thrashing
           save-if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-') }}
       - name: Install Binstall
-        uses: cargo-bins/cargo-binstall@v1.30.0
+        uses: cargo-bins/cargo-binstall@v1.31.0
       - name: Create empty frontend build dir for memory-serve
         run: mkdir -p dist dist-storybook
         working-directory: ./frontend
@@ -151,7 +151,7 @@ jobs:
       - name: Setup Rust
         run: rustup toolchain install
       - name: Install Binstall
-        uses: cargo-bins/cargo-binstall@v1.30.0
+        uses: cargo-bins/cargo-binstall@v1.31.0
       - name: Install cargo-deny
         run: cargo binstall --locked cargo-deny
         env:
